@@ -1,5 +1,5 @@
-<%= content_for :title, "Edit Point" %>
-<%= render "admin/shared/page_header", title: "Edit Point" do %>
+<%= content_for :title, "Edit Point: #{@route.name}" %>
+<%= render "admin/shared/page_header", title: "Edit Point: #{@route.name}" do %>
   <%= link_to "Back to route", admin_route_path(@route), class: admin_button_class(variant: :secondary) %>
 <% end %>
 

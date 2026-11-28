@@ -72,7 +72,8 @@ class Admin::RoutesTest < ApplicationSystemTestCase
     end
 
     assert_current_path edit_admin_route_point_path(route, point)
-    assert_selector "h1", text: "Edit Point"
+    assert_selector "h1", text: "Edit Point: #{route.name}"
+    assert_title "Edit Point: #{route.name}"
   end
 
   test "clicking a nearby route label opens that route" do

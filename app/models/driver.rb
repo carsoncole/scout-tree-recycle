@@ -1,7 +1,7 @@
 class Driver < ApplicationRecord
   has_many :driver_routes, dependent: :destroy
   has_many :routes, -> { order(:name) }, through: :driver_routes
-  belongs_to :zone_leader_zone, class_name: "Zone", optional: true
+  belongs_to :zone_leader_zone, class_name: "Zone", optional: true, inverse_of: :zone_leader
 
   validates :name, :mobile, presence: true
 

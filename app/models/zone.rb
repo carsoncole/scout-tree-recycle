@@ -1,6 +1,7 @@
 class Zone < ApplicationRecord
   has_many :routes, -> { order(:name) }, dependent: :nullify
   has_many :reservations, through: :routes
+  has_one :zone_leader, class_name: "Driver", foreign_key: :zone_leader_zone_id, inverse_of: :zone_leader_zone, dependent: :nullify
 
   validates :name, presence: true
 

@@ -18,6 +18,19 @@ class ZoneTest < ActiveSupport::TestCase
     assert_equal [ routes(:four) ], routes_by_driver[drivers(:driver_two)]
   end
 
+  test "zone leader is the driver flagged for the zone" do
+    zone = zones(:one)
+    driver = drivers(:driver_one)
+    driver.update!(zone_leader_zone: zone)
+
+    assert_equal driver, zone.reload.zone_leader
+    assert_nil zones(:two).zone_leader
+
+    zone.destroy!
+    assert Driver.exists?(driver.id)
+    assert_nil driver.reload.zone_leader_zone_id
+  end
+
   test "routes_by_driver excludes unassigned drivers and other zones" do
     zone = zones(:two)
     zone.routes.includes(:drivers).load

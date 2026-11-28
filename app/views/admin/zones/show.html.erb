@@ -20,6 +20,15 @@
             <dd class="admin-detail-value text-ink dark:text-ink-dark"><%= @zone.name %></dd>
           </div>
           <div class="admin-detail border-line dark:border-line-dark">
+            <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Zone leader</dt>
+            <dd class="admin-detail-value text-ink dark:text-ink-dark">
+              <div class="admin-table-actions">
+                <span><%= @zone.zone_leader&.name.presence || "—" %></span>
+                <%= link_to "Update on Drivers", admin_drivers_path, class: admin_link_class %>
+              </div>
+            </dd>
+          </div>
+          <div class="admin-detail border-line dark:border-line-dark">
             <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Address</dt>
             <dd class="admin-detail-value text-ink dark:text-ink-dark"><%= [ @zone.street, @zone.city, @zone.state, @zone.country ].compact_blank.join(", ").presence || "—" %></dd>
           </div>

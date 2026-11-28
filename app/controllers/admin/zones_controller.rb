@@ -2,7 +2,7 @@ class Admin::ZonesController < Admin::BaseController
   before_action :set_zone, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @pagy, @zones = pagy(Zone.ordered)
+    @pagy, @zones = pagy(Zone.ordered.includes(:zone_leader))
   end
 
   def show

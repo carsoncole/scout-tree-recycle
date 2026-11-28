@@ -17,6 +17,7 @@
           <thead>
             <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
               <th scope="col" class="<%= admin_th_class %>">Name</th>
+              <th scope="col" class="<%= admin_th_class %>">Zone leader</th>
               <th scope="col" class="<%= admin_th_class %>">Address</th>
               <th scope="col" class="<%= admin_th_class %>">Routes</th>
               <th scope="col" class="<%= admin_th_class %>">Actions</th>
@@ -26,6 +27,13 @@
             <% @zones.each do |zone| %>
               <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
                 <td class="<%= admin_td_class %>"><%= zone.name %></td>
+                <td class="<%= admin_td_class %>">
+                  <% if zone.zone_leader %>
+                    <%= zone.zone_leader.name %>
+                  <% else %>
+                    <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark">—</span>
+                  <% end %>
+                </td>
                 <td class="<%= admin_td_class %>"><%= [ zone.street, zone.city, zone.state, zone.country ].compact.join(", ") %></td>
                 <td class="<%= admin_td_class %>">
                   <% if zone.routes.any? %>

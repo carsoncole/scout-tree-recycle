@@ -173,13 +173,17 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
 
   test "should filter reservations that need an address review" do
     sign_in
-    reservable = reservations(:pending_pickup_1)
-    reservable.update_columns(address_match_status: "unavailable")
+    ungeocoded = reservations(:routing_1)
+    ungeocoded.update_columns(address_match_status: "unavailable", latitude: nil, longitude: nil)
+    routed = reservations(:pending_pickup_1)
+    routed.update_columns(address_match_status: "unavailable")
 
     get admin_reservations_url(address_check: "needs_review")
 
     assert_response :success
-    assert_match reservable.name, response.body
+    assert_match ungeocoded.name, response.body
+    assert_match "Address needs review", response.body
+    assert_no_match routed.name, response.body
     assert_no_match reservations(:picked_up_1).name, response.body
   end
 
@@ -218,9 +222,11 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
 
   test "show displays address verification details and a re-verify button" do
     sign_in
-    reservation = reservations(:pending_pickup_1)
+    reservation = reservations(:routing_1)
     reservation.update_columns(
       address_match_status: "unavailable",
+      latitude: nil,
+      longitude: nil,
       address_match_score: 0.42,
       submitted_address: "123 Main Street, New York, NY, United States",
       formatted_address: "123 Main Street, New York, NY 10001, United States"
@@ -230,9 +236,22 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".admin-badge", text: "Needs review"
+    assert_match "Address needs review", response.body
     assert_match "123 Main Street, New York, NY, United States", response.body
     assert_match "123 Main Street, New York, NY 10001, United States", response.body
     assert_select "form[action=?] button", verify_address_admin_reservation_path(reservation), text: "Re-verify Address"
+  end
+
+  test "show hides the review alert after a failed check is geocoded" do
+    sign_in
+    reservation = reservations(:pending_pickup_1)
+    reservation.update_columns(address_match_status: "unavailable")
+
+    get admin_reservation_url(reservation)
+
+    assert_response :success
+    assert_select ".admin-badge", text: "Geocoded"
+    assert_no_match "Address needs review", response.body
   end
 
   test "should re-verify an address against the pickup area" do

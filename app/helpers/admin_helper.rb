@@ -323,8 +323,10 @@ module AdminHelper
   def admin_address_check_badge(reservation)
     variant = if reservation.address_match_verified?
       "positive"
-    elsif reservation.address_match_unavailable? || reservation.geocoding_failed?
+    elsif reservation.address_needs_review?
       "danger"
+    elsif reservation.geocoded? && reservation.address_match_unavailable?
+      "neutral"
     elsif reservation.address_match_status.present?
       "warning"
     else
@@ -336,7 +338,8 @@ module AdminHelper
 
   def admin_address_check_label(reservation)
     return "Verified" if reservation.address_match_verified?
-    return "Needs review" if reservation.address_match_unavailable? || reservation.geocoding_failed?
+    return "Needs review" if reservation.address_needs_review?
+    return "Geocoded" if reservation.geocoded? && reservation.address_match_unavailable?
     return reservation.address_match_status.titleize if reservation.address_match_status.present?
 
     "Not checked"

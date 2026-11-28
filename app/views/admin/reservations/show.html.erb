@@ -155,7 +155,7 @@
       </div>
     </div>
     <div class="admin-panel-body">
-      <% if @reservation.address_match_unavailable? || @reservation.geocoding_failed? %>
+      <% if @reservation.address_needs_review? %>
         <div class="<%= admin_notice_class(:warning) %>" role="status">
           <div>
             <p class="admin-notice-title">Address needs review</p>

@@ -204,11 +204,14 @@ class Reservation < ApplicationRecord
     or(Reservation.routing.where(route_id: nil))
   }
 
-  # Reservations an organizer should look at before pickup day. Includes both
-  # failed submit-time checks and routed reservations with no usable coords.
+  # Reservations an organizer should look at before pickup day. A submit-time
+  # miss counts only while coordinates are still missing. A later geocode that
+  # stores coordinates has already resolved it. Routing reservations with no
+  # usable coordinates stay in the list.
   scope :needs_address_review, -> {
     active = where.not(status: %w[cancelled imported])
-    active.where(address_match_status: "unavailable").
+    active.where(address_match_status: "unavailable", latitude: nil).
+      or(active.where(address_match_status: "unavailable", longitude: nil)).
       or(active.where(status: %w[routing pending_pickup], latitude: nil))
   }
 
@@ -348,6 +351,13 @@ class Reservation < ApplicationRecord
 
   def address_match_unavailable?
     address_match_status == "unavailable"
+  end
+
+  # The review alert is for an address that still has no usable coordinates.
+  # A submit-time miss that a later geocode resolved stays on the record and
+  # does not keep the alert up.
+  def address_needs_review?
+    geocoding_failed? || (address_match_unavailable? && !geocoded?)
   end
 
   # Checks the submitted street against the configured pickup city/state/

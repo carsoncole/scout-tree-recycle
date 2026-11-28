@@ -77,7 +77,7 @@ module Geocodable
       return fail_geocode("Amazon Location Service did not return coordinates for this address.") unless result&.coordinates
 
       self.latitude, self.longitude = result.coordinates
-      update_columns(latitude: latitude, longitude: longitude)
+      update_columns(geocode_success_attributes(result))
 
       geocoded?
     rescue LocationSearch::Error, Aws::LocationService::Errors::ServiceError, ArgumentError => error
@@ -89,6 +89,24 @@ module Geocodable
   attr_reader :geocode_failure_message
 
   private
+
+  # A later in-area geocode replaces a submit-time miss. Places v2 also
+  # stores the match details shown on the reservation.
+  def geocode_success_attributes(result)
+    attributes = { latitude: latitude, longitude: longitude }
+    return attributes unless is_a?(Reservation)
+
+    attributes[:address_match_status] = "verified"
+    attributes[:address_verified_at] = Time.current
+    attributes[:submitted_address] = address
+    return attributes unless result.is_a?(LocationSearch::Result)
+
+    attributes.merge(
+      address_match_score: result.match_score,
+      geo_place_id: result.place_id,
+      formatted_address: result.label
+    )
+  end
 
   def fail_geocode(message, logged: false)
     @geocode_failure_message = message

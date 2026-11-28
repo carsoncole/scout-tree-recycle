@@ -92,7 +92,7 @@
               <td class="<%= admin_td_class %>">
                 <%= reservation.street %><br>
                 <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark"><%= reservation.city %></span>
-                <% if reservation.address_match_unavailable? || reservation.geocoding_failed? %>
+                <% if reservation.address_needs_review? %>
                   <span class="admin-table-note text-danger dark:text-danger-dark">Address needs review</span>
                 <% end %>
               </td>

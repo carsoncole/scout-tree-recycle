@@ -26,13 +26,17 @@ class ReservationTest < ActiveSupport::TestCase
   end
 
   test "needs_address_review includes unavailable and ungeocoded routing reservations" do
-    unavailable = reservations(:pending_pickup_1)
-    unavailable.update_columns(address_match_status: "unavailable")
+    unavailable = reservations(:routing_1)
+    unavailable.update_columns(address_match_status: "unavailable", latitude: nil, longitude: nil)
+    routed = reservations(:pending_pickup_1)
+    routed.update_columns(address_match_status: "unavailable")
 
     reviewable = Reservation.needs_address_review
 
+    assert unavailable.address_needs_review?
     assert_includes reviewable, unavailable
-    assert_includes reviewable, reservations(:routing_1)
+    assert_not routed.address_needs_review?
+    assert_not_includes reviewable, routed
     assert_not_includes reviewable, reservations(:picked_up_1)
     assert_not_includes reviewable, reservations(:cancelled_1)
   end

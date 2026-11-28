@@ -83,6 +83,31 @@ class GeocodableTest < ActiveSupport::TestCase
     reservation.reload
     assert_equal 40.2, reservation.latitude
     assert_equal(-74.2, reservation.longitude)
+    assert reservation.address_match_verified?
+    assert_equal "place-123", reservation.geo_place_id
+    assert_equal "123 Main Street, New York, NY 10001, United States", reservation.formatted_address
+    assert_equal reservation.address, reservation.submitted_address
+  end
+
+  test "a successful geocode clears an earlier unavailable address check" do
+    reservation = reservations(:routing_1)
+    configure_places_v2!
+    reservation.update_columns(
+      address_match_status: "unavailable",
+      address_match_score: nil,
+      formatted_address: nil,
+      submitted_address: "200 Vesey St, New York, NY, United States"
+    )
+
+    with_stubbed_location_search([ verified_address_result(latitude: 40.2, longitude: -74.2) ]) do
+      assert reservation.full_geocode!
+    end
+
+    reservation.reload
+    assert reservation.address_match_verified?
+    assert_not reservation.address_needs_review?
+    assert_in_delta 0.98, reservation.address_match_score, 0.001
+    assert_not_nil reservation.address_verified_at
   end
 
   test "rejects Places v2 results outside the configured pickup area" do

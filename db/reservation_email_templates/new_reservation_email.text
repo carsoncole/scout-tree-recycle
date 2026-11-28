@@ -10,7 +10,7 @@ On the Day of Collection
 
 Remove all decorations and tinsel from your tree. Before {{ event.pickup_start_time_compact }} on the morning of {{ event.pickup_start_short }}, place your tree in a visible location at the curb. We will collect your tree between {{ event.pickup_start_time_compact }} and {{ event.pickup_end_time_compact }} and recycle it into mulch. We cannot take wreaths, flocked trees, or artificial trees.
 
-Regarding Donations
+{% unless reservation.donation_received %}Regarding Donations
 
 Tree recycling is both a community service and a fundraising event for {{ setting.organization_name }}. We suggest a donation of {{ setting.suggested_donation_currency }} for the collection service. You may donate online at any time: {{ urls.donation }}
 
@@ -20,7 +20,7 @@ If you elect to donate on the day of collection, we accept checks or cash.
 - place your donation in an envelope
 - place that envelope in a baggie
 - secure the baggie to your tree
-
+{% endunless %}
 Making Changes
 
 You may make a change or cancel your reservation at any time: {{ urls.edit_reservation }}

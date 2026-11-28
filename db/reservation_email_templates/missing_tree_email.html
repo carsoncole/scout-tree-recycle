@@ -1,80 +1,66 @@
 <style>
   .email-heading {
-    margin: 32px auto 24px;
+    margin: 8px 0 40px;
     color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 40px;
-    font-weight: 300;
-    line-height: 1.5;
-    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.2;
   }
 
   .email-text {
     margin: 0 0 20px;
     color: #5c6155;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
     font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.7;
   }
 
   .email-details {
-    margin: 30px 0;
-    padding: 25px;
+    margin: 8px 0 24px;
+    padding: 16px 20px 8px;
     border-radius: 8px;
     background-color: #e7ecdc;
   }
 
-  .email-details-title {
-    margin: 0 0 15px;
-    color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+  .email-detail-label {
+    margin: 4px 0;
+    color: #7e8273;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12px;
     font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
   }
 
-  .email-details p {
-    margin: 0 0 10px;
+  .email-detail-value {
+    margin: 0 0 8px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #e3dfd2;
     color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
     line-height: 1.5;
   }
 
-  .email-highlight {
-    margin: 30px 0;
-    padding: 30px;
-    border-radius: 12px;
-    background-color: #e7ecdc;
-    text-align: center;
-  }
-
-  .email-highlight-title {
-    margin: 0 0 15px;
-    color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 20px;
-    font-weight: 600;
-  }
-
-  .email-highlight-text {
-    margin: 0;
-    color: #5c6155;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+  .email-link {
+    color: #3a5342;
+    text-decoration: underline;
   }
 
   .email-sign-off {
-    margin: 0 0 50px;
+    margin: 0 0 24px;
     color: #5c6155;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
   }
 </style>
 
 <h1 class="email-heading">
-  {% if reservation.missing_tree_follow_up %}🌲 Tree Not Found - Follow Up 🌲{% else %}🌲 Tree Not Found 🌲{% endif %}
+  {% if reservation.missing_tree_follow_up %}Tree Not Found - Follow Up{% else %}Tree Not Found{% endif %}
 </h1>
 
 {% if reservation.has_name %}
@@ -90,33 +76,26 @@
 </p>
 
 <div class="email-details">
-  <h3 class="email-details-title">📍 Pickup Details</h3>
-  <p>
-    <strong>Address:</strong> {{ reservation.street | escape }}<br>
-    <strong>Date:</strong> {{ reservation.updated_at_date }}
-  </p>
+  <p class="email-detail-label">Address</p>
+  <p class="email-detail-value">{{ reservation.street | escape }}</p>
+  <p class="email-detail-label">Date</p>
+  <p class="email-detail-value">{{ reservation.updated_at_date }}</p>
   {% if reservation.pickup_notes != blank %}
-    <p>
-      <strong>Your Notes:</strong> {{ reservation.pickup_notes | escape }}
-    </p>
+    <p class="email-detail-label">Your notes</p>
+    <p class="email-detail-value">{{ reservation.pickup_notes | escape }}</p>
   {% endif %}
 </div>
 
 <p class="email-text">
-  If you still have your tree and would like us to attempt another pickup, please contact us as soon as possible. We want to make sure we can help you recycle your tree properly.
+  If you still have your tree and would like us to attempt another pickup, please <a class="email-link" href="{{ urls.contact }}">contact us</a> as soon as possible. We want to make sure we can help you recycle your tree properly.
 </p>
-
-<div class="email-highlight">
-  <h2 class="email-highlight-title">Need Another Pickup?</h2>
-  <p class="email-highlight-text">Contact us to schedule a new pickup time</p>
-</div>
 
 <p class="email-text">
   If you still have your tree or have any questions, just reply to this email and we'll be happy to help!
 </p>
 
 <p class="email-text">
-  Thank you for participating in our tree recycling program. We appreciate your support for {{ setting.organization_name }} and environmental initiatives! 🌟
+  Thank you for participating in our tree recycling program. We appreciate your support for {{ setting.organization_name }} and environmental initiatives!
 </p>
 
 <p class="email-sign-off">

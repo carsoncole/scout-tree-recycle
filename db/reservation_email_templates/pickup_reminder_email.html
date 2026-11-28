@@ -1,29 +1,51 @@
 <style>
   .email-heading {
-    margin: 32px auto 24px;
+    margin: 8px 0 40px;
     color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 40px;
-    font-weight: 300;
-    line-height: 1.5;
-    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.2;
   }
 
-  .email-subheading {
-    margin: 30px 0 20px;
-    color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+  .email-section {
+    margin: 28px 0 12px;
+    color: #4c6a57;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12px;
     font-weight: 600;
-    line-height: 1.5;
+    letter-spacing: 0.14em;
+    line-height: 1.4;
+    text-transform: uppercase;
   }
 
   .email-text {
     margin: 0 0 20px;
     color: #5c6155;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
     font-weight: 400;
+    line-height: 1.7;
+  }
+
+  .email-detail-label {
+    margin: 4px 0;
+    color: #7e8273;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .email-detail-value {
+    margin: 0 0 8px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #e3dfd2;
+    color: #262a20;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
     line-height: 1.5;
   }
 
@@ -31,30 +53,13 @@
     margin: 0 0 20px;
     padding: 0 0 0 18px;
     color: #5c6155;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
   }
 
   .email-list li {
     margin: 0 0 6px;
-  }
-
-  .email-address-row {
-    margin: 0 0 30px;
-  }
-
-  .email-address {
-    display: inline-block;
-    padding: 12px 15px;
-    border: 1px solid #4c6a57;
-    border-radius: 2px;
-    background-color: #e7ecdc;
-    color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: center;
   }
 
   .email-link {
@@ -63,40 +68,36 @@
   }
 
   .email-sign-off {
-    margin: 30px 0 50px;
+    margin: 0 0 24px;
     color: #5c6155;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
   }
 </style>
 
 <h1 class="email-heading">Tree pickup reminder</h1>
 
 {% if reservation.has_name %}
-  <h2 class="email-subheading">Dear {{ reservation.name | escape }},</h2>
+  <p class="email-text">Dear {{ reservation.name | escape }},</p>
 {% endif %}
 
 <p class="email-text">
   This is a reminder that we will pick up your tree on {{ event.pickup_start_date }}. Please have your tree out and ready by {{ event.pickup_start_time_compact }}.
 </p>
 
-<table class="email-address-row" role="presentation" width="100%" cellspacing="0" cellpadding="0">
-  <tr>
-    <td align="center">
-      <span class="email-address">
-        {{ reservation.street | escape }}{% if reservation.unit != blank %}, {{ reservation.unit | escape }}{% endif %}<br>
-        {{ reservation.city | escape }}, {{ reservation.state | escape }} {{ reservation.zip | escape }}
-      </span>
-    </td>
-  </tr>
-</table>
+<p class="email-detail-label">Pickup address</p>
+<p class="email-detail-value">
+  {{ reservation.street | escape }}{% if reservation.unit != blank %}, {{ reservation.unit | escape }}{% endif %}<br>
+  {{ reservation.city | escape }}, {{ reservation.state | escape }} {{ reservation.zip | escape }}
+</p>
 
 {% if reservation.pickup_notes != blank %}
-  <p class="email-text"><strong>Your pickup note:</strong> {{ reservation.pickup_notes | escape }}</p>
+  <p class="email-detail-label">Your pickup note</p>
+  <p class="email-detail-value">{{ reservation.pickup_notes | escape }}</p>
 {% endif %}
 
-<h2 class="email-subheading">Preparing your tree</h2>
+<p class="email-section">Preparing your tree</p>
 
 <p class="email-text">{{ setting.pickup_instructions | escape }}</p>
 
@@ -105,7 +106,7 @@
 </p>
 
 {% unless reservation.donation_received %}
-  <h2 class="email-subheading">Support our fundraiser</h2>
+  <p class="email-section">Support our fundraiser</p>
 
   <p class="email-text">
     Tree recycling is a fundraiser for {{ setting.organization_name }}. We suggest a donation of {{ setting.suggested_donation_currency }} for the collection service.
@@ -127,7 +128,7 @@
   </p>
 {% endunless %}
 
-<h2 class="email-subheading">Need to update your reservation?</h2>
+<p class="email-section">Need to update your reservation?</p>
 
 <p class="email-text">
   You can <a class="email-link" href="{{ urls.edit_reservation }}">review or edit your reservation</a>, including your pickup note, if your plans or pickup instructions have changed. If you have any questions, please <a class="email-link" href="{{ urls.contact }}">contact us</a>.

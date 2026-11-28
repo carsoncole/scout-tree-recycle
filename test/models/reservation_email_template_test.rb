@@ -174,14 +174,40 @@ class ReservationEmailTemplateTest < ActiveSupport::TestCase
     template.published_at = Time.current
     template.save!
 
-    body = template.render_body_html(@assigns, source: :published)
+    reservation = reservations(:pending_pickup_no_mobile)
+    assigns = ReservationEmailTemplate::Renderer.new(reservation: reservation).assigns
+    body = template.render_body_html(assigns, source: :published)
+    text = template.render_body_text(assigns, source: :published)
 
     assert_includes body, "Tree pick-up scheduled"
     assert_includes body, "3:00pm"
+    assert_includes body, "community service"
     assert_includes body, "donate online"
-    assert_includes body, "/reservations/#{@reservation.public_token}/edit"
-    assert_not_includes body, "/reservations/#{@reservation.id}/edit"
-    assert_equal "Your tree pickup is confirmed", template.render_subject(@assigns, source: :published)
+    assert_includes body, "/reservations/#{reservation.public_token}/donations/new"
+    assert_includes text, "community service"
+    assert_includes text, "/reservations/#{reservation.public_token}/donations/new"
+    assert_includes body, "/reservations/#{reservation.public_token}/edit"
+    assert_not_includes body, "/reservations/#{reservation.id}/edit"
+    assert_equal "Your tree pickup is confirmed", template.render_subject(assigns, source: :published)
+
+    donated = reservations(:pending_pickup_1)
+    Donation.create!(reservation: donated, amount: 25, payment_status: "paid", form: :online)
+    donated_assigns = ReservationEmailTemplate::Renderer.new(reservation: donated.reload).assigns
+    donated_body = template.render_body_html(donated_assigns, source: :published)
+    donated_text = template.render_body_text(donated_assigns, source: :published)
+
+    assert_includes donated_body, "Tree pick-up scheduled"
+    assert_includes donated_body, "Making Changes"
+    assert_includes donated_body, "/reservations/#{donated.public_token}/edit"
+    assert_not_includes donated_body, "community service"
+    assert_not_includes donated_body, "Regarding Donations"
+    assert_not_includes donated_body, "donate online"
+    assert_not_includes donated_body, "place your donation in an envelope"
+    assert_not_includes donated_body, "/donations/new"
+    assert_not_includes donated_text, "community service"
+    assert_not_includes donated_text, "Regarding Donations"
+    assert_not_includes donated_text, "donate online"
+    assert_includes donated_text, "Making Changes"
   end
 
   test "donation receipt default omits the stripe receipt url" do
@@ -195,17 +221,30 @@ class ReservationEmailTemplateTest < ActiveSupport::TestCase
 
   test "default html uses the site color scheme" do
     forbidden = %w[#2d3748 #ce1126 #f7fafc #667eea #764ba2]
-    linked = %w[new_reservation_email pickup_reminder_email]
+    linked = %w[new_reservation_email pickup_reminder_email missing_tree_email]
 
     ReservationEmailTemplate::NAMES.each do |name|
       html = ReservationEmailTemplate.default_definition(name).fetch(:body_html)
 
       assert_includes html, "#262a20", name
       assert_includes html, "#5c6155", name
+      assert_includes html, "Georgia", name
+      assert_includes html, "font-size: 36px", name
+      assert_includes html, "margin: 8px 0 40px", name
+      assert_not_includes html, "text-align: center", name
+      assert_not_includes html, "font-size: 40px", name
+      assert_not_includes html, "email-address", name
+      assert_not_includes html, "email-highlight", name
       forbidden.each do |color|
         assert_not_includes html, color, "#{name} includes #{color}"
       end
       assert_includes html, "#3a5342", name if linked.include?(name)
+    end
+
+    missing_tree = ReservationEmailTemplate.default_definition("missing_tree_email")
+    %w[🌲 📍 🌟].each do |emoji|
+      assert_not_includes missing_tree.fetch(:body_html), emoji
+      assert_not_includes missing_tree.fetch(:body_text), emoji
     end
   end
 

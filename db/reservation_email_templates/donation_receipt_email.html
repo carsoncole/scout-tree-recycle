@@ -1,53 +1,63 @@
 <style>
   .email-heading {
-    margin: 32px auto 24px;
+    margin: 8px 0 40px;
     color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 40px;
-    font-weight: 300;
-    line-height: 1.5;
-    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.2;
   }
 
   .email-text {
     margin: 0 0 20px;
     color: #5c6155;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
     font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.7;
   }
 
-  .email-details {
-    margin: 0 0 20px;
-    padding: 0;
-    list-style: none;
+  .email-detail-label {
+    margin: 4px 0;
+    color: #7e8273;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
   }
 
-  .email-details li {
+  .email-detail-value {
     margin: 0 0 8px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #e3dfd2;
     color: #262a20;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
     line-height: 1.5;
-  }
-
-  .email-details strong {
-    display: inline-block;
-    min-width: 140px;
   }
 </style>
 
 <h1 class="email-heading">Thank you for your donation!</h1>
 <p class="email-text">This is a receipt for your donation{% if donation.amount_currency != blank %} of {{ donation.amount_currency }}{% endif %} via Stripe. Thank you - this directly supports {{ setting.organization_name }}.</p>
 
-<ul class="email-details">
-  {% if donation.amount_currency != blank %}<li><strong>Amount:</strong> {{ donation.amount_currency }}</li>{% endif %}
-  {% if donation.card_brand != blank %}
-  <li><strong>Card:</strong> {{ donation.card_brand_capitalized }}{% if donation.last4 != blank %} ending in {{ donation.last4 }}{% endif %}</li>
-  {% elsif donation.last4 != blank %}
-  <li><strong>Last 4 digits:</strong> {{ donation.last4 }}</li>
-  {% endif %}
-  {% if donation.customer_name != blank %}<li><strong>Customer name:</strong> {{ donation.customer_name }}</li>{% endif %}
-  {% if donation.email != blank %}<li><strong>Email:</strong> {{ donation.email }}</li>{% endif %}
-</ul>
+{% if donation.amount_currency != blank %}
+  <p class="email-detail-label">Amount</p>
+  <p class="email-detail-value">{{ donation.amount_currency }}</p>
+{% endif %}
+{% if donation.card_brand != blank %}
+  <p class="email-detail-label">Card</p>
+  <p class="email-detail-value">{{ donation.card_brand_capitalized }}{% if donation.last4 != blank %} ending in {{ donation.last4 }}{% endif %}</p>
+{% elsif donation.last4 != blank %}
+  <p class="email-detail-label">Last 4 digits</p>
+  <p class="email-detail-value">{{ donation.last4 }}</p>
+{% endif %}
+{% if donation.customer_name != blank %}
+  <p class="email-detail-label">Customer name</p>
+  <p class="email-detail-value">{{ donation.customer_name }}</p>
+{% endif %}
+{% if donation.email != blank %}
+  <p class="email-detail-label">Email</p>
+  <p class="email-detail-value">{{ donation.email }}</p>
+{% endif %}

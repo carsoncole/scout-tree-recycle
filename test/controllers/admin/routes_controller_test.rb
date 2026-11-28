@@ -83,6 +83,12 @@ class Admin::RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "Route map", count: 0
     assert_equal [ "Route information", "Drivers", "Route points" ], css_select("h2").map(&:text)
+    assert_select ".admin-page-actions a", text: "Edit", count: 0
+    assert_select ".admin-page-actions a[href=?]", admin_routes_path, text: "Back to Routes"
+    [ "Route information", "Drivers", "Route points" ].each do |heading|
+      panel = css_select("section").find { |section| section.at_css("h2")&.text == heading }
+      assert_select panel, ".admin-panel-header a[href=?]", edit_admin_route_path(route), text: "Edit", count: 1
+    end
     assert_select "dt", text: "Distance", count: 0
     assert_select "dt", text: "Distance to zone", count: 0
     assert_select "dt", text: "Name"
@@ -103,6 +109,11 @@ class Admin::RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_equal route.name, point_marker["route_name"]
     assert_equal edit_admin_route_point_path(route, points(:three)), point_marker["edit_url"]
     assert_nil point_marker["order"]
+
+    assert_select ".admin-table-flow--split[style=?]", "--route-point-rows: 3"
+    assert_select ".admin-table-flow__continued[aria-hidden=true]", count: 1
+    assert_select ".admin-table-flow thead th", text: "Order", count: 2
+    assert_equal %w[1 2 3 4 5], css_select(".admin-table-flow tbody td:first-child").map { |cell| cell.text.strip }
   end
 
   test "should show nearby routes that share a point" do
@@ -162,5 +173,20 @@ class Admin::RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Route map", count: 0
     assert_select "p", text: "No route boundary or pickup locations with coordinates are available for this route."
     assert_select "button#route-points-toggle", count: 0
+    assert_select ".admin-table-flow", count: 0
+    assert_select "p", text: "No points defined for this route."
+  end
+
+  test "route points stay in one column when a route has a single point" do
+    route = routes(:unzoned)
+    route.points.create!(latitude: 47.6, longitude: -122.5, order: 1)
+
+    get admin_route_url(route)
+
+    assert_response :success
+    assert_select ".admin-table-flow--split", count: 0
+    assert_select ".admin-table-flow__continued", count: 0
+    assert_select ".admin-table-flow tbody tr", count: 1
+    assert_select ".admin-table-flow thead th", text: "Order", count: 1
   end
 end

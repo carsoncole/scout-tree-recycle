@@ -1,7 +1,6 @@
 <%= content_for :title, "Route: #{@route.name}" %>
 <%= render "admin/shared/page_header",
            title: "Route: #{@route.name}" do %>
-  <%= link_to "Edit", edit_admin_route_path(@route), class: admin_button_class %>
   <%= link_to "Back to Routes", admin_routes_path, class: admin_button_class(variant: :secondary) %>
 <% end %>
 
@@ -37,6 +36,7 @@
       <section class="admin-panel min-w-[min(100%,20rem)] max-w-full grow basis-80 border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
         <div class="admin-panel-header border-line dark:border-line-dark">
           <h2 class="admin-panel-title text-ink dark:text-ink-dark">Route information</h2>
+          <%= link_to "Edit", edit_admin_route_path(@route), class: admin_button_class %>
         </div>
         <div class="admin-panel-body">
           <dl class="admin-detail-list">
@@ -69,6 +69,7 @@
       <section class="admin-panel min-w-[min(100%,20rem)] max-w-full grow basis-80 border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
         <div class="admin-panel-header border-line dark:border-line-dark">
           <h2 class="admin-panel-title text-ink dark:text-ink-dark">Drivers</h2>
+          <%= link_to "Edit", edit_admin_route_path(@route), class: admin_button_class %>
         </div>
         <div class="admin-panel-body">
           <% if @route.drivers.any? %>
@@ -89,30 +90,44 @@
 
     <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
       <div class="admin-panel-header border-line dark:border-line-dark">
-        <h2 class="admin-panel-title text-ink dark:text-ink-dark">Route points</h2>
-        <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Polygon points that define this route's area.</p>
+        <div>
+          <h2 class="admin-panel-title text-ink dark:text-ink-dark">Route points</h2>
+          <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Polygon points that define this route's area.</p>
+        </div>
+        <%= link_to "Edit", edit_admin_route_path(@route), class: admin_button_class %>
       </div>
       <div class="admin-panel-body">
-        <% if @route.points.any? %>
+        <% points = @route.points.order(:order).to_a %>
+        <% if points.any? %>
+          <% split_at = (points.size / 2.0).ceil %>
           <div class="admin-table-wrap">
-            <table class="admin-table text-ink dark:text-ink-dark">
-              <thead>
-                <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
-                  <th scope="col" class="<%= admin_th_class %>">Order</th>
-                  <th scope="col" class="<%= admin_th_class %>">Latitude</th>
-                  <th scope="col" class="<%= admin_th_class %>">Longitude</th>
-                </tr>
-              </thead>
-              <tbody>
-                <% @route.points.order(:order).each do |point| %>
+            <div class="admin-table-flow<%= " admin-table-flow--split" if points.size > 1 %>"<% if points.size > 1 %> style="--route-point-rows: <%= split_at %>"<% end %>>
+              <table class="admin-table text-ink dark:text-ink-dark">
+                <thead>
                   <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
-                    <td class="<%= admin_td_class %>"><%= point.order %></td>
-                    <td class="<%= admin_td_class %>"><%= point.latitude %></td>
-                    <td class="<%= admin_td_class %>"><%= point.longitude %></td>
+                    <th scope="col" class="<%= admin_th_class %>">Order</th>
+                    <th scope="col" class="<%= admin_th_class %>">Latitude</th>
+                    <th scope="col" class="<%= admin_th_class %>">Longitude</th>
                   </tr>
-                <% end %>
-              </tbody>
-            </table>
+                  <% if points.size > 1 %>
+                    <tr class="admin-table-flow__continued hover:bg-table-hover dark:hover:bg-table-hover-dark" aria-hidden="true">
+                      <th scope="col" class="<%= admin_th_class %>">Order</th>
+                      <th scope="col" class="<%= admin_th_class %>">Latitude</th>
+                      <th scope="col" class="<%= admin_th_class %>">Longitude</th>
+                    </tr>
+                  <% end %>
+                </thead>
+                <tbody>
+                  <% points.each do |point| %>
+                    <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
+                      <td class="<%= admin_td_class %> tabular-nums"><%= point.order %></td>
+                      <td class="<%= admin_td_class %> tabular-nums"><%= point.latitude %></td>
+                      <td class="<%= admin_td_class %> tabular-nums"><%= point.longitude %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
           </div>
         <% else %>
           <%= render "admin/shared/empty_state", message: "No points defined for this route." %>

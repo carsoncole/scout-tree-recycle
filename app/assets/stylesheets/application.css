@@ -1853,6 +1853,54 @@
   border-bottom: 0;
 }
 
+/* Route points: one table whose rows fill the first column, then continue
+   at the top of the second. The split follows the panel width, not the
+   viewport, because the settings sidebar sits beside this table. */
+.admin-table-flow {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.admin-table-flow__continued {
+  display: none;
+}
+
+@container (min-width: 46rem) {
+  .admin-table-flow--split table {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table-flow--split thead,
+  .admin-table-flow--split tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.75rem;
+    width: 100%;
+  }
+
+  .admin-table-flow--split tbody {
+    grid-template-rows: repeat(var(--route-point-rows), auto);
+    grid-auto-flow: column;
+  }
+
+  .admin-table-flow--split tr {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .admin-table-flow--split th,
+  .admin-table-flow--split td {
+    min-width: 0;
+    padding-inline: 0.7rem;
+  }
+
+  .admin-table-flow--split .admin-table-flow__continued {
+    display: grid;
+  }
+}
+
 .admin-table th.admin-table-area {
   vertical-align: middle;
   white-space: nowrap;

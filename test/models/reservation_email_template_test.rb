@@ -230,7 +230,7 @@ class ReservationEmailTemplateTest < ActiveSupport::TestCase
       assert_includes html, "#5c6155", name
       assert_includes html, "Georgia", name
       assert_includes html, "font-size: 36px", name
-      assert_includes html, "margin: 8px 0 40px", name
+      assert_includes html, "margin: 8px 0 56px", name
       assert_not_includes html, "text-align: center", name
       assert_not_includes html, "font-size: 40px", name
       assert_not_includes html, "email-address", name

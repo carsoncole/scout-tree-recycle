@@ -17,6 +17,7 @@ class ReservationsMailerTemplateTest < ActionMailer::TestCase
     assert_includes html, name
     assert_includes html, "padding: 32px 16px 40px 16px"
     assert_includes html, "padding: 24px 28px"
+    assert_not_includes html, "padding: 24px 28px; border-bottom: 1px solid #e3dfd2"
     assert_includes html, "padding: 8px 28px 12px 28px"
     assert_includes html, "max-width: 600px"
     assert text.start_with?(name)

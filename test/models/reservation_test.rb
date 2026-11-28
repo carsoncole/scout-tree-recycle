@@ -87,8 +87,11 @@ class ReservationTest < ActiveSupport::TestCase
     headers = CSV.parse(csv, headers: true).headers
     assert_equal Reservation::EXPORT_FIELDS, headers
     assert_includes headers, "route"
-    assert_includes headers, "stripe_charge_amount"
-    assert_includes headers, "heard_about_source"
+    assert_not_includes headers, "stripe_charge_amount"
+    assert_not_includes headers, "distance_to_route"
+    assert_not_includes headers, "heard_about_source"
+    assert_not_includes headers, "unit"
+    assert_not_includes headers, "is_door_hanger"
     assert_includes headers, "is_missing_tree_notifications_enabled"
 
     rows = CSV.parse(csv, headers: true)
@@ -401,7 +404,6 @@ class ReservationTest < ActiveSupport::TestCase
     assert_nil reservation.route_id
     assert_not reservation.was_automatically_geocoded
     assert_not reservation.was_automatically_routed
-    assert_nil reservation.distance_to_route
     assert_not reservation.is_manually_routed
     assert_not reservation.is_manually_geocoded
   end
@@ -414,7 +416,6 @@ class ReservationTest < ActiveSupport::TestCase
     reservation.reset_routing!
     assert_nil reservation.route_id
     assert_not reservation.was_automatically_routed
-    assert_nil reservation.distance_to_route
     assert_not reservation.is_manually_routed
     assert reservation.was_automatically_geocoded
     assert_not_nil reservation.latitude
@@ -428,7 +429,6 @@ class ReservationTest < ActiveSupport::TestCase
     assert_nil reservation.latitude
     assert_nil reservation.longitude
     assert_nil reservation.route_id
-    assert_nil reservation.distance_to_route
     assert_not reservation.was_automatically_geocoded
   end
 
@@ -439,7 +439,6 @@ class ReservationTest < ActiveSupport::TestCase
     assert_nil reservation.latitude
     assert_nil reservation.longitude
     assert_nil reservation.route_id
-    assert_nil reservation.distance_to_route
     assert_not reservation.was_automatically_geocoded
   end
 

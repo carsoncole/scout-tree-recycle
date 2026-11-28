@@ -129,6 +129,29 @@ class ReservationsRestoreTest < ActiveSupport::TestCase
     assert_empty ActionMailer::Base.deliveries
   end
 
+  test "ignores columns that are no longer on reservations" do
+    csv = csv_with_rows(
+      "name" => "Legacy Person",
+      "email" => "legacy.person@example.com",
+      "street" => "12 Oak St",
+      "status" => "pending_pickup",
+      "stripe_charge_amount" => "25.00",
+      "distance_to_route" => "1.5",
+      "heard_about_source" => "2",
+      "unit" => "Apt 2",
+      "is_door_hanger" => "true"
+    )
+
+    result = import(csv)
+
+    assert result.success?
+    assert_equal 1, result.created
+    reservation = Reservation.find_by!(email: "legacy.person@example.com")
+    assert_equal "Legacy Person", reservation.name
+    assert_equal "12 Oak St", reservation.street
+    assert_equal "pending_pickup", reservation.status
+  end
+
   test "rejects files missing the reservations export headers" do
     result = import("email,street\nsomeone@example.com,1 Main St\n")
 

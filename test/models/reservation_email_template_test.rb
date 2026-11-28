@@ -293,6 +293,7 @@ class ReservationEmailTemplateTest < ActiveSupport::TestCase
     image = EmailImageLibrary.available_images.first
 
     assert_includes variable_names, "reservation.name"
+    assert_not_includes variable_names, "reservation.unit"
     assert_includes variable_names, "reservation.missing_tree_follow_up"
     assert_includes variable_names, "reservation.donation_received"
     assert_includes variable_names, "setting.pickup_instructions"

@@ -88,7 +88,7 @@
 
 <p class="email-detail-label">Pickup address</p>
 <p class="email-detail-value">
-  {{ reservation.street | escape }}{% if reservation.unit != blank %}, {{ reservation.unit | escape }}{% endif %}<br>
+  {{ reservation.street | escape }}<br>
   {{ reservation.city | escape }}, {{ reservation.state | escape }} {{ reservation.zip | escape }}
 </p>
 

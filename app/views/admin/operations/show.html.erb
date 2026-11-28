@@ -64,7 +64,7 @@
             <p class="mt-1 text-ink-soft dark:text-ink-soft-dark">
               <%= pluralize(@closure.copied_count, "reservation") %> with status <%= @closure.copied_status_labels.to_sentence %>
               <%= @closure.copied_count == 1 ? "is" : "are" %> copied.
-              Each new contact stores name, email, mobile, and street. City, state, ZIP, unit, donation, route, and pickup notes are not copied.
+              Each new contact stores name, email, mobile, and street. City, state, ZIP, donation, route, and pickup notes are not copied.
             </p>
             <p class="mt-1 text-ink-soft dark:text-ink-soft-dark">
               <%= pluralize(@closure.contacts_replaced_count, "existing contact") %>

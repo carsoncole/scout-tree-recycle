@@ -109,7 +109,7 @@ module ApplicationHelper
     destination = if (coordinates = reservation.coordinates)
                     coordinates.join(",")
     else
-                    [ reservation.street, reservation.unit.presence, reservation.city,
+                    [ reservation.street, reservation.city,
                       reservation.state, reservation.zip.presence, reservation.country ].compact_blank.join(", ")
     end
 
@@ -475,7 +475,7 @@ module ApplicationHelper
       next if reservation.latitude.blank? || reservation.longitude.blank?
 
       color = pickup_status_color(reservation.status)
-      address = [ reservation.street, reservation.unit.presence, reservation.city, reservation.state ].compact_blank.join(", ")
+      address = [ reservation.street, reservation.city, reservation.state ].compact_blank.join(", ")
 
       {
         id: reservation.id,

@@ -16,14 +16,6 @@ class Router
           assign_route!(z.id)
           break
         end
-        # puts z.coordinates
-        # distance_to_new_route = location.distance_to(z.coordinates)
-        # # puts distance_to_new_route
-        # if (location.route && location.distance_to_route > distance_to_new_route) || location.route.nil?
-        #   # location.route_id = z.id
-        #   @distance_to_route = distance_to_new_route
-        #   @route_id = z.id
-        # end
       end
       location.route
     end

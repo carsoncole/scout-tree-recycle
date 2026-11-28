@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -278,7 +278,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.string "country", default: "United States"
     t.string "pickup_notes"
     t.integer "donation_type"
-    t.decimal "stripe_charge_amount"
     t.decimal "latitude"
     t.decimal "longitude"
     t.boolean "is_manually_geocoded", default: false
@@ -286,11 +285,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_120000) do
     t.boolean "is_manually_routed", default: false
     t.boolean "was_automatically_routed", default: false
     t.bigint "route_id"
-    t.decimal "distance_to_route"
     t.integer "status"
-    t.integer "heard_about_source"
-    t.string "unit"
-    t.boolean "is_door_hanger"
     t.boolean "is_route_polygon", default: false
     t.datetime "confirmed_reservation_email_sent_at"
     t.datetime "cancelled_reservation_email_sent_at"

@@ -27,7 +27,6 @@ class ReservationEmailTemplate
         "has_name" => reservation_has_name?,
         "email" => reservation.email.to_s,
         "street" => reservation.street.to_s,
-        "unit" => reservation.unit.to_s,
         "city" => reservation.city.to_s,
         "state" => reservation.state.to_s,
         "zip" => reservation.zip.to_s,

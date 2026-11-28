@@ -4,7 +4,7 @@ Tree pickup reminder
 
 This is a reminder that we will pick up your tree on {{ event.pickup_start_date }}. Please have your tree out and ready by {{ event.pickup_start_time_compact }}.
 
-Address: {{ reservation.street | escape }}{% if reservation.unit != blank %}, {{ reservation.unit | escape }}{% endif %}
+Address: {{ reservation.street | escape }}
 {{ reservation.city | escape }}, {{ reservation.state | escape }} {{ reservation.zip | escape }}
 
 {% if reservation.pickup_notes != blank %}Your pickup note: {{ reservation.pickup_notes | escape }}{% endif %}

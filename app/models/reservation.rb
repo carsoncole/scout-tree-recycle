@@ -10,7 +10,6 @@ class Reservation < ApplicationRecord
     "email" => "Email",
     "mobile" => "Mobile",
     "street" => "Street",
-    "unit" => "Unit",
     "city" => "City",
     "state" => "State",
     "zip" => "ZIP",
@@ -27,7 +26,6 @@ class Reservation < ApplicationRecord
     "email" => %w[email_address e_mail],
     "mobile" => %w[phone phone_number mobile_phone cell cell_phone],
     "street" => %w[address street_address pickup_address],
-    "unit" => %w[apt apartment suite],
     "city" => %w[town],
     "state" => %w[province],
     "zip" => %w[zip_code postal_code postcode],
@@ -44,13 +42,13 @@ class Reservation < ApplicationRecord
     "street", "house_number", "street_name",
     "city", "state", "zip", "country",
     "pickup_notes",
-    "donation_type", "stripe_charge_amount",
+    "donation_type",
     "latitude", "longitude",
     "is_manually_geocoded", "was_automatically_geocoded",
     "is_manually_routed", "was_automatically_routed",
-    "route_id", "route", "distance_to_route",
-    "status", "heard_about_source", "unit",
-    "is_door_hanger", "is_route_polygon",
+    "route_id", "route",
+    "status",
+    "is_route_polygon",
     "confirmed_reservation_email_sent_at",
     "cancelled_reservation_email_sent_at",
     "missing_tree_email_sent_at", "missing_tree_sms_sent_at",
@@ -455,7 +453,6 @@ class Reservation < ApplicationRecord
     self.latitude = nil
     self.longitude = nil
     self.route_id = nil
-    self.distance_to_route = nil
     self.was_automatically_geocoded = false
     self.is_manually_geocoded = false
     self.address_match_status = nil

@@ -14,7 +14,6 @@ class ReservationEmailTemplate < ApplicationRecord
     { name: "reservation.has_name", description: "True when the reservation has a usable name. Use it for optional greetings.", example: "true" },
     { name: "reservation.email", description: "Reservation email address.", example: "susan@example.com" },
     { name: "reservation.street", description: "Pickup street address.", example: "123 Main St" },
-    { name: "reservation.unit", description: "Pickup unit or apartment number.", example: "Apt 2" },
     { name: "reservation.city", description: "Pickup city.", example: "Anytown" },
     { name: "reservation.state", description: "Pickup state.", example: "CA" },
     { name: "reservation.zip", description: "Pickup ZIP code.", example: "12345" },

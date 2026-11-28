@@ -139,7 +139,6 @@ class DataReset
       route_id: nil,
       was_automatically_routed: false,
       is_manually_routed: false,
-      distance_to_route: nil,
       updated_at: Time.current
     }
 

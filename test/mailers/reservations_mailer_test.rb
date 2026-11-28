@@ -86,12 +86,47 @@ class ReservationsMailerTest < ActionMailer::TestCase
     assert_includes log.message, "Your tree pickup is confirmed"
   end
 
-  test "suppressed deliveries are not logged" do
+  test "suppressed deliveries are not logged or archived" do
     reservation = reservations(:pending_pickup_1) # already sent, so delivery is suppressed
 
     assert_no_difference -> { Log.of_type("email").count } do
-      ReservationsMailer.with(reservation_id: reservation.id).new_reservation_email.deliver_now
+      assert_no_difference -> { Mails::OutboundEmail.count } do
+        ReservationsMailer.with(reservation_id: reservation.id).new_reservation_email.deliver_now
+      end
     end
+  end
+
+  test "donation receipt is sent and archived once the paid donation has a reservation" do
+    reservation = reservations(:donation_1)
+    donation = Donation.create!(
+      stripe_payment_intent_id: "pi_receipt_log_once",
+      amount: 25,
+      email: reservation.email,
+      customer_name: reservation.name
+    )
+
+    assert_no_difference -> { Mails::OutboundEmail.count } do
+      assert_no_emails do
+        perform_enqueued_jobs do
+          donation.update!(payment_status: "succeeded", status: "complete")
+        end
+      end
+    end
+
+    assert_difference -> { Mails::OutboundEmail.where(action: "donation_receipt_email").count }, 1 do
+      assert_difference -> { Log.of_type("email").where("message LIKE ?", "%Thank you for your donation").count }, 1 do
+        assert_emails 1 do
+          perform_enqueued_jobs do
+            donation.update!(reservation: reservation, payment_status: "paid")
+          end
+        end
+      end
+    end
+
+    assert donation.reload.receipt_email_sent_at.present?
+    email = ActionMailer::Base.deliveries.last
+    assert_equal [ reservation.email ], email.to
+    assert_equal "Thank you for your donation", email.subject
   end
 
   test "not sending more than one confirmation email" do

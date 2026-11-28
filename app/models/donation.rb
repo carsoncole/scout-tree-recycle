@@ -15,9 +15,12 @@ class Donation < ApplicationRecord
     reservation.present? && saved_change_to_payment_status? && payment_status.in?(PAID_PAYMENT_STATUSES)
   }
 
-  # Sends a donation receipt email once the donation is confirmed (paid).
+  # Sends a donation receipt email once the donation is confirmed (paid)
+  # and can be tied to a reservation. A Stripe payment intent often arrives
+  # before the checkout session links the reservation. Queuing then would
+  # only build a suppressed message.
   after_save :send_receipt_email!, if: -> {
-    saved_change_to_payment_status? && payment_status.in?(PAID_PAYMENT_STATUSES) && receipt_email_sent_at.blank?
+    reservation.present? && saved_change_to_payment_status? && payment_status.in?(PAID_PAYMENT_STATUSES) && receipt_email_sent_at.blank?
   }
   private
 

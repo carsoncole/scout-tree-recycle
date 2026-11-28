@@ -2,7 +2,6 @@ class Admin::ReservationEmailTemplatesController < Admin::BaseController
   include EmailTemplateResponses
 
   before_action :set_template, only: [ :edit, :update, :preview, :send_test, :publish, :unpublish, :restore_default ]
-  before_action :prevent_pickup_reminder_editing, only: [ :edit, :update, :publish, :unpublish, :restore_default ]
 
   def index
     @templates = ReservationEmailTemplate.where(name: ReservationEmailTemplate::NAMES).index_by(&:name)
@@ -96,12 +95,6 @@ class Admin::ReservationEmailTemplatesController < Admin::BaseController
   end
 
   private
-
-  def prevent_pickup_reminder_editing
-    return unless @template&.name == "pickup_reminder_email"
-
-    redirect_to admin_reservation_email_templates_path, alert: "The pickup reminder email template cannot be edited."
-  end
 
   def set_template
     @template = ReservationEmailTemplate.find(params[:id])

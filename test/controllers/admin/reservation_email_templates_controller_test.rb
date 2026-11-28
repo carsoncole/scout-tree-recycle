@@ -18,6 +18,33 @@ class Admin::ReservationEmailTemplatesControllerTest < ActionDispatch::Integrati
     assert_includes response.body, "Send the follow-up version"
     assert_includes response.body, "Use reservation data from"
     assert_select "input[type='email'][value=?]", users(:admin).email, count: ReservationEmailTemplate::NAMES.size
+    assert_select "a", text: "Edit Template", count: ReservationEmailTemplate::NAMES.size
+  end
+
+  test "should edit and update the pickup reminder template" do
+    template = reservation_email_templates(:pickup_reminder_email)
+    published_body = template.published_body_html
+
+    get edit_admin_reservation_email_template_url(template)
+
+    assert_response :success
+    assert_includes response.body, "Edit Pickup Reminder Email"
+    assert_includes response.body, "Publish Template"
+    assert_includes response.body, "Restore Default Content"
+
+    patch admin_reservation_email_template_url(template), params: {
+      reservation_email_template: {
+        subject: "Updated pickup reminder",
+        body_html: "<p>Reminder for {{ reservation.name }}</p>"
+      }
+    }
+
+    assert_redirected_to edit_admin_reservation_email_template_url(template)
+    template.reload
+    assert_equal "Updated pickup reminder", template.subject
+    assert_equal "<p>Reminder for {{ reservation.name }}</p>", template.body_html
+    assert_equal published_body, template.published_body_html
+    assert template.draft_changes?
   end
 
   test "should get edit" do

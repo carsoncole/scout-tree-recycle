@@ -164,6 +164,50 @@ class Admin::RoutesControllerTest < ActionDispatch::IntegrationTest
     assert nearby_markers.any? { |marker| marker["lat"] == shared.latitude.to_f && marker["lng"] == shared.longitude.to_f }
   end
 
+  test "new route form does not build point or driver forms" do
+    get new_admin_route_url
+
+    assert_response :success
+    assert_select "form[action=?]", admin_routes_path
+    assert_select "input[name='route[name]']"
+    assert_select "select[name='route[zone_id]']"
+    assert_select "h2", text: "Route points", count: 0
+    assert_select "h2", text: "Route drivers", count: 0
+  end
+
+  test "creates a route with a name and zone" do
+    assert_difference("Route.count", 1) do
+      post admin_routes_url, params: { route: { name: "Harbor", zone_id: zones(:one).id } }
+    end
+
+    route = Route.find_by!(name: "Harbor")
+    assert_redirected_to admin_route_path(route)
+    assert_equal zones(:one), route.zone
+    follow_redirect!
+    assert_select "h1", text: "Route: Harbor"
+  end
+
+  test "create rerenders the form when the name is missing" do
+    assert_no_difference("Route.count") do
+      post admin_routes_url, params: { route: { name: "", zone_id: zones(:one).id } }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "h2", text: "Route points", count: 0
+    assert_select ".site-form-errors", text: /Name can't be blank/
+  end
+
+  test "updates a route name and zone" do
+    route = routes(:unzoned)
+
+    patch admin_route_url(route), params: { route: { name: "Renamed Route", zone_id: zones(:two).id } }
+
+    assert_redirected_to edit_admin_route_path(route)
+    route.reload
+    assert_equal "Renamed Route", route.name
+    assert_equal zones(:two), route.zone
+  end
+
   test "should show route without boundary points" do
     route = routes(:unzoned)
 

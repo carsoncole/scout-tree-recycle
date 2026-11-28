@@ -4,8 +4,6 @@ module Geocodable
   included do
     geocoded_by :address
 
-    validates :street, :city, :state, :country, presence: true
-
     # Geocoding and routing run in RouteReservationJob/RouteReservationsJob,
     # not in callbacks.
 

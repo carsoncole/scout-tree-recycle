@@ -35,19 +35,4 @@ class Router
       PendingPickupOverview.broadcast_update(route_ids: [ previous_route_id, route_id ])
     end
     private :assign_route!
-
-    def zone!
-      return unless location.is_zoned?
-      location.zone_id = nil
-      return unless location.geocoded?
-      Zone.ordered.each do |z|
-        # puts z.coordinates
-        distance_to_new_zone = location.distance_to(z.coordinates)
-        # puts distance_to_new_zone
-        if (location.zone && location.distance_to_zone > distance_to_new_zone) || location.zone.nil?
-          location.zone_id = z.id
-          location.distance_to_zone = distance_to_new_zone
-        end
-      end
-    end
 end

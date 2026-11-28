@@ -10,6 +10,39 @@ class Admin::RoutesTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Routes"
   end
 
+  test "creating a route" do
+    visit new_admin_route_url
+
+    assert_text "Boundary points and drivers are added after it is saved."
+    assert_no_text "Route points"
+    assert_no_text "Route drivers"
+    fill_in "Name", with: "Harbor"
+    select "Zone 1", from: "Zone"
+    click_button "Create Route"
+
+    assert_text "Route was successfully created."
+    assert_selector "h1", text: "Route: Harbor"
+    route = Route.find_by!(name: "Harbor")
+    assert_equal zones(:one), route.zone
+  end
+
+  test "updating a route" do
+    route = routes(:unzoned)
+
+    visit edit_admin_route_url(route)
+
+    assert_text "Route points"
+    assert_text "Route drivers"
+    fill_in "Name", with: "Renamed Route"
+    select "Zone 2", from: "Zone"
+    click_button "Update Route"
+
+    assert_text "Route was successfully updated."
+    assert_field "Name", with: "Renamed Route"
+    assert_equal "Renamed Route", route.reload.name
+    assert_equal zones(:two), route.zone
+  end
+
   test "index map labels each route polygon" do
     route = routes(:one)
 

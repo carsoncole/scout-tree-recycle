@@ -42,8 +42,6 @@ class Route < ApplicationRecord
     assigned + unassigned + other_drivers
   end
 
-  attribute :is_zoned, :boolean, default: true
-
   # Route names, zones, and additions/removals all change the pickups
   # overview grouping, so refresh the overview on any route change.
   after_commit :broadcast_pending_pickup_overview, on: [ :create, :update, :destroy ]
@@ -51,10 +49,6 @@ class Route < ApplicationRecord
   def name_with_zone
     (zone&.name || "No Zone") + " / " + self&.name
   end
-
-  # def zone!
-  #   Router.new(self).zone!
-  # end
 
   def polygon?
     points.count > 3

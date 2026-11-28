@@ -7,6 +7,12 @@ class RouteTest < ActiveSupport::TestCase
     assert_equal [ route.street, route.city, route.state, route.country ].compact_blank.join(", "), route.address
   end
 
+  test "a route is valid with a name and no address" do
+    route = Route.new(name: "Harbor")
+
+    assert route.valid?
+  end
+
   test "pending_pickup_count counts pending reservations on the route" do
     assert_equal 2, routes(:one).pending_pickup_count
     assert_equal 1, routes(:two).pending_pickup_count

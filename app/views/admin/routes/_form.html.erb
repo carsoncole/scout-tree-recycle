@@ -33,6 +33,7 @@
     </div>
   </section>
 
+  <% if @route.persisted? %>
   <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
     <div class="admin-panel-header border-line dark:border-line-dark">
       <div>
@@ -170,4 +171,5 @@
       <% end %>
     </div>
   </section>
+  <% end %>
 </div>

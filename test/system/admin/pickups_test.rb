@@ -10,6 +10,7 @@ class Admin::PickupsTest < ApplicationSystemTestCase
     assert_link "Overview", href: admin_pickups_path
     assert_link "Reservations", href: admin_pickup_reservations_path
     assert_link "Map", href: admin_pickups_map_path
+    assert_link "Zones", href: admin_pickups_zones_path
     assert_link "Pending PDF", href: admin_pickups_report_path(format: :pdf)
 
     click_link "Reservations"
@@ -27,6 +28,41 @@ class Admin::PickupsTest < ApplicationSystemTestCase
 
     click_link "Map"
     assert_selector "h1", text: "Pickups Map"
+  end
+
+  test "zones overview lists routes, drivers, and the zone leader" do
+    leader = drivers(:driver_one)
+    leader.update!(zone_leader_zone: zones(:one))
+    drivers(:driver_two).update!(zone_leader_zone: zones(:two))
+    sign_in_as(users(:admin), true)
+
+    visit admin_pickups_url
+    click_link "Zones"
+
+    assert_current_path admin_pickups_zones_path
+    assert_selector "h1", text: "Pickup Zones"
+
+    within "#zone-#{zones(:one).id}" do
+      assert_text "Zone 1"
+      assert_text "Zone leader"
+      assert_text leader.name
+      assert_link leader.national_mobile, href: "tel:#{leader.mobile}"
+      assert_link "Lower Manhattan", href: admin_route_path(routes(:one))
+      assert_text "Leader"
+      assert_text drivers(:driver_two).name
+      assert_text "Zone 2 leader"
+      assert_link drivers(:driver_two).national_mobile, href: "tel:#{drivers(:driver_two).mobile}"
+      assert_text "Route 5"
+      assert_text "No driver"
+    end
+
+    within "#zone-#{zones(:two).id}" do
+      assert_text "Zone leader"
+      assert_text drivers(:driver_two).name
+      assert_link "Route 2", href: admin_route_path(routes(:two))
+    end
+
+    assert_link "Unzoned", href: admin_route_path(routes(:unzoned))
   end
 
   test "pending overview shows remaining pickups by zone and route" do

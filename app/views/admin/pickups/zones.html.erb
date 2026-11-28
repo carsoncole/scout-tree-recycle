@@ -1,0 +1,22 @@
+<%= content_for :title, "Pickup Zones" %>
+<%= render "admin/shared/page_header",
+           title: "Pickup Zones",
+           description: "Every zone with its leader, routes, and drivers." %>
+
+<%= render "admin/pickups/nav", active: :zones %>
+
+<% if @zones.empty? && @unzoned_routes.empty? %>
+  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+    <%= render "admin/shared/empty_state", message: "No zones or routes have been added yet." %>
+  </section>
+<% else %>
+  <div class="grid items-start gap-4 lg:grid-cols-2">
+    <% @zones.each do |zone| %>
+      <%= render "admin/pickups/zone_roster", zone: zone, routes: zone.routes %>
+    <% end %>
+
+    <% if @unzoned_routes.any? %>
+      <%= render "admin/pickups/zone_roster", zone: nil, routes: @unzoned_routes %>
+    <% end %>
+  </div>
+<% end %>

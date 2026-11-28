@@ -1,0 +1,73 @@
+<%# locals: (zone:, routes:) %>
+<% leader = zone&.zone_leader %>
+<% roster_id = zone ? "zone-#{zone.id}" : "unzoned-routes" %>
+<% heading = zone ? zone.name : "No zone" %>
+
+<section id="<%= roster_id %>" class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark" aria-labelledby="<%= roster_id %>-title">
+  <header class="flex items-baseline justify-between gap-3 border-b border-line px-3 py-2 dark:border-line-dark">
+    <h2 id="<%= roster_id %>-title" class="text-sm font-semibold text-ink dark:text-ink-dark">
+      <% if zone %>
+        <%= link_to zone.name, admin_zone_path(zone), class: admin_link_class %>
+      <% else %>
+        <%= heading %>
+      <% end %>
+    </h2>
+    <p class="text-xs text-muted dark:text-muted-dark"><%= pluralize(routes.size, "route") %></p>
+  </header>
+
+  <% if zone %>
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-stone px-3 py-1.5 dark:border-line-dark dark:bg-stone-dark" data-zone-leader>
+      <% if leader %>
+        <span class="<%= admin_badge_class(:warning) %>">Zone leader</span>
+        <span class="text-sm font-medium text-ink dark:text-ink-dark"><%= leader.name %></span>
+        <%= link_to leader.national_mobile, "tel:#{leader.mobile}", class: "#{admin_link_class} text-sm tabular-nums" %>
+      <% else %>
+        <span class="text-sm text-muted dark:text-muted-dark">No zone leader</span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if routes.any? %>
+    <table class="w-full border-collapse text-sm text-ink dark:text-ink-dark">
+      <thead>
+        <tr>
+          <th scope="col" class="w-[38%] border-b border-line px-3 py-1.5 text-left text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-ink-soft dark:border-line-dark dark:text-ink-soft-dark">Route</th>
+          <th scope="col" class="border-b border-line px-3 py-1.5 text-left text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-ink-soft dark:border-line-dark dark:text-ink-soft-dark">Driver</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% routes.each do |route| %>
+          <% drivers = route.drivers.sort_by(&:name) %>
+          <tr id="route-<%= route.id %>" class="group align-top hover:bg-table-hover dark:hover:bg-table-hover-dark">
+            <td class="border-b border-line px-3 py-1.5 group-last:border-b-0 dark:border-line-dark">
+              <%= link_to route.name, admin_route_path(route), class: "#{admin_link_class} font-medium" %>
+            </td>
+            <td class="border-b border-line px-3 py-1.5 group-last:border-b-0 dark:border-line-dark">
+              <% if drivers.any? %>
+                <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
+                  <% drivers.each do |driver| %>
+                    <li class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+                      <span class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5">
+                        <span class="font-medium"><%= driver.name %></span>
+                        <% if driver.zone_leader? %>
+                          <span class="<%= admin_badge_class(:warning) %>">
+                            <%= leader && driver.id == leader.id ? "Leader" : "#{driver.zone_leader_zone.name} leader" %>
+                          </span>
+                        <% end %>
+                      </span>
+                      <%= link_to driver.national_mobile, "tel:#{driver.mobile}", class: "#{admin_link_class} tabular-nums" %>
+                    </li>
+                  <% end %>
+                </ul>
+              <% else %>
+                <span class="text-muted dark:text-muted-dark">No driver</span>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="px-3 py-3 text-sm text-muted dark:text-muted-dark">No routes in this zone.</p>
+  <% end %>
+</section>

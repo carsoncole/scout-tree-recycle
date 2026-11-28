@@ -3,6 +3,13 @@ class Admin::PickupsController < Admin::BaseController
     @pending_overview = PendingPickupOverview.new
   end
 
+  # Roster of every zone: its leader, routes, and the drivers covering those
+  # routes. Unzoned routes are included so a route is not left off the page.
+  def zones
+    @zones = Zone.ordered.includes(:zone_leader, routes: { drivers: :zone_leader_zone })
+    @unzoned_routes = Route.unzoned.ordered.includes(drivers: :zone_leader_zone)
+  end
+
   # Standalone operational map: every pickup-overview reservation, all route
   # areas grouped by zone, and every location. The table view remains on index.
   def map

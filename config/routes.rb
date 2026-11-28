@@ -97,9 +97,10 @@ Rails.application.routes.draw do
     resources :donations, only: [ :index, :show, :destroy ]
     resource :analytics, only: [ :show ], controller: "analytics"
 
-    # Pickups section: live overview, reservations list, standalone map, and
-    # driver backup report.
+    # Pickups section: live overview, zone roster, reservations list,
+    # standalone map, and driver backup report.
     resources :pickups, only: [ :index ]
+    get "pickups/zones", to: "pickups#zones", as: :pickups_zones
     get "pickups/map", to: "pickups#map", as: :pickups_map
     get "pickups/report", to: "pickups#report", as: :pickups_report
 

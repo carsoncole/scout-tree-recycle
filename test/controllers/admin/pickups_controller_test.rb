@@ -19,6 +19,7 @@ class Admin::PickupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", admin_pickups_path, text: "Overview"
     assert_select "a[href=?]", admin_pickup_reservations_path, text: "Reservations"
     assert_select "a[href=?]", admin_pickups_map_path, text: "Map"
+    assert_select "a[href=?]", admin_pickups_zones_path, text: "Zones"
     assert_select "a[href=?]", admin_pickups_report_path(format: :pdf), text: "Pending PDF"
   end
 
@@ -36,6 +37,42 @@ class Admin::PickupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#pending-overview h3", text: "Zone 1"
     assert_select "#pending-overview h3", text: "Zone 2"
     assert_select "#pending-overview", text: /3/
+  end
+
+  test "should require authentication for zones" do
+    get admin_pickups_zones_url
+    assert_redirected_to new_admin_session_url
+  end
+
+  test "zones lists every zone with its routes, drivers, and zone leader" do
+    sign_in
+    leader = drivers(:driver_one)
+    leader.update!(zone_leader_zone: zones(:one))
+    other_driver = drivers(:driver_two)
+    other_driver.update!(zone_leader_zone: zones(:two))
+
+    get admin_pickups_zones_url
+
+    assert_response :success
+    assert_select "h1", text: "Pickup Zones"
+    assert_select "a[href=?][aria-current=page]", admin_pickups_zones_path, text: "Zones"
+
+    assert_select "#zone-#{zones(:one).id}" do
+      assert_select "h2", text: "Zone 1"
+      assert_select "[data-zone-leader]", text: /Zone leader\s+#{Regexp.escape(leader.name)}/
+      assert_select "a[href=?]", "tel:#{leader.mobile}", text: leader.national_mobile, count: 2
+      assert_select "#route-#{routes(:one).id}", text: /#{Regexp.escape(leader.name)}.*Leader/m
+      assert_select "a[href=?]", admin_route_path(routes(:one)), text: "Lower Manhattan"
+      assert_select "#route-#{routes(:four).id}", text: /#{Regexp.escape(other_driver.name)}.*Zone 2 leader/m
+      assert_select "#route-#{routes(:four).id} a[href=?]", "tel:#{other_driver.mobile}", text: other_driver.national_mobile
+      assert_select "#route-#{routes(:five).id}", text: /No driver/
+    end
+
+    assert_select "#zone-#{zones(:two).id} [data-zone-leader]", text: /Zone leader\s+#{Regexp.escape(other_driver.name)}/
+    assert_select "#zone-#{zones(:two).id} a[href=?]", admin_route_path(routes(:two)), text: "Route 2"
+    assert_select "#zone-#{zones(:three).id} a[href=?]", admin_route_path(routes(:three)), text: "Route 3"
+    assert_select "#unzoned-routes a[href=?]", admin_route_path(routes(:unzoned)), text: "Unzoned"
+    assert_select "#unzoned-routes [data-zone-leader]", count: 0
   end
 
   test "should require authentication for map" do

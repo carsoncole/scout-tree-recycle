@@ -8,6 +8,9 @@
   <%= link_to "Map", admin_pickups_map_path,
               class: admin_nav_class(active == :map),
               aria: { current: ("page" if active == :map) } %>
+  <%= link_to "Zones", admin_pickups_zones_path,
+              class: admin_nav_class(active == :zones),
+              aria: { current: ("page" if active == :zones) } %>
   <%= link_to "Pending PDF", admin_pickups_report_path(format: :pdf),
               class: admin_nav_class(false),
               target: "_blank", rel: "noopener",

@@ -80,6 +80,35 @@ class LocationSearchTest < ActiveSupport::TestCase
     assert_equal "/v2/geocode", http.sent_request.uri.path
   end
 
+  test "corrects a swapped bias position before sending it" do
+    http = FakeHttp.new(fake_response(200, { "ResultItems" => [] }))
+
+    with_geocode_options(max_results: 5, bias_position: [ 47.6485, -122.535435 ]) do
+      LocationSearch.new(@setting, http: http).geocode("10076 Arrow Point Drive Northeast")
+    end
+
+    assert_equal [ -122.535435, 47.6485 ], JSON.parse(http.sent_request.body)["BiasPosition"]
+  end
+
+  test "retries geocode without a bias position Amazon rejects" do
+    http = SequenceHttp.new([
+      fake_response(400, { "message" => "'BiasPosition[1]' must be between -90 and 90.", "reason" => "FieldValidationFailed" }.to_json),
+      fake_response(200, { "ResultItems" => [
+        { "Position" => [ -122.53, 47.64 ], "Address" => { "Street" => "Arrow Point Drive Northeast", "AddressNumber" => "10076" } }
+      ] })
+    ])
+
+    results = with_geocode_options(max_results: 5, bias_position: [ -122.535435, 47.6485 ]) do
+      LocationSearch.new(@setting, http: http).geocode("10076 Arrow Point Drive Northeast")
+    end
+
+    assert_equal 1, results.size
+    assert_equal 47.64, results.first.latitude
+    assert_equal(-122.53, results.first.longitude)
+    assert_equal 2, http.sent_requests.size
+    assert_not JSON.parse(http.sent_requests.last.body).key?("BiasPosition")
+  end
+
   test "omits the bias position when there are no route points" do
     Point.delete_all
     http = FakeHttp.new(fake_response(200, { "ResultItems" => [] }))
@@ -176,6 +205,14 @@ class LocationSearchTest < ActiveSupport::TestCase
   end
 
   private
+    def with_geocode_options(options)
+      original = @setting.method(:geocode_options)
+      @setting.define_singleton_method(:geocode_options) { options }
+      yield
+    ensure
+      @setting.define_singleton_method(:geocode_options, original)
+    end
+
     def geocode(response)
       LocationSearch.new(@setting, http: FakeHttp.new(response)).geocode("123 Main St")
     end
@@ -220,6 +257,24 @@ class LocationSearchTest < ActiveSupport::TestCase
     class TimeoutHttp
       def start(*, **)
         raise Net::OpenTimeout
+      end
+    end
+
+    class SequenceHttp
+      attr_reader :sent_requests
+
+      def initialize(responses)
+        @responses = responses
+        @sent_requests = []
+      end
+
+      def start(_host, _port, use_ssl:, open_timeout:, read_timeout:)
+        yield self
+      end
+
+      def request(req)
+        @sent_requests << req
+        @responses.shift
       end
     end
 end

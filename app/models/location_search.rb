@@ -65,6 +65,24 @@ class LocationSearch
     @http = http
   end
 
+  # Places v2 BiasPosition is [longitude, latitude]. Latitude must be
+  # between -90 and 90. A swapped route-area center is corrected. A position
+  # that still cannot be used is left off the request so geocoding continues.
+  def self.bias_position(longitude = nil, latitude = nil)
+    return if longitude.nil? || latitude.nil?
+
+    longitude = longitude.to_f
+    latitude = latitude.to_f
+    return unless longitude.finite? && latitude.finite?
+
+    if !latitude.between?(-90, 90) && longitude.between?(-90, 90) && latitude.between?(-180, 180)
+      longitude, latitude = latitude, longitude
+    end
+    return unless longitude.between?(-180, 180) && latitude.between?(-90, 90)
+
+    [ longitude, latitude ]
+  end
+
   def geocode(address)
     options = @setting.geocode_options
     body = {
@@ -72,8 +90,14 @@ class LocationSearch
       MaxResults: options.fetch(:max_results, DEFAULT_MAX_RESULTS),
       IntendedUse: INTENDED_USE
     }
-    body[:BiasPosition] = options[:bias_position] if options[:bias_position]
+    bias = self.class.bias_position(*Array(options[:bias_position]))
+    body[:BiasPosition] = bias if bias
 
+    parse_results(post("geocode", body).body)
+  rescue Error => error
+    raise unless bias && bias_position_rejected?(error)
+
+    body.delete(:BiasPosition)
     parse_results(post("geocode", body).body)
   end
 
@@ -183,6 +207,10 @@ class LocationSearch
         street: street,
         place_id: item["PlaceId"].presence
       )
+    end
+
+    def bias_position_rejected?(error)
+      error.status == 400 && error.message.to_s.match?(/BiasPosition/i)
     end
 
     def error_for(response)

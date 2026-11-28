@@ -49,6 +49,41 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert reservation.geocoded?
   end
 
+  test "a geocoding failure continues to the donation page without an error" do
+    configure_address_verification!
+    Setting.instance.update!(is_donations_enabled: true)
+    error = LocationSearch::Error.new(
+      "Amazon Location Service request failed (400): 'BiasPosition[1]' must be between -90 and 90.",
+      status: 400,
+      code: "FieldValidationFailed"
+    )
+
+    with_stubbed_location_search_error(error) do
+      assert_difference "Reservation.count", 1 do
+        post reservations_url, params: {
+          reservation: {
+            name: "Ryan Bentz",
+            email: "bentzr11@example.com",
+            street: "10076 Arrow Point Drive Northeast"
+          }
+        }
+      end
+    end
+
+    reservation = Reservation.find_by!(email: "bentzr11@example.com")
+    assert_redirected_to reservation_address_verification_url(reservation.public_token)
+    assert_nil flash[:alert]
+    assert_nil flash[:notice]
+    assert_equal "donation", reservation.status
+    assert_equal "unavailable", reservation.address_match_status
+
+    follow_redirect!
+    follow_redirect!
+    assert_response :success
+    assert_match "Donate Online", response.body
+    assert_no_match(/BiasPosition|could not be geocoded|Address needs review|Amazon Location/i, response.body)
+  end
+
   test "an out-of-area address continues to donation without coordinates" do
     configure_address_verification!
     out_of_area = verified_address_result(

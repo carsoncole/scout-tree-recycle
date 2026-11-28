@@ -95,10 +95,20 @@ class ReservationsController < ApplicationController
   end
 
   # Verification is silent: store coordinates for an in-area match, then move
-  # on to donation. A miss stays out of the way and becomes a routing problem
-  # later. Legacy or unconfigured installs keep the existing flow.
+  # on to donation. A miss or a location-service failure stays on the
+  # reservation for an organizer and must not stop the visitor or show them
+  # an error. Legacy or unconfigured installs keep the existing flow.
   def verify_address_for_flow!
-    @reservation.verify_address! if Setting.instance.address_verification_available?
-    @reservation.donation! if @reservation.reservation_form? || @reservation.address_verification?
+    begin
+      @reservation.verify_address! if Setting.instance.address_verification_available?
+    rescue StandardError => error
+      Rails.logger.error("Address verification failed for reservation #{@reservation.id}: #{error.class}: #{error.message}")
+    end
+
+    return unless @reservation.reservation_form? || @reservation.address_verification?
+
+    @reservation.donation!
+  rescue StandardError => error
+    Rails.logger.error("Reservation #{@reservation.id} could not advance to donation: #{error.class}: #{error.message}")
   end
 end

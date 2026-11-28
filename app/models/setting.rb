@@ -415,16 +415,19 @@ class Setting < ApplicationRecord
   end
 
   # Places v2 Geocode accepts BiasPosition, not the legacy FilterBBox. Use the
-  # center of the route area so nearby matches rank first.
+  # center of the route area so nearby matches rank first. The service stores
+  # that center as [longitude, latitude] and rejects a latitude outside
+  # -90..90, which is what a swapped coordinate pair produces.
   def geocode_options
     options = { max_results: 5 }
     box = location_filter_bbox
     return options unless box
 
-    options[:bias_position] = [
-      ((box[0] + box[2]) / 2.0).to_f,
-      ((box[1] + box[3]) / 2.0).to_f
-    ]
+    position = LocationSearch.bias_position(
+      (box[0] + box[2]) / 2.0,
+      (box[1] + box[3]) / 2.0
+    )
+    options[:bias_position] = position if position
     options
   end
 

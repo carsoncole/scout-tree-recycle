@@ -54,6 +54,21 @@ class ReservationAddressVerificationTest < ActiveSupport::TestCase
     assert_equal @reservation.street, @reservation.submitted_address.split(",").first
   end
 
+  test "a location service failure leaves verification unavailable and does not raise" do
+    error = LocationSearch::Error.new(
+      "Amazon Location Service request failed (400): 'BiasPosition[1]' must be between -90 and 90.",
+      status: 400,
+      code: "FieldValidationFailed"
+    )
+
+    assert_not with_stubbed_location_search_error(error) { @reservation.verify_address! }
+
+    @reservation.reload
+    assert @reservation.address_match_unavailable?
+    assert_nil @reservation.latitude
+    assert_equal @reservation.street, @reservation.submitted_address.split(",").first
+  end
+
   test "no result marks verification unavailable without blocking the reservation" do
     assert_not with_stubbed_location_search([]) { @reservation.verify_address! }
 

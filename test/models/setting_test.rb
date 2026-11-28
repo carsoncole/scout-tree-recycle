@@ -425,6 +425,23 @@ class SettingTest < ActiveSupport::TestCase
     assert_equal 2, options[:bias_position].length
     assert_in_delta (box[0] + box[2]) / 2.0, options[:bias_position][0], 0.0001
     assert_in_delta (box[1] + box[3]) / 2.0, options[:bias_position][1], 0.0001
+    assert_includes(-180..180, options[:bias_position][0])
+    assert_includes(-90..90, options[:bias_position][1])
+  end
+
+  test "geocode_options corrects a bias position whose latitude and longitude are swapped" do
+    Point.update_all(latitude: -122.53, longitude: 47.64)
+
+    position = Setting.instance.geocode_options[:bias_position]
+
+    assert_in_delta(-122.53, position[0], 0.001)
+    assert_in_delta 47.64, position[1], 0.001
+  end
+
+  test "geocode_options omits a bias position that is not a real coordinate" do
+    Point.update_all(latitude: 200, longitude: 200)
+
+    assert_nil Setting.instance.geocode_options[:bias_position]
   end
 
   test "site_url_options is empty without a configured site url" do

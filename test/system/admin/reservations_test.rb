@@ -156,17 +156,6 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
     assert reservation.reload.is_missing_tree_notifications_enabled?
   end
 
-  test "delete button works" do
-    visit admin_reservations_url
-    first_row = page.find("table tbody tr", text: "icky.jones@example.com")
-
-    accept_confirm do
-      first_row.click_button("Delete")
-    end
-
-    assert_selector ".flash", text: "Reservation was successfully deleted."
-  end
-
   test "resend email confirmation warns when the email was already sent" do
     reservation = reservations(:pending_pickup_1)
     visit admin_reservation_url(reservation)

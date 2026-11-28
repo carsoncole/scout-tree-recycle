@@ -197,6 +197,15 @@ class Admin::RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".site-form-errors", text: /Name can't be blank/
   end
 
+  test "edit route links back to the route" do
+    route = routes(:one)
+
+    get edit_admin_route_url(route)
+
+    assert_response :success
+    assert_select "a[href='#{admin_route_path(route)}']", text: "Back to route"
+  end
+
   test "updates a route name and zone" do
     route = routes(:unzoned)
 

@@ -1,7 +1,9 @@
 <%= content_for :title, "Edit Route" %>
 <%= render "admin/shared/page_header",
            title: "Edit Route",
-           description: "Update the route, its area points, and assigned drivers." %>
+           description: "Update the route, its area points, and assigned drivers." do %>
+  <%= link_to "Back to route", admin_route_path(@route), class: admin_button_class(variant: :secondary) %>
+<% end %>
 
 <div class="admin-settings-layout">
   <%= render "admin/settings/sidebar" %>

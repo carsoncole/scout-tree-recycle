@@ -193,6 +193,22 @@ class ReservationEmailTemplateTest < ActiveSupport::TestCase
     assert_not_includes definition[:body_text], "Receipt URL"
   end
 
+  test "default html uses the site color scheme" do
+    forbidden = %w[#2d3748 #ce1126 #f7fafc #667eea #764ba2]
+    linked = %w[new_reservation_email pickup_reminder_email]
+
+    ReservationEmailTemplate::NAMES.each do |name|
+      html = ReservationEmailTemplate.default_definition(name).fetch(:body_html)
+
+      assert_includes html, "#262a20", name
+      assert_includes html, "#5c6155", name
+      forbidden.each do |color|
+        assert_not_includes html, color, "#{name} includes #{color}"
+      end
+      assert_includes html, "#3a5342", name if linked.include?(name)
+    end
+  end
+
   test "install defaults creates and publishes missing default templates" do
     ReservationEmailTemplate.delete_all
 

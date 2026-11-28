@@ -1,7 +1,7 @@
 <style>
   .email-heading {
     margin: 32px auto 24px;
-    color: #2d3748;
+    color: #262a20;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 40px;
     font-weight: 300;
@@ -11,7 +11,7 @@
 
   .email-subheading {
     margin: 30px 0 20px;
-    color: #2d3748;
+    color: #262a20;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
     font-weight: 600;
@@ -20,7 +20,7 @@
 
   .email-text {
     margin: 0 0 20px;
-    color: #2d3748;
+    color: #5c6155;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
     font-weight: 400;
@@ -30,7 +30,7 @@
   .email-list {
     margin: 0 0 20px;
     padding: 0 0 0 18px;
-    color: #2d3748;
+    color: #5c6155;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
     line-height: 1.5;
@@ -47,19 +47,24 @@
   .email-address {
     display: inline-block;
     padding: 12px 15px;
-    border: 1px solid #ce1126;
+    border: 1px solid #4c6a57;
     border-radius: 2px;
-    background-color: #ce1126;
-    color: #ffffff;
+    background-color: #e7ecdc;
+    color: #262a20;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
     font-weight: bold;
     text-align: center;
   }
 
+  .email-link {
+    color: #3a5342;
+    text-decoration: underline;
+  }
+
   .email-sign-off {
     margin: 30px 0 50px;
-    color: #2d3748;
+    color: #5c6155;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 16px;
     line-height: 1.5;
@@ -118,14 +123,14 @@
   </ul>
 
   <p class="email-text">
-    Alternatively, you can <a href="{{ urls.donation }}">make an online donation</a>.
+    Alternatively, you can <a class="email-link" href="{{ urls.donation }}">make an online donation</a>.
   </p>
 {% endunless %}
 
 <h2 class="email-subheading">Need to update your reservation?</h2>
 
 <p class="email-text">
-  You can <a href="{{ urls.edit_reservation }}">review or edit your reservation</a>, including your pickup note, if your plans or pickup instructions have changed. If you have any questions, please <a href="{{ urls.contact }}">contact us</a>.
+  You can <a class="email-link" href="{{ urls.edit_reservation }}">review or edit your reservation</a>, including your pickup note, if your plans or pickup instructions have changed. If you have any questions, please <a class="email-link" href="{{ urls.contact }}">contact us</a>.
 </p>
 
 <p class="email-sign-off">

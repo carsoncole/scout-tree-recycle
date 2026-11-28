@@ -25,7 +25,7 @@ class Analytics
   end
 
   def reservation_total
-    @reservation_total ||= Reservation.count
+    @reservation_total ||= Reservation.completed.count
   end
 
   def donation_total
@@ -49,7 +49,7 @@ class Analytics
   end
 
   def reservation_series
-    @reservation_series ||= series(grouped_values(Reservation.all, :count)) { |value| value.to_i.to_s }
+    @reservation_series ||= series(grouped_values(Reservation.completed, :count)) { |value| value.to_i.to_s }
   end
 
   def donation_series
@@ -78,7 +78,7 @@ class Analytics
   end
 
   def reservations_with_donations_total
-    @reservations_with_donations_total ||= Reservation.where(id: received_donations.select(:reservation_id)).count
+    @reservations_with_donations_total ||= Reservation.completed.where(id: received_donations.select(:reservation_id)).count
   end
 
   def bucket_name

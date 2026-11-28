@@ -6,9 +6,6 @@ class Admin::BackupsControllerTest < ActionDispatch::IntegrationTest
     post admin_backups_url
     assert_redirected_to new_admin_session_url
 
-    post email_admin_backups_url
-    assert_redirected_to new_admin_session_url
-
     post schedule_admin_backups_url
     assert_redirected_to new_admin_session_url
 
@@ -22,14 +19,10 @@ class Admin::BackupsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_admin_session_url
   end
 
-  test "non-admin users cannot download, email, schedule, or restore" do
+  test "non-admin users cannot download, schedule, or restore" do
     sign_in users(:user)
 
     post admin_backups_url
-    assert_redirected_to admin_data_url
-    assert_equal "You are not authorized to perform this data action.", flash[:alert]
-
-    post email_admin_backups_url, params: { setting: { backup_email: "qa@example.com" } }
     assert_redirected_to admin_data_url
     assert_equal "You are not authorized to perform this data action.", flash[:alert]
 
@@ -109,54 +102,6 @@ class Admin::BackupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to admin_data_url
     assert_equal "Choose at least one dataset to back up.", flash[:alert]
-  end
-
-  test "emails the selected backup" do
-    sign_in
-    configure_email!
-
-    with_test_delivery do
-      assert_emails 1 do
-        post email_admin_backups_url, params: {
-          setting: { backup_email: "qa@example.com" },
-          datasets: %w[reservations settings]
-        }
-      end
-    end
-
-    assert_redirected_to admin_data_url
-    assert_equal "Backup emailed to qa@example.com.", flash[:notice]
-
-    delivery = ActionMailer::Base.deliveries.last
-    assert_equal [ "qa@example.com" ], delivery.to
-    attachment = delivery.attachments.find { |part| part.filename.end_with?(".zip") }
-    assert attachment
-    assert_equal "application/zip", attachment.mime_type
-    assert_includes zip_entries(attachment.body.decoded).keys, "settings.json"
-  end
-
-  test "requires a valid address to email the backup" do
-    sign_in
-    configure_email!
-
-    assert_no_emails do
-      post email_admin_backups_url, params: { setting: { backup_email: "not-an-email" }, datasets: [ "settings" ] }
-    end
-
-    assert_redirected_to admin_data_url
-    assert_equal "Enter a valid email address to receive the backup.", flash[:alert]
-  end
-
-  test "does not email the backup when email settings are incomplete" do
-    sign_in
-    Setting.instance.update!(smtp_address: nil, smtp_port: nil)
-
-    assert_no_emails do
-      post email_admin_backups_url, params: { setting: { backup_email: "qa@example.com" }, datasets: [ "settings" ] }
-    end
-
-    assert_redirected_to admin_data_url
-    assert_equal Setting.instance.email_configuration_alert(purpose: "emailing the backup"), flash[:alert]
   end
 
   test "saves the daily backup schedule and dataset selection" do

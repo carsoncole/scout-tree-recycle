@@ -140,7 +140,6 @@ Rails.application.routes.draw do
 
     # Data backups and restores
     resource :backups, only: [ :create ], controller: "backups" do
-      post :email
       post :schedule
       post :restore_settings
       post :restore_reservations

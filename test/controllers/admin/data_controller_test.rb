@@ -11,6 +11,10 @@ class Admin::DataControllerTest < ActionDispatch::IntegrationTest
     get admin_data_url
     assert_response :success
     assert_match "Backups", response.body
+    assert_match "Download Backup", response.body
+    assert_match "Daily schedule", response.body
+    assert_no_match "Email now", response.body
+    assert_no_match "Email Backup Now", response.body
     assert_match "Delete all zones, routes, and drivers", response.body
     assert_match "Factory reset", response.body
     assert_no_match "Reset all data to default", response.body

@@ -11,35 +11,6 @@ class Admin::BackupsController < Admin::BaseController
       disposition: "attachment"
   end
 
-  def email
-    recipient = params.dig(:setting, :backup_email).to_s.strip
-
-    if recipient.blank? || !recipient.match?(URI::MailTo::EMAIL_REGEXP)
-      return redirect_to admin_data_path, alert: "Enter a valid email address to receive the backup."
-    end
-
-    if (message = Setting.instance&.email_configuration_alert(purpose: "emailing the backup"))
-      return redirect_to admin_data_path, alert: message
-    end
-
-    backup = build_backup
-    return if performed?
-
-    DataMailer.backup_email(recipient, datasets: backup.dataset_keys).deliver_now
-    Log.create(
-      log_type: "system",
-      message: "Backup emailed to #{recipient}.",
-      severity: "info",
-      handled: true,
-      skip_notification: true,
-      context: { recipient: recipient, datasets: backup.dataset_keys, user: Current.user&.email }
-    )
-    redirect_to admin_data_path, notice: "Backup emailed to #{recipient}."
-  rescue StandardError => e
-    Rails.error.report(e, handled: true, severity: :warning, context: { email: recipient })
-    redirect_to admin_data_path, alert: "The backup email could not be sent: #{e.message}"
-  end
-
   def schedule
     setting = Setting.instance
     return redirect_to admin_data_path, alert: "Complete the initial settings before scheduling backups." if setting.nil?

@@ -9,7 +9,7 @@
       <div class="admin-panel-header border-line dark:border-line-dark">
         <div>
           <h2 class="admin-panel-title text-ink dark:text-ink-dark">Backups</h2>
-          <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Download or email a zip backup of reservations, contacts and settings, or restore from a previous backup.</p>
+          <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Download a zip backup of reservations, contacts and settings, email one on a daily schedule, or restore from a previous backup.</p>
         </div>
       </div>
       <div class="admin-panel-body">
@@ -19,7 +19,7 @@
 
         <% selected_datasets = @setting&.backup_dataset_keys.presence || Backup.dataset_keys %>
         <% if @setting %>
-          <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div class="mt-5 grid gap-4 lg:grid-cols-2">
             <section class="flex h-full flex-col rounded-lg border border-line bg-stone p-4 dark:border-line-dark dark:bg-stone-dark">
               <h3 class="admin-toggle-title text-ink dark:text-ink-dark">Download</h3>
               <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Save a zip named after your event header.</p>
@@ -33,31 +33,13 @@
             </section>
 
             <section class="flex h-full flex-col rounded-lg border border-line bg-stone p-4 dark:border-line-dark dark:bg-stone-dark">
-              <h3 class="admin-toggle-title text-ink dark:text-ink-dark">Email now</h3>
-              <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Send the selected backup immediately.</p>
-
-              <%= form_with model: @setting, url: email_admin_backups_path, method: :post, class: "mt-3 flex flex-1 flex-col gap-3", data: { turbo: false } do |f| %>
-                <%= render "admin/backups/dataset_fields", selected: selected_datasets, scope: "email" %>
-
-                <div class="admin-field">
-                  <%= f.label :backup_email, "Send this backup to", for: "backup_email_now", class: "admin-label text-ink dark:text-ink-dark" %>
-                  <%= f.email_field :backup_email, id: "backup_email_now", class: admin_input_class, placeholder: "recipient@example.com" %>
-                </div>
-
-                <div class="mt-auto pt-1">
-                  <%= f.submit "Email Backup Now", class: admin_button_class(full: true) %>
-                </div>
-              <% end %>
-            </section>
-
-            <section class="flex h-full flex-col rounded-lg border border-line bg-stone p-4 dark:border-line-dark dark:bg-stone-dark sm:col-span-2 xl:col-span-1">
               <h3 class="admin-toggle-title text-ink dark:text-ink-dark">Daily schedule</h3>
               <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Email the selected backup automatically once a day.</p>
 
               <%= form_with model: @setting, url: schedule_admin_backups_path, method: :post, class: "mt-3 flex flex-1 flex-col gap-3" do |f| %>
                 <%= render "admin/backups/dataset_fields", selected: selected_datasets, scope: "schedule" %>
 
-                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                <div class="grid gap-3 sm:grid-cols-2">
                   <div class="admin-field">
                     <%= f.label :backup_email, "Daily backup email address", for: "backup_email_schedule", class: "admin-label text-ink dark:text-ink-dark" %>
                     <%= f.email_field :backup_email, id: "backup_email_schedule", class: admin_input_class, placeholder: "recipient@example.com" %>

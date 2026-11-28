@@ -40,7 +40,7 @@ module AdminHelper
     { area: "System", label: "Configuration report", user: true, admin: true },
     { area: "System", label: "Jobs dashboard, including retry, discard, and queue pause", user: true, admin: true },
     { area: "Data", label: "View the data page and database settings", user: true, admin: true },
-    { area: "Data", label: "Download or email backups, restore reservations, contacts or settings, and manage data", user: false, admin: true },
+    { area: "Data", label: "Download backups or schedule a daily backup email, restore reservations, contacts or settings, and manage data", user: false, admin: true },
     { area: "Data", label: "Delete all reservations, contacts, or zones, routes, and drivers", user: false, admin: true },
     { area: "Data", label: "Factory reset (danger zone)", user: false, admin: true },
     { area: "Users", label: "View the user list and these privileges", user: true, admin: true },

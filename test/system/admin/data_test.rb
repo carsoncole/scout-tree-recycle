@@ -9,6 +9,10 @@ class Admin::DataTest < ApplicationSystemTestCase
     visit admin_data_url
     assert_selector "h1", text: "Data"
     assert_text "Backups"
+    assert_text "Download"
+    assert_text "Daily schedule"
+    assert_no_text "Email now"
+    assert_no_button "Email Backup Now"
     assert_text "Restore from a backup"
     assert_text "Restore contacts"
     assert_no_text "Import contacts"
@@ -47,22 +51,6 @@ class Admin::DataTest < ApplicationSystemTestCase
     assert setting.backup_schedule_configured?
     assert_equal "exports@example.com", setting.backup_email
     assert_equal "06:30", setting.backup_time
-  end
-
-  test "emailing the backup immediately" do
-    configure_email!
-    original_perform_deliveries = ActionMailer::Base.perform_deliveries
-    ActionMailer::Base.perform_deliveries = false
-
-    visit admin_data_url
-    fill_in "Send this backup to", with: "qa@example.com"
-    click_button "Email Backup Now"
-
-    assert_text "Backup emailed to qa@example.com."
-  ensure
-    ActionMailer::Base.perform_deliveries = original_perform_deliveries
-    ActionMailer::Base.delivery_method = :test
-    ActionMailer::Base.smtp_settings = {}
   end
 
   test "restoring settings from a json file" do

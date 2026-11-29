@@ -469,7 +469,7 @@ export default class extends Controller {
   }
 
   // One popup for every route point on admin settings maps: route name,
-  // latitude, longitude, and an edit link.
+  // order, latitude, longitude, and an edit link.
   bindRoutePointPopup(layer, marker, lat, lng) {
     const popup = document.createElement("div")
     popup.className = "route-point-popup flex flex-col font-sans text-[0.85rem] leading-tight !text-ink"
@@ -479,6 +479,10 @@ export default class extends Controller {
     heading.className = "font-semibold !text-ink"
     heading.textContent = marker.route_name ? String(marker.route_name) : "Route"
 
+    const order = document.createElement("div")
+    order.className = "!text-ink"
+    order.textContent = `Order ${marker.order === undefined || marker.order === null ? "" : marker.order}`
+
     const latitude = document.createElement("div")
     latitude.className = "!text-ink"
     latitude.textContent = `Latitude ${this.formatCoord(lat)}`
@@ -487,7 +491,7 @@ export default class extends Controller {
     longitude.className = "!text-ink"
     longitude.textContent = `Longitude ${this.formatCoord(lng)}`
 
-    popup.append(heading, latitude, longitude)
+    popup.append(heading, order, latitude, longitude)
 
     const editUrl = typeof marker.edit_url === "string" ? marker.edit_url : ""
     if (editUrl.startsWith("/")) {

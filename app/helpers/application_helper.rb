@@ -281,7 +281,7 @@ module ApplicationHelper
     end
   end
 
-  # Shared fields for a route-point popup: route name, coordinates, and edit link.
+  # Shared fields for a route-point popup: route name, coordinates, order, and edit link.
   def route_point_marker(route, point, role:)
     return if point.latitude.blank? || point.longitude.blank?
 
@@ -291,6 +291,7 @@ module ApplicationHelper
       lng: point.longitude.to_f,
       role: role,
       route_name: route.name,
+      order: point.order,
       edit_url: edit_admin_route_point_path(route, point)
     }
   end

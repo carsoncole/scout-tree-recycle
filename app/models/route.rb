@@ -15,6 +15,23 @@ class Route < ApplicationRecord
   # corners were drawn a few meters apart, such as Battle Point and Meadowmeer.
   SHARED_BOUNDARY_METERS = 20
 
+  # Columns written to routes.csv inside a backup zip. The zone is written by
+  # name so the export restores on another installation.
+  EXPORT_FIELDS = %w[
+    name
+    street
+    city
+    state
+    country
+    latitude
+    longitude
+    zone
+    created_at
+    updated_at
+  ].freeze
+
+  EXPORT_TIMESTAMP_FIELDS = %w[created_at updated_at].freeze
+
   scope :ordered, -> { order(:name) }
   scope :unzoned, -> { where(zone_id: nil) }
 
@@ -74,6 +91,27 @@ class Route < ApplicationRecord
       pickups.size
     else
       reservations.pickup.count
+    end
+  end
+
+  def self.to_csv
+    require "csv"
+
+    CSV.generate(headers: EXPORT_FIELDS, write_headers: true) do |csv|
+      includes(:zone).find_each do |route|
+        csv << EXPORT_FIELDS.map { |field| csv_value(route, field) }
+      end
+    end
+  end
+
+  def self.csv_value(route, field)
+    case field
+    when "zone"
+      route.zone&.name
+    when *EXPORT_TIMESTAMP_FIELDS
+      route.public_send(field)&.iso8601
+    else
+      route.public_send(field)
     end
   end
 

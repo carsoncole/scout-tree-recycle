@@ -14,7 +14,7 @@ class Admin::DataTest < ApplicationSystemTestCase
     assert_no_text "Email now"
     assert_no_button "Email Backup Now"
     assert_text "Restore from a backup"
-    assert_text "Restore contacts"
+    assert_text "Restore any backup file"
     assert_no_text "Import contacts"
     assert_no_text "Export Reservations CSV"
     assert_no_text "Export Settings JSON"
@@ -61,10 +61,10 @@ class Admin::DataTest < ApplicationSystemTestCase
     file.rewind
 
     visit admin_data_url
-    attach_file "Settings JSON file", file.path
-    click_button "Restore Settings"
+    attach_file "Backup file", file.path
+    click_button "Restore File"
 
-    assert_text "Settings restored successfully."
+    assert_text "Settings table restored from"
     assert_equal "Restored Troop", Setting.instance.reload.organization_name
   ensure
     file&.close
@@ -78,10 +78,10 @@ class Admin::DataTest < ApplicationSystemTestCase
     file.rewind
 
     visit admin_data_url
-    attach_file "Reservations CSV file", file.path
-    click_button "Restore Reservations"
+    attach_file "Backup file", file.path
+    click_button "Restore File"
 
-    assert_text "Reservation restore queued."
+    assert_text "Reservations restore queued."
     perform_enqueued_jobs
 
     assert Reservation.find_by(email: "system.restored@example.com")
@@ -97,10 +97,10 @@ class Admin::DataTest < ApplicationSystemTestCase
     file.rewind
 
     visit admin_data_url
-    attach_file "Contacts CSV file", file.path
-    click_button "Restore Contacts"
+    attach_file "Backup file", file.path
+    click_button "Restore File"
 
-    assert_text "Contact restore queued."
+    assert_text "Contacts restore queued."
     perform_enqueued_jobs
 
     assert Contact.find_by(email: "system.contact@example.com")

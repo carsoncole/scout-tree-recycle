@@ -107,8 +107,8 @@ class Admin::RoutesControllerTest < ActionDispatch::IntegrationTest
     point_marker = markers.find { |marker| marker["role"] == "route_point" && marker["id"] == points(:three).id }
 
     assert_equal route.name, point_marker["route_name"]
+    assert_equal points(:three).order, point_marker["order"]
     assert_equal edit_admin_route_point_path(route, points(:three)), point_marker["edit_url"]
-    assert_nil point_marker["order"]
 
     assert_select ".admin-table-flow--split[style=?]", "--route-point-rows: 3"
     assert_select ".admin-table-flow__continued[aria-hidden=true]", count: 1
@@ -159,7 +159,7 @@ class Admin::RoutesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes nearby_markers.map { |marker| marker["route_name"] }, outsider.name
     assert nearby_markers.all? { |marker|
       point = Point.find(marker["id"])
-      marker["route_name"] == point.route.name && marker["edit_url"] == edit_admin_route_point_path(point.route, point)
+      marker["route_name"] == point.route.name && marker["order"] == point.order && marker["edit_url"] == edit_admin_route_point_path(point.route, point)
     }
     assert nearby_markers.any? { |marker| marker["lat"] == shared.latitude.to_f && marker["lng"] == shared.longitude.to_f }
   end

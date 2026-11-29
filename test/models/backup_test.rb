@@ -1,10 +1,11 @@
 require "test_helper"
 
 class BackupTest < ActiveSupport::TestCase
-  test "registry exposes reservations, contacts and settings" do
-    assert_equal %w[reservations contacts settings], Backup.dataset_keys
+  test "registry exposes reservations, contacts, route info and settings" do
+    assert_equal %w[reservations contacts route_info settings], Backup.dataset_keys
     assert_equal "reservations.csv", Backup::DATASETS.fetch("reservations").filename
     assert_equal "contacts.csv", Backup::DATASETS.fetch("contacts").filename
+    assert_equal %w[zones.csv routes.csv points.csv], Backup::DATASETS.fetch("route_info").filenames
     assert_equal "settings.json", Backup::DATASETS.fetch("settings").filename
   end
 
@@ -26,20 +27,25 @@ class BackupTest < ActiveSupport::TestCase
   end
 
   test "zip contains a manifest and the selected dataset files" do
-    files = zip_entries(Backup.new(datasets: %w[reservations contacts settings]).to_zip)
+    files = zip_entries(Backup.new(datasets: %w[reservations contacts route_info settings]).to_zip)
 
-    assert_equal %w[contacts.csv manifest.json reservations.csv settings.json], files.keys.sort
+    assert_equal %w[contacts.csv manifest.json points.csv reservations.csv routes.csv settings.json zones.csv], files.keys.sort
 
     manifest = JSON.parse(files.fetch("manifest.json"))
     assert_equal Backup::FORMAT, manifest["format"]
     assert_equal Backup::VERSION, manifest["version"]
     assert_equal "Troop 100 Tree Recycle", manifest["home_page_header"]
-    assert_equal %w[reservations contacts settings], manifest["datasets"].map { |dataset| dataset["key"] }
+    assert_equal %w[reservations contacts route_info settings], manifest["datasets"].map { |dataset| dataset["key"] }
     assert_equal Reservation.count, manifest.dig("datasets", 0, "record_count")
     assert_equal Contact.count, manifest.dig("datasets", 1, "record_count")
+    assert_equal Zone.count + Route.count + Point.count, manifest.dig("datasets", 2, "record_count")
+    assert_equal %w[zones.csv routes.csv points.csv], manifest.dig("datasets", 2, "filenames")
 
     assert_includes files.fetch("reservations.csv"), reservations(:pending_pickup_1).email
     assert_includes files.fetch("contacts.csv"), contacts(:full).email
+    assert_includes files.fetch("zones.csv"), zones(:one).name
+    assert_includes files.fetch("routes.csv"), routes(:one).name
+    assert_includes files.fetch("points.csv"), points(:one).latitude.to_s
     assert_equal Setting.instance.organization_name, JSON.parse(files.fetch("settings.json")).dig("setting", "organization_name")
   end
 
@@ -47,6 +53,15 @@ class BackupTest < ActiveSupport::TestCase
     files = zip_entries(Backup.new(datasets: [ "settings" ]).to_zip)
 
     assert_equal %w[manifest.json settings.json], files.keys.sort
+  end
+
+  test "route info dataset groups zones, routes and points" do
+    files = zip_entries(Backup.new(datasets: [ "route_info" ]).to_zip)
+
+    assert_equal %w[manifest.json points.csv routes.csv zones.csv], files.keys.sort
+    assert_includes files.fetch("zones.csv"), zones(:one).name
+    assert_includes files.fetch("routes.csv"), routes(:one).name
+    assert_includes files.fetch("points.csv"), routes(:one).name
   end
 
   test "requires at least one dataset" do

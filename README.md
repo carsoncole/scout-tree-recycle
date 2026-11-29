@@ -43,7 +43,7 @@ The two built-in marketing emails. The first says reservations are open. The sec
 - Text-message conversations and an email inbox, including replies.
 - Two marketing campaigns, plus editable reservation emails for confirmation, cancellation, and a missing tree.
 - Settings for the event dates, the organization, the public pages, email, texts, donations, and routing.
-- Admin accounts, error logs, zip backups and restores for reservations, contacts, and settings, and a close-event step that keeps contacts for the next year.
+- Admin accounts, error logs, zip backups and restores for reservations, contacts, zones, routes, points, and settings, and a close-event step that keeps contacts for the next year.
 - A view of background jobs, such as mail, texts, and geocoding.
 
 ## What you need

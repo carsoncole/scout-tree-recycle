@@ -143,9 +143,7 @@ Rails.application.routes.draw do
     # Data backups and restores
     resource :backups, only: [ :create ], controller: "backups" do
       post :schedule
-      post :restore_settings
-      post :restore_reservations
-      post :restore_contacts
+      post :restore
     end
 
     # Data management (delete reservations, contacts, or route info; factory reset)

@@ -1,9 +1,9 @@
 require "zip"
 
 # Builds a zip containing the selected datasets (reservations, contacts,
-# settings) and a manifest. Download, email, and the daily schedule all use
-# this object so new datasets only need one registry entry. Restoring is
-# handled per dataset so a backup can be restored piecemeal.
+# route info, settings) and a manifest. Download, email, and the daily schedule
+# all use this object so new datasets only need one registry entry. Restoring
+# is handled per table so a backup can be restored piecemeal.
 class Backup
   FORMAT = "tree-recycle-backup"
   VERSION = 1
@@ -12,31 +12,52 @@ class Backup
 
   class Error < StandardError; end
 
-  Dataset = Struct.new(:key, :label, :description, :filename, :content, :count, keyword_init: true)
+  # A dataset may produce more than one file. The grouped route info dataset,
+  # for example, writes zones.csv, routes.csv, and points.csv together.
+  Dataset = Struct.new(:key, :label, :description, :filenames, :files, :count, keyword_init: true) do
+    # Backwards-compatible shortcut for single-file datasets.
+    def filename
+      filenames.first
+    end
+  end
 
   DATASETS = {
     "reservations" => Dataset.new(
       key: "reservations",
       label: "Reservations",
       description: "Every reservation with its mapped fields, route name, and timestamps.",
-      filename: "reservations.csv",
-      content: ->(_setting) { ReservationsRestore.export },
+      filenames: %w[reservations.csv],
+      files: ->(_setting) { { "reservations.csv" => ReservationsRestore.export } },
       count: ->(_setting) { Reservation.count }
     ),
     "contacts" => Dataset.new(
       key: "contacts",
       label: "Contacts",
       description: "Every contact, including marketing send history and unsubscribe status.",
-      filename: "contacts.csv",
-      content: ->(_setting) { ContactsRestore.export },
+      filenames: %w[contacts.csv],
+      files: ->(_setting) { { "contacts.csv" => ContactsRestore.export } },
       count: ->(_setting) { Contact.count }
+    ),
+    "route_info" => Dataset.new(
+      key: "route_info",
+      label: "Zones, routes & points",
+      description: "Every zone, route, and route boundary point, including zone assignments.",
+      filenames: %w[zones.csv routes.csv points.csv],
+      files: lambda { |_setting|
+        {
+          "zones.csv" => ZonesRestore.export,
+          "routes.csv" => RoutesRestore.export,
+          "points.csv" => PointsRestore.export
+        }
+      },
+      count: ->(_setting) { Zone.count + Route.count + Point.count }
     ),
     "settings" => Dataset.new(
       key: "settings",
       label: "Settings",
       description: "All settings, including credentials such as SMTP, Twilio, Stripe, AWS and Resend API keys, and driver passwords.",
-      filename: "settings.json",
-      content: ->(setting) { SettingsRestore.export(setting) },
+      filenames: %w[settings.json],
+      files: ->(setting) { { "settings.json" => SettingsRestore.export(setting) } },
       count: ->(setting) { setting ? 1 : 0 }
     )
   }.freeze
@@ -71,7 +92,7 @@ class Backup
 
   def contents
     datasets.each_with_object({}) do |dataset, files|
-      files[dataset.filename] = dataset.content.call(setting)
+      files.merge!(dataset.files.call(setting))
     end
   end
 
@@ -82,11 +103,13 @@ class Backup
       "exported_at" => Time.current.iso8601,
       "home_page_header" => setting&.home_page_header,
       "datasets" => datasets.map do |dataset|
-        {
+        entry = {
           "key" => dataset.key,
           "filename" => dataset.filename,
           "record_count" => dataset.count.call(setting)
         }
+        entry["filenames"] = dataset.filenames if dataset.filenames.many?
+        entry
       end
     }
   end

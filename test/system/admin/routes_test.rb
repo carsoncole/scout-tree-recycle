@@ -93,9 +93,9 @@ class Admin::RoutesTest < ApplicationSystemTestCase
     assert_current_path admin_route_path(route)
     assert_selector ".leaflet-container"
     assert_selector ".route-point-popup", text: route.name
+    assert_selector ".route-point-popup", text: "Order #{point.order}"
     assert_selector ".route-point-popup", text: "Latitude #{point.latitude}"
     assert_selector ".route-point-popup", text: "Longitude #{point.longitude}"
-    assert_no_selector ".route-point-popup", text: "Order #{point.order}"
     assert_selector ".route-point-popup a[href='#{edit_admin_route_point_path(route, point)}']", text: "Edit"
     assert_route_point_popup_colors
     assert_no_selector "tr.bg-sage-soft"
@@ -152,6 +152,7 @@ class Admin::RoutesTest < ApplicationSystemTestCase
     find(".route-polygon-point[data-point-id='#{separate.id}']").click
 
     assert_selector ".route-point-popup", text: neighbor.name
+    assert_selector ".route-point-popup", text: "Order #{separate.order}"
     assert_selector ".route-point-popup", text: "Latitude 40.75"
     assert_selector ".route-point-popup", text: "Longitude -74.25"
     assert_selector ".route-point-popup a[href='#{edit_admin_route_point_path(neighbor, separate)}']", text: "Edit"

@@ -26,7 +26,8 @@ class Admin::DataControllerTest < ActionDispatch::IntegrationTest
     assert_match "It loads only when reservations, contacts, routes, zones, and drivers are all empty.", response.body
     assert_match "If any of those tables already has a record, sample data is not loaded.", response.body
     assert_match "Restore from a backup", response.body
-    assert_match "Restore contacts", response.body
+    assert_match "Restore any backup file", response.body
+    assert_match "Zones, routes &amp; points", response.body
     assert_no_match "Import contacts", response.body
     assert_no_match "Export Reservations CSV", response.body
     assert_no_match "Export Settings JSON", response.body
@@ -48,7 +49,7 @@ class Admin::DataControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Read-only access", response.body
     assert_no_match "Download Backup", response.body
-    assert_no_match "Restore Contacts", response.body
+    assert_no_match "Restore File", response.body
     assert_no_match "Delete all zones, routes, and drivers", response.body
     assert_no_match "Factory reset", response.body
 

@@ -25,82 +25,70 @@ class Admin::BackupsController < Admin::BaseController
     end
   end
 
-  def restore_settings
+  # Accepts any single CSV or JSON file from a backup zip. BackupRestore
+  # inspects the fields to identify the table, then the matching restore runs.
+  def restore
     file = params[:file]
     unless file.respond_to?(:read)
-      return redirect_to admin_data_path, alert: "Please choose a settings JSON file to restore."
+      return redirect_to admin_data_path, alert: "Please choose a backup file to restore."
     end
 
-    json = file.read
-    if json.bytesize > SettingsRestore::MAX_FILE_SIZE
-      return redirect_to admin_data_path, alert: "Settings file is too large (maximum 1 MB)."
+    content = file.read
+    if content.bytesize > BackupRestore::MAX_FILE_SIZE
+      return redirect_to admin_data_path, alert: "Backup file is too large (maximum 10 MB)."
     end
 
-    json = json.force_encoding("UTF-8").scrub
-    result = SettingsRestore.new(json: json, user: Current.user).perform
+    content = content.force_encoding("UTF-8").scrub
+    filename = file.original_filename.to_s
+    table = BackupRestore.detect(filename: filename, content: content)
+
+    unless table
+      return redirect_to admin_data_path,
+        alert: "Could not determine which table this file belongs to. Choose a CSV or JSON file from a Tree Recycle backup."
+    end
+
+    if content.bytesize > table.max_file_size
+      return redirect_to admin_data_path,
+        alert: "#{table.label} file is too large (maximum #{table.max_file_size / 1.megabyte} MB)."
+    end
+
+    if table.key == "settings"
+      restore_settings_file(content, filename)
+    else
+      BackupRestoreJob.perform_later(
+        table: table.key,
+        csv: content,
+        filename: filename,
+        user: Current.user
+      )
+      redirect_to admin_data_path, notice: "#{table.label} restore queued. Check the System Logs for results."
+    end
+  end
+
+  private
+
+  def restore_settings_file(content, filename)
+    result = SettingsRestore.new(json: content, user: Current.user).perform
 
     if result.success?
       Log.create(
         log_type: "system",
-        message: "Settings restored from #{file.original_filename}.",
+        message: "Settings table restored from #{filename}.",
         severity: "info",
         handled: true,
         skip_notification: true,
-        context: { filename: file.original_filename, user: Current.user&.email }
+        context: {
+          table: "settings",
+          table_label: "Settings",
+          filename: filename,
+          user: Current.user&.email
+        }
       )
-      redirect_to admin_data_path, notice: "Settings restored successfully."
+      redirect_to admin_data_path, notice: "Settings table restored from #{filename}."
     else
       redirect_to admin_data_path, alert: result.errors.to_sentence
     end
   end
-
-  def restore_reservations
-    file = params[:file]
-    unless file.respond_to?(:read)
-      return redirect_to admin_data_path, alert: "Please choose a reservations CSV file to restore."
-    end
-
-    csv = file.read
-    if csv.bytesize > ReservationsRestore::MAX_FILE_SIZE
-      return redirect_to admin_data_path, alert: "Reservations CSV file is too large (maximum 10 MB)."
-    end
-
-    # Uploaded file contents read as binary (ASCII-8BIT). Job arguments are
-    # stored as JSON, which cannot encode high bytes in a binary string, so
-    # normalize to valid UTF-8 here.
-    csv = csv.force_encoding("UTF-8").scrub
-
-    ReservationsRestoreJob.perform_later(
-      csv: csv,
-      filename: file.original_filename.to_s,
-      user: Current.user
-    )
-    redirect_to admin_data_path, notice: "Reservation restore queued. Check the System Logs for results."
-  end
-
-  def restore_contacts
-    file = params[:file]
-    unless file.respond_to?(:read)
-      return redirect_to admin_data_path, alert: "Please choose a contacts CSV file to restore."
-    end
-
-    csv = file.read
-    if csv.bytesize > ContactsRestore::MAX_FILE_SIZE
-      return redirect_to admin_data_path, alert: "Contacts CSV file is too large (maximum 10 MB)."
-    end
-
-    # See restore_reservations: keep job arguments valid UTF-8.
-    csv = csv.force_encoding("UTF-8").scrub
-
-    ContactsRestoreJob.perform_later(
-      csv: csv,
-      filename: file.original_filename.to_s,
-      user: Current.user
-    )
-    redirect_to admin_data_path, notice: "Contact restore queued. Check the System Logs for results."
-  end
-
-  private
 
   def require_admin_access
     unless Current.user.admin?

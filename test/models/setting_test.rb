@@ -78,6 +78,24 @@ class SettingTest < ActiveSupport::TestCase
     assert_equal 0, setting.email_batch_size(0)
   end
 
+  test "email_send_interval defaults to half a second and accepts zero" do
+    setting = Setting.instance
+
+    assert_equal 0.5, setting.email_send_interval.to_f
+
+    setting.update!(email_send_interval: 0)
+
+    assert_equal 0, setting.email_send_interval.to_f
+  end
+
+  test "email_send_interval rejects negative values" do
+    setting = Setting.instance
+    setting.email_send_interval = -1
+
+    assert_not setting.valid?
+    assert setting.errors[:email_send_interval].present?
+  end
+
   test "applies reasonable defaults when values are blank" do
     setting = Setting.instance
     setting.update(
@@ -95,6 +113,7 @@ class SettingTest < ActiveSupport::TestCase
       phone_default_country: "",
       suggested_donation: nil,
       email_batch_quantity: nil,
+      email_send_interval: nil,
       marketing_email_cooldown_days: nil,
       contact_retention_months: nil
     )
@@ -122,6 +141,7 @@ class SettingTest < ActiveSupport::TestCase
     assert_nil setting.suggested_donation
     assert_equal Setting::DEFAULT_SUGGESTED_DONATION, setting.suggested_donation_amount
     assert_equal Setting::DEFAULT_EMAIL_BATCH_QUANTITY, setting.email_batch_quantity
+    assert_equal Setting::DEFAULT_EMAIL_SEND_INTERVAL, setting.email_send_interval.to_f
     assert_equal Setting::DEFAULT_MARKETING_COOLDOWN_DAYS, setting.marketing_email_cooldown_days
     assert_equal Setting::DEFAULT_RETENTION_MONTHS, setting.contact_retention_months
   end

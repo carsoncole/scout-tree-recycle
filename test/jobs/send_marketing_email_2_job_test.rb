@@ -38,6 +38,12 @@ class SendMarketingEmail2JobTest < ActiveJob::TestCase
     end
   end
 
+  test "enqueues emails with the paced marketing delivery job" do
+    assert_enqueued_with(job: MarketingMailDeliveryJob) do
+      SendMarketingEmail2Job.perform_now
+    end
+  end
+
   test "does not enqueue emails when emailing is disabled" do
     Setting.instance.update(is_emailing_enabled: false)
 

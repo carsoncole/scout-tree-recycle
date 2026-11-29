@@ -242,7 +242,8 @@ class Admin::SettingsController < Admin::BaseController
       :aws_location_api_key,
       :location_provider,
       :driver_secret_key,
-      :email_batch_quantity
+      :email_batch_quantity,
+      :email_send_interval
     ).tap do |permitted|
       permitted.delete(:aws_location_api_key) if permitted[:aws_location_api_key].blank?
       discard_unchanged_masked_credentials!(permitted)

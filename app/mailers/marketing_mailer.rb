@@ -1,6 +1,9 @@
 # Marketing emails are rendered from MarketingEmailTemplate records with
 # Liquid. Premailer Rails inlines the templates' stylesheets at delivery time.
 class MarketingMailer < ApplicationMailer
+  # Pace marketing sends so a batch is not delivered to the provider all at once.
+  self.delivery_job = MarketingMailDeliveryJob
+
   before_action :set_contact, except: :test_email
   after_deliver :mark_marketing_email_sent
   after_deliver :log_marketing_email

@@ -137,6 +137,8 @@ class ConfigurationOverview
           note: "Verifies inbound email webhooks from Resend." },
         { attribute: :email_batch_quantity, label: "Email Batch Quantity",
           note: "Caps marketing sends per batch." },
+        { attribute: :email_send_interval, label: "Pause Between Marketing Emails",
+          note: "Seconds between each marketing email in a batch." },
         { attribute: :marketing_email_cooldown_days, label: "Days Between Marketing Emails",
           note: "Cooldown between marketing sends." }
       ]

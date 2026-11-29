@@ -637,6 +637,7 @@ class Admin::SettingsTest < ApplicationSystemTestCase
       assert_field "Resend API Key"
       assert_field "Resend Webhook Signing Secret"
       assert_field "Days Between Marketing Emails"
+      assert_field "Pause Between Marketing Emails"
       assert_button "Save Email Settings"
     end
 
@@ -657,6 +658,7 @@ class Admin::SettingsTest < ApplicationSystemTestCase
       fill_in "Resend API Key", with: "re_1234567890abcdefghijklmnop"
       fill_in "Resend Webhook Signing Secret", with: "whsec_1234567890abcdefghijklmnop"
       fill_in "Email Batch Quantity", with: "99"
+      fill_in "Pause Between Marketing Emails", with: "0.25"
       fill_in "Days Between Marketing Emails", with: "10"
       click_on "Save Email Settings"
     end
@@ -673,6 +675,7 @@ class Admin::SettingsTest < ApplicationSystemTestCase
     assert_equal "re_1234567890abcdefghijklmnop", setting.resend_api_key
     assert_equal "whsec_1234567890abcdefghijklmnop", setting.resend_signing_secret
     assert_equal 99, setting.email_batch_quantity
+    assert_equal 0.25, setting.email_send_interval.to_f
     assert_equal 10, setting.marketing_email_cooldown_days
   end
 

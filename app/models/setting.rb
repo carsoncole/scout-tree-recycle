@@ -14,6 +14,7 @@ class Setting < ApplicationRecord
   DEFAULT_PHONE_COUNTRY = "US"
   DEFAULT_SUGGESTED_DONATION = 25
   DEFAULT_EMAIL_BATCH_QUANTITY = 100
+  DEFAULT_EMAIL_SEND_INTERVAL = 0.5
   DEFAULT_MARKETING_COOLDOWN_DAYS = 7
   DEFAULT_RETENTION_MONTHS = 24
   DEFAULT_ABOUT_EVENT_DESCRIPTION = "This is a community event where we collect trees and recycle them into mulch. It's an important fundraiser for our organization, and the proceeds go towards supporting us."
@@ -131,6 +132,7 @@ class Setting < ApplicationRecord
   attribute :donations_success_page_content, :string, default: DEFAULT_DONATIONS_SUCCESS_PAGE_CONTENT
   attribute :time_zone, :string, default: DEFAULT_TIME_ZONE
   attribute :suggested_donation, :integer, default: DEFAULT_SUGGESTED_DONATION
+  attribute :email_send_interval, :decimal, default: DEFAULT_EMAIL_SEND_INTERVAL
   attribute :is_maintenance_mode, :boolean, default: true
   attribute :is_pickup_notice_enabled, :boolean, default: false
   attribute :is_backup_schedule_enabled, :boolean, default: false
@@ -144,6 +146,7 @@ class Setting < ApplicationRecord
   # validates :event_pickup_start, :event_pickup_end, :event_sign_up_deadline, presence: { message: "date and time can't be blank" }
   # validates :home_page_header, presence: true, if: ->(setting) { setting.organization_name.present? }
   validates :time_zone, inclusion: { in: AVAILABLE_TIME_ZONES }
+  validates :email_send_interval, numericality: { greater_than_or_equal_to: 0 }
   validates :marketing_email_cooldown_days, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :contact_retention_months, numericality: { only_integer: true, greater_than: 0 }
   validates :backup_email, format: { with: URI::MailTo::EMAIL_REGEXP, message: "must be a valid email address" }, allow_blank: true
@@ -162,6 +165,7 @@ class Setting < ApplicationRecord
     self.default_country = DEFAULT_COUNTRY if default_country.blank?
     self.phone_default_country = DEFAULT_PHONE_COUNTRY if phone_default_country.blank?
     self.email_batch_quantity = DEFAULT_EMAIL_BATCH_QUANTITY if email_batch_quantity.blank?
+    self.email_send_interval = DEFAULT_EMAIL_SEND_INTERVAL if email_send_interval.blank?
     self.marketing_email_cooldown_days = DEFAULT_MARKETING_COOLDOWN_DAYS if marketing_email_cooldown_days.blank?
     self.contact_retention_months = DEFAULT_RETENTION_MONTHS if contact_retention_months.blank?
   end

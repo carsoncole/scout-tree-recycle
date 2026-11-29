@@ -101,7 +101,7 @@
 
       <div class="admin-form-section border-line dark:border-line-dark">
         <h3 class="admin-section-title text-ink dark:text-ink-dark">Marketing</h3>
-        <p class="admin-section-description text-ink-soft dark:text-ink-soft-dark">Controls batch size and how soon the second marketing email can follow the first for the same person.</p>
+        <p class="admin-section-description text-ink-soft dark:text-ink-soft-dark">Controls batch size, how quickly each batch is delivered, and how soon the second marketing email can follow the first for the same person.</p>
 
         <div class="admin-toolbar admin-field--spaced">
           <div>
@@ -111,6 +111,17 @@
 
           <div class="admin-field admin-field--short admin-toolbar-field">
             <%= number_field_tag "setting[email_batch_quantity]", setting.email_batch_quantity, class: admin_input_class, min: 1, step: 1 %>
+          </div>
+        </div>
+
+        <div class="admin-toolbar admin-field--spaced">
+          <div>
+            <%= label_tag "setting[email_send_interval]", "Pause Between Marketing Emails", class: "admin-label text-ink dark:text-ink-dark" %>
+            <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Seconds to wait between each email in a batch, so the mail server is not overwhelmed. Set to 0 to send without pausing.</p>
+          </div>
+
+          <div class="admin-field admin-field--short admin-toolbar-field">
+            <%= number_field_tag "setting[email_send_interval]", setting.email_send_interval, class: admin_input_class, min: 0, step: 0.25 %>
           </div>
         </div>
 

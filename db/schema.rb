@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -412,6 +412,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000100) do
     t.string "aws_location_api_key"
     t.string "resend_api_key"
     t.string "resend_signing_secret"
+    t.decimal "email_send_interval", precision: 6, scale: 2, default: "0.5"
   end
 
   create_table "sms", force: :cascade do |t|

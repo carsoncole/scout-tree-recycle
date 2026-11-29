@@ -410,6 +410,28 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 36, setting.contact_retention_months
   end
 
+  test "should update the pause between marketing emails" do
+    sign_in
+
+    patch admin_setting_path(Setting.first), params: {
+      setting: { email_send_interval: 0.25 }
+    }
+
+    assert_redirected_to admin_settings_path
+    assert_equal 0.25, Setting.first.reload.email_send_interval.to_f
+  end
+
+  test "should reject a negative pause between marketing emails" do
+    sign_in
+
+    patch admin_setting_path(Setting.first), params: {
+      setting: { email_send_interval: -1 }
+    }
+
+    assert_response :unprocessable_entity
+    assert_equal 0.5, Setting.first.reload.email_send_interval.to_f
+  end
+
   test "should update stripe settings" do
     sign_in
 

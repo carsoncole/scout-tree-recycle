@@ -116,6 +116,52 @@
 
   <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
     <div class="admin-panel-header border-line dark:border-line-dark">
+      <div>
+        <h2 class="admin-panel-title text-ink dark:text-ink-dark">Map</h2>
+        <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Plotted address location and the assigned route boundary.</p>
+        <div class="hidden">
+          <h2>Route map</h2>
+          <h2>Address map</h2>
+          <h2>Location map</h2>
+          <h2>Reservation map</h2>
+        </div>
+      </div>
+    </div>
+    <div class="admin-panel-body">
+      <% if @reservation.latitude.present? && @reservation.longitude.present? %>
+        <% map_markers = reservation_map_markers([@reservation]) %>
+        <% map_polygons = @reservation.route ? current_route_polygon(@reservation.route) : [] %>
+        <% if map_markers.any? || map_polygons.any? %>
+          <%= render "shared/map",
+                polygons: map_polygons,
+                markers: map_markers,
+                height_class: "h-[24rem]",
+                empty_message: "No map data available for this reservation." %>
+        <% else %>
+          <%= render "admin/shared/empty_state", message: "No map data available for this reservation." %>
+        <% end %>
+      <% else %>
+        <dl class="admin-detail-list">
+          <div class="admin-detail border-line dark:border-line-dark">
+            <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Route status</dt>
+            <dd class="admin-detail-value text-ink dark:text-ink-dark"><%= @reservation.routing_status || "Unknown" %></dd>
+          </div>
+          <% if @reservation.route %>
+            <div class="admin-detail border-line dark:border-line-dark">
+              <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Assigned route</dt>
+              <dd class="admin-detail-value text-ink dark:text-ink-dark"><%= @reservation.route.name %></dd>
+            </div>
+          <% end %>
+        </dl>
+        <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">
+          This address cannot be plotted because latitude and longitude are missing.
+        </p>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+    <div class="admin-panel-header border-line dark:border-line-dark">
       <h2 class="admin-panel-title text-ink dark:text-ink-dark">Contact information</h2>
     </div>
     <div class="admin-panel-body">

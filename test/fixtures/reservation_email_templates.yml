@@ -326,3 +326,44 @@ donation_receipt_email:
     {% endif %}{% if donation.email != blank %}- Email: {{ donation.email }}
     {% endif %}
   published_at: "2026-01-01 00:00:00"
+
+donation_reminder_email:
+  name: donation_reminder_email
+  description: Sent to reservation holders who started a reservation but did not confirm it.
+  subject: "Complete your tree pickup reservation"
+  logo_image: fleur-de-lis-2024-logo-4c-bc-icon.png
+  logo_alt: Tree Recycling Event
+  body_html: |
+    <h1>Complete your tree pickup reservation</h1>
+    {% if reservation.has_name %}<p>Dear {{ reservation.name | escape }},</p>{% endif %}
+    <p>We see that you started a reservation for a tree pickup, but you did not confirm it. We did not want you to miss out on the pickups.</p>
+    <p>Donations are optional. You just need to confirm your choice.</p>
+    <p><a href="{{ urls.donation }}">Confirm your reservation and donation choice</a></p>
+    <p>If you no longer want a pickup, you can ignore this email and no future reminders will be sent.</p>
+  body_text: |
+    Complete your tree pickup reservation
+    {% if reservation.has_name %}Dear {{ reservation.name | escape }},{% endif %}
+    We see that you started a reservation for a tree pickup, but you did not confirm it. We did not want you to miss out on the pickups.
+    Donations are optional. You just need to confirm your choice.
+    Confirm your reservation and donation choice: {{ urls.donation }}
+
+    If you no longer want a pickup, you can ignore this email and no future reminders will be sent.
+  published_subject: "Complete your tree pickup reservation"
+  published_logo_image: fleur-de-lis-2024-logo-4c-bc-icon.png
+  published_logo_alt: Tree Recycling Event
+  published_body_html: |
+    <h1>Complete your tree pickup reservation</h1>
+    {% if reservation.has_name %}<p>Dear {{ reservation.name | escape }},</p>{% endif %}
+    <p>We see that you started a reservation for a tree pickup, but you did not confirm it. We did not want you to miss out on the pickups.</p>
+    <p>Donations are optional. You just need to confirm your choice.</p>
+    <p><a href="{{ urls.donation }}">Confirm your reservation and donation choice</a></p>
+    <p>If you no longer want a pickup, you can ignore this email and no future reminders will be sent.</p>
+  published_body_text: |
+    Complete your tree pickup reservation
+    {% if reservation.has_name %}Dear {{ reservation.name | escape }},{% endif %}
+    We see that you started a reservation for a tree pickup, but you did not confirm it. We did not want you to miss out on the pickups.
+    Donations are optional. You just need to confirm your choice.
+    Confirm your reservation and donation choice: {{ urls.donation }}
+
+    If you no longer want a pickup, you can ignore this email and no future reminders will be sent.
+  published_at: "2026-01-01 00:00:00"

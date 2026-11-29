@@ -41,3 +41,11 @@ donation_receipt_email:
   logo_alt: "Tree Recycling Event"
   html_file: donation_receipt_email.html
   text_file: donation_receipt_email.text
+
+donation_reminder_email:
+  description: "Sent to reservation holders who started a reservation but did not confirm it."
+  subject: "Complete your tree pickup reservation"
+  logo_image: fleur-de-lis-2024-logo-4c-bc-icon.png
+  logo_alt: "Tree Recycling Event"
+  html_file: donation_reminder_email.html
+  text_file: donation_reminder_email.text

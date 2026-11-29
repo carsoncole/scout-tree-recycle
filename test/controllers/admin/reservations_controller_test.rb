@@ -537,7 +537,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     reservation = reservations(:pending_pickup_1)
     get admin_reservation_url(reservation)
 
-    assert_select "form[action=?]", resend_email_admin_reservation_path(reservation), count: 3
+    assert_select "form[action=?]", resend_email_admin_reservation_path(reservation), count: 4
     assert_select "input[name=kind][value=confirmation]"
     assert_select "input[name=kind][value=cancellation]"
     assert_select "input[name=kind][value=missing_tree]"

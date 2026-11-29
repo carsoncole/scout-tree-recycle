@@ -53,6 +53,7 @@ class Reservation < ApplicationRecord
     "cancelled_reservation_email_sent_at",
     "missing_tree_email_sent_at", "missing_tree_sms_sent_at",
     "pickup_reminder_email_sent_at",
+    "donation_reminder_email_sent_at",
     "is_missing_tree_notifications_enabled",
     "created_at", "updated_at",
     "address_match_status", "address_match_score", "address_verified_at",
@@ -68,6 +69,7 @@ class Reservation < ApplicationRecord
     missing_tree_email_sent_at
     missing_tree_sms_sent_at
     pickup_reminder_email_sent_at
+    donation_reminder_email_sent_at
     created_at
     updated_at
     address_verified_at
@@ -106,6 +108,11 @@ class Reservation < ApplicationRecord
       label: "Donation receipt email",
       sent_at: :donation_receipt_email_sent_at,
       mailer: :donation_receipt_email
+    },
+  "donation_reminder" => {
+      label: "Donation reminder email",
+      sent_at: :donation_reminder_email_sent_at,
+      mailer: :donation_reminder_email
     }
   }.freeze
 

@@ -61,6 +61,20 @@ class ReservationsMailer < ApplicationMailer
     )
   end
 
+  def donation_reminder_email(force: false)
+    subject = "Complete your tree pickup reservation"
+
+    return suppress_delivery(subject) unless Setting.instance.is_emailing_enabled?
+    return suppress_delivery(subject) if @reservation&.donations&.exists?
+
+    @sent_attribute = :donation_reminder_email_sent_at
+    prepare_common_assigns
+    deliver_template("donation_reminder_email", fallback_subject: subject)
+  end
+  alias_method :incomplete_reservation_email, :donation_reminder_email
+  alias_method :unfinished_reservation_email, :donation_reminder_email
+  alias_method :unconfirmed_reservation_email, :donation_reminder_email
+
   def donation_receipt_email(force: false)
     @donation = @donation || (@reservation ? @reservation.donations.order(created_at: :desc).first : nil)
     @reservation ||= @donation&.reservation

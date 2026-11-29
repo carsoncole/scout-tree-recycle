@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_000100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -306,6 +306,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_140000) do
     t.string "suggested_zip"
     t.string "suggested_country"
     t.datetime "pickup_reminder_email_sent_at"
+    t.datetime "donation_reminder_email_sent_at"
     t.index ["created_at"], name: "index_reservations_on_created_at"
     t.index ["email"], name: "index_reservations_on_email"
     t.index ["mobile", "status"], name: "index_reservations_on_mobile_and_status"

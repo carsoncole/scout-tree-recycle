@@ -2,7 +2,7 @@ class ReservationEmailTemplate < ApplicationRecord
   include TemplatedEmail
 
   DEFAULTS_DIRECTORY = Rails.root.join("db/reservation_email_templates")
-  NAMES = %w[new_reservation_email cancelled_reservation_email missing_tree_email pickup_reminder_email donation_receipt_email].freeze
+  NAMES = %w[new_reservation_email cancelled_reservation_email missing_tree_email pickup_reminder_email donation_receipt_email donation_reminder_email].freeze
   TEMPLATE_ATTRIBUTES = %i[subject logo_image logo_alt body_html body_text].freeze
   DEFAULT_LOGO = "fleur-de-lis-2024-logo-4c-bc-icon.png"
   # Pixel width of the default icon. Reservation emails render every logo at this size.

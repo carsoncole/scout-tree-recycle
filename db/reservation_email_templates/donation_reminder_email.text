@@ -1,0 +1,14 @@
+Complete your tree pickup reservation
+
+{% if reservation.has_name %}Dear {{ reservation.name | escape }},{% endif %}
+
+We see that you started a reservation for a tree pickup, but you did not confirm it. We did not want you to miss out on the pickups, so we wanted to remind you.
+
+Donations are optional. You just need to confirm your choice by visiting your donation page:
+
+Confirm your reservation and donation choice: {{ urls.donation }}
+
+If you no longer want a pickup, you can ignore this email and no future reminders will be sent.
+
+Thank You,
+{{ setting.organization_name }}

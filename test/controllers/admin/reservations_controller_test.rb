@@ -86,6 +86,34 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Pickup reminder email is not published. Edit the template and publish it before sending.", flash[:alert]
   end
 
+  test "show displays a status bar with every lifecycle step and the current one marked" do
+    sign_in
+    get admin_reservation_url(reservations(:pending_pickup_1))
+
+    assert_response :success
+    assert_select "#status-bar[role='progressbar'][data-status='pending_pickup'][aria-valuenow='2']"
+    assert_select "#status-bar .admin-status-step", Reservation::STATUS_STEPS.size
+    assert_select "#status-bar .admin-status-step[aria-current='step'][data-status='pending_pickup']", text: /Pending Pickup/
+    assert_select "#status-bar .admin-status-step.is-done[data-status='routing']", text: "Routing"
+    assert_select "#status-bar .admin-status-step:not(.is-done):not(.is-current)[data-status='picked_up']"
+    assert_select "#status-bar .admin-status-step:not(.is-done):not(.is-current)[data-status='missing']"
+    assert_select "#status-bar .admin-status-step:not(.is-done):not(.is-current)[data-status='cancelled']"
+    assert_select "#status-bar .admin-status-step[data-status='routing'] svg"
+  end
+
+  test "show status bar marks nothing current when the status is outside the lifecycle steps" do
+    reservation = reservations(:pending_pickup_1)
+    reservation.update_column(:status, :imported)
+    sign_in
+
+    get admin_reservation_url(reservation)
+
+    assert_response :success
+    assert_select "#status-bar[data-status='imported'][aria-valuenow='0']"
+    assert_select "#status-bar .admin-status-step.is-current", count: 0
+    assert_select "#status-bar .admin-status-step.is-done", count: 0
+  end
+
   test "show displays whether the pickup reminder was sent" do
     reservation = reservations(:pending_pickup_1)
     reservation.update_column(:pickup_reminder_email_sent_at, Time.current)

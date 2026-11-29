@@ -7,88 +7,43 @@
 <% end %>
 
 <div class="flex flex-col gap-6">
-  <div class="grid gap-6 lg:grid-cols-2">
-  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
-    <div class="admin-panel-header border-line dark:border-line-dark">
+  <%# Full-width status panel on the deep fir surface so it leads the page. %>
+  <section class="admin-panel admin-panel--compact border border-fir bg-fir dark:border-fir-dark dark:bg-fir-dark" aria-labelledby="reservation-status-title">
+    <div class="admin-panel-header border-fir/40">
       <div>
-        <h2 class="admin-panel-title text-ink dark:text-ink-dark">Status</h2>
-        <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">
+        <h2 id="reservation-status-title" class="admin-panel-title text-surface">Status</h2>
+        <p class="admin-panel-description text-sage-soft/90">
           Created <%= time_ago_in_words(@reservation.created_at) %> ago
         </p>
       </div>
-      <span class="<%= admin_reservation_status_badge(@reservation.status) %>" id="status-<%= @reservation.status %>">
-        <%= @reservation.status.titleize %>
-      </span>
     </div>
 
     <div class="admin-panel-body">
-      <% status_steps = [
-           [ "Routing", "routing" ],
-           [ "Pending Pickup", "pending_pickup" ],
-           [ "Picked Up", "picked_up" ],
-           [ "Missing", "missing" ],
-           [ "Cancelled", "cancelled" ]
-         ] %>
-      <% current_status_index = status_steps.index { |_, value| value == @reservation.status.to_s } %>
-      <div id="status-bar" class="status-bar status-progress mb-4"
-           role="progressbar"
-           aria-label="Reservation status"
-           aria-valuemin="1"
-           aria-valuemax="<%= status_steps.size %>"
-           aria-valuenow="<%= current_status_index ? current_status_index + 1 : 0 %>"
-           data-status="<%= @reservation.status %>">
-        <ol class="site-flow" aria-label="Reservation status">
-          <% status_steps.each_with_index do |(label, value), index| %>
-            <% if index > 0 %>
-              <li aria-hidden="true" class="flex flex-none items-center">
-                <span class="w-4 border-t border-line dark:border-line-dark"></span>
-              </li>
-            <% end %>
-            <% done = current_status_index.present? && index < current_status_index %>
-            <% current_step = current_status_index.present? && index == current_status_index %>
-            <%= tag.li(class: "site-flow-step", aria: { current: (current_step ? "step" : nil) }, data: { status: value }) do %>
-              <% if done %>
-                <span class="site-flow-chip bg-sage-soft text-sage-deep dark:bg-sage-soft-dark dark:text-sage-deep-dark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m8.5 12.3 2.3 2.3 4.8-5"></path>
-                  </svg>
-                </span>
-              <% elsif current_step %>
-                <span class="site-flow-chip bg-sage text-surface dark:bg-sage-dark dark:text-page-dark"><%= index + 1 %></span>
-              <% else %>
-                <span class="site-flow-chip bg-stone text-muted dark:bg-stone-dark dark:text-muted-dark"><%= index + 1 %></span>
-              <% end %>
-              <span class="<%= current_step ? 'text-ink dark:text-ink-dark' : 'text-muted dark:text-muted-dark' %>"><%= label %></span>
-            <% end %>
-          <% end %>
-        </ol>
+      <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+        <%= render "status_bar", reservation: @reservation %>
+
+        <%= form_with model: [:admin, @reservation], local: false, class: "flex w-full flex-col gap-1.5 lg:w-96",
+                      data: { controller: "form" } do |form| %>
+          <div class="flex flex-col gap-1">
+            <%= form.label :status, "Update status", class: "admin-label text-sage-soft" %>
+            <%= form.select :status,
+                options_for_select(admin_reservation_status_steps, @reservation.status),
+                {},
+                class: admin_select_class,
+                data: {
+                  action: "change->form#submit",
+                  form_confirm_param: "Change this reservation's status? Selecting Missing will generate a missing tree email and/or text message to the customer."
+                } %>
+          </div>
+          <p class="admin-hint text-sage-soft/90">
+            Updates after you confirm. Missing notifies the customer by email and/or text.
+          </p>
+        <% end %>
       </div>
-      <%= form_with model: [:admin, @reservation], local: false, class: "admin-field-grid",
-                    data: { controller: "form" } do |form| %>
-        <div class="admin-field admin-field--short">
-          <%= form.label :status, "Update status", class: "admin-label text-ink dark:text-ink-dark" %>
-          <%= form.select :status,
-              options_for_select([
-                [ "Routing", "routing" ],
-                [ "Pending Pickup", "pending_pickup" ],
-                [ "Picked Up", "picked_up" ],
-                [ "Missing", "missing" ],
-                [ "Cancelled", "cancelled" ]
-              ], @reservation.status),
-              {},
-              class: admin_select_class,
-              data: {
-                action: "change->form#submit",
-                form_confirm_param: "Change this reservation's status? Selecting Missing will generate a missing tree email and/or text message to the customer."
-              } %>
-        </div>
-        <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">
-          Status updates automatically after you confirm. Selecting Missing will generate a missing tree email and/or text message.
-        </p>
-      <% end %>
     </div>
   </section>
 
+  <div class="grid gap-6 lg:grid-cols-2">
   <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
     <div class="admin-panel-header border-line dark:border-line-dark">
       <div>

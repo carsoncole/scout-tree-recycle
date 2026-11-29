@@ -72,6 +72,12 @@ class ReservationTest < ActiveSupport::TestCase
     assert_nil reservation.routing_status
   end
 
+  test "status steps list the operator lifecycle stages in order and are all valid statuses" do
+    assert_equal %w[routing pending_pickup picked_up missing cancelled], Reservation::STATUS_STEPS
+
+    Reservation::STATUS_STEPS.each { |status| assert Reservation.statuses.key?(status) }
+  end
+
   test "migrate_reservations migrates imported reservations" do
     Reservation.create!(name: "Imported", street: "1 Main", city: "New York", state: "NY", country: "United States", email: "imported.migrate@example.com", status: "imported")
     Reservation.migrate_reservations!

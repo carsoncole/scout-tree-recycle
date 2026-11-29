@@ -320,6 +320,35 @@ module AdminHelper
     admin_badge_class(variant)
   end
 
+  # [label, value] pairs for the reservation lifecycle stages shown on the
+  # admin reservation page, in order.
+  def admin_reservation_status_steps
+    Reservation::STATUS_STEPS.map { |status| [ status.titleize, status ] }
+  end
+
+  # Accent classes for a reservation status step on the fir status panel.
+  # Returns { chip:, text: } Tailwind class strings keyed to the step's tone.
+  # state is "is-current", "is-done", or "is-upcoming".
+  def admin_reservation_status_step_tone(status, state)
+    status = status.to_s
+    state = state.to_s
+
+    if state == "is-current"
+      case status
+      when "missing"
+        { chip: "bg-warning dark:bg-warning-dark text-surface", text: "text-surface" }
+      when "cancelled"
+        { chip: "bg-danger dark:bg-danger-dark text-surface", text: "text-surface" }
+      else
+        { chip: "bg-sage-soft text-fir dark:text-fir-dark", text: "text-surface" }
+      end
+    elsif state == "is-done"
+      { chip: "bg-sage-soft/20 text-sage-soft", text: "text-sage-soft/90" }
+    else
+      { chip: "bg-sage-soft/10 text-sage-soft/60", text: "text-sage-soft/60" }
+    end
+  end
+
   def admin_address_check_badge(reservation)
     variant = if reservation.address_match_verified?
       "positive"

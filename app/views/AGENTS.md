@@ -90,10 +90,13 @@ Use these exact class strings (light + `dark:`) together:
 | Filter (active) | `bg-sage text-surface dark:bg-sage-dark dark:text-page-dark` |
 | Pagination link (current) | `border-sage bg-sage text-surface dark:border-sage-dark dark:bg-sage-dark dark:text-page-dark` |
 | Fir panel/footer | `bg-fir dark:bg-fir-dark` |
+| Fir panel divider | `border-fir/40` |
 | Fir panel label | `text-sage-soft` |
 | Fir panel soft text | `text-sage-soft/90` |
+| Fir panel muted (inactive) text | `text-sage-soft/60` |
 | Fir panel strong text/link | `text-surface` |
 | Fir panel link (underline) | `text-surface underline decoration-sage-soft/40 underline-offset-4 hover:decoration-sage-soft` |
+| Fir panel current-step chip | `bg-sage-soft text-fir dark:text-fir-dark` |
 | Focus visible | `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:focus-visible:outline-ink-dark` |
 
 ### Rules of thumb

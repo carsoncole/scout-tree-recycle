@@ -146,6 +146,12 @@ class Reservation < ApplicationRecord
   # Statuses counted on the pickups overview and driver route pages.
   PICKUP_OVERVIEW_STATUSES = %w[pending_pickup picked_up missing].freeze
 
+  # Operator-facing lifecycle stages, in order. Drives the status bar and
+  # status selector on the admin reservation page. Excludes the public
+  # reservation-flow steps (reservation_form, address_verification, donation)
+  # and imported records, which are not part of the pickup lifecycle.
+  STATUS_STEPS = %w[routing pending_pickup picked_up missing cancelled].freeze
+
   scope :completed, -> { where(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
   scope :pickup_overview, -> { where(status: PICKUP_OVERVIEW_STATUSES) }
   scope :not_completed, -> { where.not(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }

@@ -110,6 +110,26 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
     assert_text "steven.wonder@example.com"
   end
 
+  test "status bar marks the current lifecycle step" do
+    reservation = reservations(:pending_pickup_1)
+    visit admin_reservation_url(reservation)
+
+    within "#status-bar" do
+      assert_selector ".admin-status-step", count: 5
+      assert_selector ".admin-status-step[aria-current='step']", text: "Pending Pickup"
+      assert_selector ".admin-status-step.is-done", text: "Routing"
+      assert_no_selector ".admin-status-step.is-done", text: "Picked Up"
+    end
+
+    within "section", text: "Status" do
+      accept_confirm { select "Picked Up", from: "Update status" }
+    end
+
+    assert_selector ".flash", text: "Reservation was successfully updated."
+    assert_selector "#status-bar .admin-status-step[aria-current='step']", text: "Picked Up"
+    assert_equal "picked_up", reservation.reload.status
+  end
+
   test "changing status requires confirmation" do
     reservation = reservations(:pending_pickup_1)
     visit admin_reservation_url(reservation)

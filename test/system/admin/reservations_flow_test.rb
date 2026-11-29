@@ -22,7 +22,7 @@ class Admin::ReservationsFlowTest < ApplicationSystemTestCase
     find("#reservation_route_id").select("Select a route")
     click_button "Update Reservation"
     assert_selector ".flash", text: "Reservation was successfully updated"
-    assert_selector "#status-routing", text: "Routing"
+    assert_selector "#status-bar[data-status='routing'] .admin-status-step.is-current", text: "Routing"
   end
 
   test "status changes to pending pickup when manually set route is added" do
@@ -33,7 +33,7 @@ class Admin::ReservationsFlowTest < ApplicationSystemTestCase
     find("#reservation_route_id").select("Route 2")
     click_button "Update Reservation"
     assert_selector ".flash", text: "Reservation was successfully updated"
-    assert_selector "#status-pending_pickup", text: "Pending Pickup"
+    assert_selector "#status-bar[data-status='pending_pickup'] .admin-status-step.is-current", text: "Pending Pickup"
     assert_text "Manually assigned"
   end
 

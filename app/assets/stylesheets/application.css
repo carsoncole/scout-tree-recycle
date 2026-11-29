@@ -1571,6 +1571,116 @@
   margin-top: 1.25rem;
 }
 
+/*
+ * Compact variant for the full-width reservation status panel, which should
+ * read as a slim strip rather than a tall card. Tightens the header/body
+ * padding and the bar's internal spacing.
+ */
+.admin-panel--compact .admin-panel-header {
+  padding: 0.85rem 1.5rem;
+}
+
+.admin-panel--compact .admin-panel-body {
+  padding: 1rem 1.5rem;
+}
+
+.admin-panel--compact .admin-status-step {
+  gap: 0.4rem;
+}
+
+.admin-panel--compact .admin-status-segment {
+  top: 1.05rem;
+}
+
+@media (max-width: 639px) {
+  .admin-panel--compact .admin-status-segment {
+    top: 0.95rem;
+  }
+}
+
+/*
+ * Reservation status bar (admin/reservations/_status_bar.html.erb).
+ * Structure only; colors are Tailwind utilities in the partial. Each step is a
+ * grid column so the five stages spread evenly across the full panel width.
+ * The connector segment is an absolutely positioned line centered behind the
+ * chips, running from the previous step's chip to this one.
+ */
+.admin-status-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-status-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.5rem;
+  text-align: center;
+}
+
+.admin-status-segment {
+  position: absolute;
+  top: 1.15rem;
+  right: calc(50% + 1.75rem);
+  left: calc(-50% + 1.75rem);
+  height: 2px;
+  border-radius: 999px;
+}
+
+.admin-status-chip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    background-color var(--site-transition),
+    color var(--site-transition),
+    box-shadow var(--site-transition);
+}
+
+.admin-status-chip svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.admin-status-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .admin-status-label {
+    font-size: 0.68rem;
+    white-space: normal;
+  }
+
+  .admin-status-chip {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .admin-status-segment {
+    top: 1rem;
+    right: calc(50% + 1.5rem);
+    left: calc(-50% + 1.5rem);
+  }
+}
+
 .admin-panel-footer {
   display: flex;
   flex-wrap: wrap;

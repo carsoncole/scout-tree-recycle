@@ -1,0 +1,42 @@
+<%# locals: (reservation:) %>
+<%# Lifecycle bar for the fir Status panel on the admin reservation page.
+    Steps spread evenly across the full panel width; the connector line sits
+    behind the chips and fills to the current step. Text tokens are sage-soft
+    / surface, which read on fir in both light and dark modes. %>
+<% steps = admin_reservation_status_steps %>
+<% current_index = steps.index { |_, value| value == reservation.status.to_s } %>
+
+<div id="status-bar"
+     class="admin-status-bar"
+     role="progressbar"
+     aria-label="Reservation status"
+     aria-valuemin="1"
+     aria-valuemax="<%= steps.size %>"
+     aria-valuenow="<%= current_index ? current_index + 1 : 0 %>"
+     data-status="<%= reservation.status %>">
+  <ol class="admin-status-steps">
+    <% steps.each_with_index do |(label, value), index| %>
+      <% done = current_index.present? && index < current_index %>
+      <% current_step = current_index.present? && index == current_index %>
+      <% state = current_step ? "is-current" : (done ? "is-done" : "is-upcoming") %>
+      <% tone = admin_reservation_status_step_tone(value, state) %>
+      <%= tag.li(class: "admin-status-step #{state}", aria: { current: (current_step ? "step" : nil) }, data: { status: value }) do %>
+        <%# Connector segment leading into this step (skipped for the first). %>
+        <% if index.positive? %>
+          <% segment_done = current_index.present? && index <= current_index %>
+          <span class="admin-status-segment <%= segment_done ? 'bg-sage-soft' : 'bg-sage-soft/20' %>" aria-hidden="true"></span>
+        <% end %>
+        <span class="admin-status-chip <%= tone[:chip] %> <%= 'ring-4 ring-sage-soft/20' if current_step %>">
+          <% if done %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="m8.5 12.3 2.3 2.3 4.8-5"></path>
+            </svg>
+          <% else %>
+            <%= index + 1 %>
+          <% end %>
+        </span>
+        <span class="admin-status-label <%= tone[:text] %>"><%= label %></span>
+      <% end %>
+    <% end %>
+  </ol>
+</div>

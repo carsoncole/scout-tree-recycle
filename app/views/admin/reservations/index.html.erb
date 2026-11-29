@@ -88,19 +88,19 @@
         <tbody>
           <% @reservations.each do |reservation| %>
             <tr class="<%= 'bg-warning-row dark:bg-warning-row-dark' if reservation.routing_status == 'Pending' %><%= ' bg-danger-row dark:bg-danger-row-dark' if reservation.routing_status == 'Manual' %> hover:bg-table-hover dark:hover:bg-table-hover-dark">
-              <td class="<%= admin_td_class %>"><%= link_to reservation.name, admin_reservation_path(reservation), class: admin_link_class %></td>
-              <td class="<%= admin_td_class %>">
+              <td class="<%= admin_td_class %> whitespace-nowrap"><%= link_to reservation.name, admin_reservation_path(reservation), class: admin_link_class %></td>
+              <td class="<%= admin_td_class %> whitespace-nowrap">
                 <%= link_to reservation.street, admin_reservation_path(reservation), class: admin_link_class %><br>
                 <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark"><%= reservation.city %></span>
                 <% if reservation.address_needs_review? %>
                   <span class="admin-table-note text-danger dark:text-danger-dark">Address needs review</span>
                 <% end %>
               </td>
-              <td class="<%= admin_td_class %>">
+              <td class="<%= admin_td_class %> whitespace-nowrap">
                 <%= reservation.email %><br>
                 <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark"><%= reservation.mobile.present? ? Phonelib.parse(reservation.mobile).national : nil %></span>
               </td>
-              <td class="<%= admin_td_class %>">
+              <td class="<%= admin_td_class %> whitespace-nowrap">
                 <span class="<%= admin_badge_class(reservation.routing_status == "Pending" ? "warning" : (reservation.routing_status == "Manual" ? "danger" : "neutral")) %>">
                   <%= reservation.routing_status %>
                 </span>
@@ -108,16 +108,16 @@
                   <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark" title="Route needs to be manually set">Needs attention</span>
                 <% end %>
               </td>
-              <td class="<%= admin_td_class %>">
+              <td class="<%= admin_td_class %> whitespace-nowrap">
                 <span class="<%= admin_reservation_status_badge(reservation.status) %>">
                   <%= reservation.status.titleize %>
                 </span>
               </td>
-              <td class="<%= admin_td_class %>">
+              <td class="<%= admin_td_class %> whitespace-nowrap">
                 <%= reservation.created_at.in_time_zone.strftime("%b-%d, '%y") %><br>
                 <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark"><%= reservation.created_at.in_time_zone.strftime("%-l:%M %p") %></span>
               </td>
-              <td class="<%= admin_td_class %>">
+              <td class="<%= admin_td_class %> whitespace-nowrap">
                 <div class="admin-table-actions">
                   <%= link_to admin_reservation_path(reservation), class: "#{admin_link_class} inline-flex items-center", aria: { label: "View reservation" }, title: "View" do %>
                     <%= admin_view_icon %>

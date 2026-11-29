@@ -7,6 +7,19 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "index table does not wrap cells so it scrolls horizontally" do
+    sign_in
+    get admin_reservations_url
+
+    assert_response :success
+    assert_select ".admin-table-wrap" do
+      assert_select "tbody td" do |cells|
+        assert cells.any?
+        cells.each { |cell| assert_includes cell["class"], "whitespace-nowrap" }
+      end
+    end
+  end
+
   test "index shows pickup reminder batch details" do
     Setting.instance.update!(email_batch_quantity: 2)
     sign_in
@@ -528,6 +541,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=kind][value=confirmation]"
     assert_select "input[name=kind][value=cancellation]"
     assert_select "input[name=kind][value=missing_tree]"
+    assert_select "input[name=kind][value=donation_reminder]"
     assert_select "button[data-turbo-confirm]" do |buttons|
       assert buttons.any? { |button| button["data-turbo-confirm"].include?("was already sent") }
     end

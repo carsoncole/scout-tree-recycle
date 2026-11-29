@@ -38,7 +38,10 @@
             <% @reservations.each do |reservation| %>
               <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
                 <td class="<%= admin_td_class %>">
-                  <%= link_to reservation.name, admin_reservation_path(reservation), class: admin_link_class %>
+                  <span class="flex flex-wrap items-center gap-2">
+                    <%= link_to reservation.name, admin_reservation_path(reservation), class: admin_link_class %>
+                    <%= admin_cash_or_check_badge(reservation) %>
+                  </span>
                 </td>
                 <td class="<%= admin_td_class %>">
                   <%= reservation.street %>

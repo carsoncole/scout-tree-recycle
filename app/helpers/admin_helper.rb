@@ -388,6 +388,30 @@ module AdminHelper
     admin_badge_class(status.to_s == "completed" ? "positive" : "warning")
   end
 
+  DONATION_TYPE_BADGES = {
+    "cash_or_check_donation" => [ "Cash or check", "warning" ],
+    "online_donation" => [ "Online donation", "info" ],
+    "no_donation" => [ "No donation", "neutral" ]
+  }.freeze
+
+  # Badge for a reservation whose donation will be collected as cash or check
+  # at pickup. Returns nil for every other donation type so callers can skip it.
+  def admin_cash_or_check_badge(reservation)
+    return unless reservation.cash_or_check_donation?
+
+    label, variant = DONATION_TYPE_BADGES.fetch("cash_or_check_donation")
+    tag.span(label, class: admin_badge_class(variant))
+  end
+
+  def admin_donation_type_label(reservation)
+    DONATION_TYPE_BADGES.dig(reservation.donation_type.to_s, 0) || reservation.donation_type.to_s.humanize
+  end
+
+  def admin_donation_type_badge_class(reservation)
+    variant = DONATION_TYPE_BADGES.dig(reservation.donation_type.to_s, 1) || "neutral"
+    admin_badge_class(variant)
+  end
+
   def admin_handled_badge(handled)
     admin_badge_class(handled ? "positive" : "danger")
   end

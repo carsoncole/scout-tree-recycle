@@ -310,6 +310,19 @@
       </div>
     </div>
     <div class="admin-panel-body">
+      <% if @reservation.donation_type.present? %>
+        <dl class="admin-detail-list">
+          <div class="admin-detail border-line dark:border-line-dark">
+            <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Donation type</dt>
+            <dd class="admin-detail-value text-ink dark:text-ink-dark">
+              <span class="<%= admin_donation_type_badge_class(@reservation) %>"><%= admin_donation_type_label(@reservation) %></span>
+              <% if @reservation.cash_or_check_donation? %>
+                <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark">Collect at pickup</span>
+              <% end %>
+            </dd>
+          </div>
+        </dl>
+      <% end %>
       <% if @donations.any? %>
         <div class="admin-table-wrap">
           <table class="admin-table min-w-[40rem] text-ink dark:text-ink-dark">
@@ -338,6 +351,13 @@
               <% end %>
             </tbody>
           </table>
+        </div>
+      <% elsif @reservation.cash_or_check_donation? %>
+        <div class="<%= admin_notice_class(:warning) %>" role="status">
+          <div>
+            <p class="admin-notice-title">Cash or check donation</p>
+            <p>The customer will donate by cash or check at pickup, so there is no online donation record.</p>
+          </div>
         </div>
       <% else %>
         <%= render "admin/shared/empty_state", message: "No donations have been recorded for this reservation." %>

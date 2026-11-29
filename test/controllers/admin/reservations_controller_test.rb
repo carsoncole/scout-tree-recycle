@@ -283,6 +283,33 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button", verify_address_admin_reservation_path(reservation), text: "Re-verify Address"
   end
 
+  test "show marks cash or check reservations in the donations panel" do
+    sign_in
+    reservation = reservations(:picked_up_2)
+
+    get admin_reservation_url(reservation)
+
+    assert_response :success
+    assert_select ".admin-badge", text: "Cash or check"
+    assert_select "section", text: /Collect at pickup/ do |sections|
+      assert sections.any? { |section| section.text.include?("Donations") }
+    end
+    assert_match "Cash or check donation", response.body
+    assert_no_match(/No donations have been recorded/, response.body)
+  end
+
+  test "show donations panel omits the donation type and keeps the empty state for reservations without a donation type" do
+    sign_in
+    reservation = reservations(:pending_pickup_1)
+
+    get admin_reservation_url(reservation)
+
+    assert_response :success
+    assert_select ".admin-badge", text: "Cash or check", count: 0
+    assert_no_match(/Collect at pickup/, response.body)
+    assert_match "No donations have been recorded for this reservation.", response.body
+  end
+
   test "show hides the review alert after a failed check is geocoded" do
     sign_in
     reservation = reservations(:pending_pickup_1)

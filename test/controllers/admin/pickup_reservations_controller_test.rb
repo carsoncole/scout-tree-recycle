@@ -76,6 +76,18 @@ class Admin::PickupReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/New York/, @response.body)
   end
 
+  test "index badges cash or check reservations" do
+    sign_in
+    get admin_pickup_reservations_url
+
+    assert_response :success
+    cash_or_check = css_select("tr").find { |row| row.text.include?("Sammy Kopeke") }
+    assert cash_or_check.at_css(".admin-badge", text: "Cash or check"), "expected a cash or check badge on the cash or check reservation"
+
+    online = css_select("tr").find { |row| row.text.include?("Mary Jones") }
+    assert_empty online.css(".admin-badge").select { |badge| badge.text.strip == "Cash or check" }
+  end
+
   test "should require authentication for show" do
     get admin_pickup_reservation_url(reservations(:pending_pickup_1))
     assert_redirected_to new_admin_session_url
@@ -103,6 +115,16 @@ class Admin::PickupReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[value=missing]", text: "Missing"
     assert_select "button[value=pending_pickup][disabled]", count: 1
     assert_match(/missing-tree text message/, @response.body)
+  end
+
+  test "map popup tells the admin to collect a cash or check donation left with the tree" do
+    sign_in
+    reservation = reservations(:picked_up_2)
+
+    get admin_pickup_reservation_url(reservation)
+
+    assert_response :success
+    assert_select "[role=status]", text: /Cash or check donation/
   end
 
   test "should update reservation status" do

@@ -52,6 +52,21 @@ class Pickups::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_match(/missing-tree email/, @response.body)
   end
 
+  test "show tells the driver to collect a cash or check donation left with the tree" do
+    get pickups_route_reservation_url(routes(:four), reservations(:picked_up_2))
+
+    assert_response :success
+    assert_select "[role=status]", text: /Cash or check donation/
+    assert_match(/Look for an envelope with the tree and collect it with the pickup/, @response.body)
+  end
+
+  test "show omits the donation notice for reservations without a cash or check donation" do
+    get pickups_route_reservation_url(@route, @reservation)
+
+    assert_response :success
+    assert_no_match(/Cash or check donation/, @response.body)
+  end
+
   test "should not get reservation show without driver key" do
     cookies[:driver_secret_key] = "wrong-key"
     get pickups_route_reservation_url(@route, @reservation)

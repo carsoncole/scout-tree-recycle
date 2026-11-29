@@ -186,6 +186,7 @@ picked_up_2:
   email: Sammy.Kopeke@example.com
   mobile: "+12064759823" 
   status: picked_up
+  donation_type: cash_or_check_donation
   is_manually_routed: true
   latitude: 40.7600
   longitude: -73.9500

@@ -26,6 +26,17 @@
     <% end %>
   </div>
 
+  <% if reservation.cash_or_check_donation? %>
+    <%# Drivers should collect an envelope or check left with the tree. %>
+    <div class="flex items-start gap-3 rounded-xl border border-line border-l-[3px] border-l-warning bg-warning-bg px-3.5 py-3 text-ink dark:border-line-dark dark:border-l-warning-dark dark:bg-warning-bg-dark dark:text-ink-dark" role="status">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="mt-0.5 size-5 shrink-0 text-warning dark:text-warning-dark" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
+      <div class="leading-tight">
+        <p class="m-0 text-[0.9rem] font-bold">Cash or check donation</p>
+        <p class="m-0 mt-1 text-[0.85rem] text-ink-soft dark:text-ink-soft-dark">The resident is donating by cash or check. Look for an envelope with the tree and collect it with the pickup.</p>
+      </div>
+    </div>
+  <% end %>
+
   <div class="flex flex-col gap-4">
     <div>
       <p class="admin-label text-ink dark:text-ink-dark">Address</p>
@@ -83,9 +94,6 @@
             </span>
           <% end %>
           <%= button[:label] %>
-          <% if button[:current] %>
-            <span class="rounded-full border border-current px-1.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-[0.08em]">Current</span>
-          <% end %>
           <span class="sr-only"><%= " (current status)" if button[:current] %></span>
         <% end %>
       <% end %>

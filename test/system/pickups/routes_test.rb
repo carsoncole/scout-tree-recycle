@@ -140,6 +140,23 @@ class Pickups::RoutesTest < ApplicationSystemTestCase
     end
   end
 
+  test "pickup dialog tells the driver to collect a cash or check donation with the tree" do
+    sign_in_driver
+    reservation = reservations(:picked_up_2)
+    reservation.update!(status: "pending_pickup")
+    route = routes(:four)
+
+    visit pickups_route_url(route)
+    assert_selector ".pickup-marker-hit[data-marker-id='#{reservation.id}']"
+
+    open_pickup_details(reservation)
+
+    within "dialog[open]" do
+      assert_text "Cash or check donation"
+      assert_text "Look for an envelope with the tree and collect it with the pickup."
+    end
+  end
+
   test "location dialog shows details and links to map directions" do
     sign_in_driver
 

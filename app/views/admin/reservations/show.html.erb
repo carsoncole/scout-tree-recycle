@@ -22,6 +22,47 @@
     </div>
 
     <div class="admin-panel-body">
+      <% status_steps = [
+           [ "Routing", "routing" ],
+           [ "Pending Pickup", "pending_pickup" ],
+           [ "Picked Up", "picked_up" ],
+           [ "Missing", "missing" ],
+           [ "Cancelled", "cancelled" ]
+         ] %>
+      <% current_status_index = status_steps.index { |_, value| value == @reservation.status.to_s } %>
+      <div id="status-bar" class="status-bar status-progress mb-4"
+           role="progressbar"
+           aria-label="Reservation status"
+           aria-valuemin="1"
+           aria-valuemax="<%= status_steps.size %>"
+           aria-valuenow="<%= current_status_index ? current_status_index + 1 : 0 %>"
+           data-status="<%= @reservation.status %>">
+        <ol class="site-flow" aria-label="Reservation status">
+          <% status_steps.each_with_index do |(label, value), index| %>
+            <% if index > 0 %>
+              <li aria-hidden="true" class="flex flex-none items-center">
+                <span class="w-4 border-t border-line dark:border-line-dark"></span>
+              </li>
+            <% end %>
+            <% done = current_status_index.present? && index < current_status_index %>
+            <% current_step = current_status_index.present? && index == current_status_index %>
+            <%= tag.li(class: "site-flow-step", aria: { current: (current_step ? "step" : nil) }, data: { status: value }) do %>
+              <% if done %>
+                <span class="site-flow-chip bg-sage-soft text-sage-deep dark:bg-sage-soft-dark dark:text-sage-deep-dark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m8.5 12.3 2.3 2.3 4.8-5"></path>
+                  </svg>
+                </span>
+              <% elsif current_step %>
+                <span class="site-flow-chip bg-sage text-surface dark:bg-sage-dark dark:text-page-dark"><%= index + 1 %></span>
+              <% else %>
+                <span class="site-flow-chip bg-stone text-muted dark:bg-stone-dark dark:text-muted-dark"><%= index + 1 %></span>
+              <% end %>
+              <span class="<%= current_step ? 'text-ink dark:text-ink-dark' : 'text-muted dark:text-muted-dark' %>"><%= label %></span>
+            <% end %>
+          <% end %>
+        </ol>
+      </div>
       <%= form_with model: [:admin, @reservation], local: false, class: "admin-field-grid",
                     data: { controller: "form" } do |form| %>
         <div class="admin-field admin-field--short">

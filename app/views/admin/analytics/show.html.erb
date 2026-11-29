@@ -17,7 +17,7 @@
   <%= render "chart",
              heading_id: "reservations-analytics",
              title: "Reservations",
-             description: "Count by #{@analytics.grouping_label}",
+             description: "Confirmed; Count by #{@analytics.grouping_label}",
              total: number_with_delimiter(@analytics.reservation_total),
              empty_message: "No reservations yet.",
              value_heading: "Reservations",

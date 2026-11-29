@@ -47,6 +47,8 @@ Rails.application.routes.draw do
     resource :profile, only: [ :show, :update ]
     resources :reservations, except: [ :new, :create ] do
       collection do
+        get :pickup_reminder_email
+        get :pickup_reminder_emails
         post :send_pickup_reminder_emails
       end
       member do
@@ -174,6 +176,8 @@ Rails.application.routes.draw do
         post :install_defaults
       end
     end
+
+    resources :pickup_reminder_emails, only: [ :index ]
 
     resources :reservation_email_templates, only: [ :index, :edit, :update ] do
       member do

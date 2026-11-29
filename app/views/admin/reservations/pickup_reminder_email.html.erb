@@ -1,0 +1,13 @@
+<%= content_for :title, "Pickup Reminder Email" %>
+<%= render "admin/shared/page_header",
+           title: "Pickup reminder email",
+           description: "Send pickup reminder emails to reservation holders." %>
+
+<div class="flex flex-col gap-6">
+  <%= render "pickup_reminder_email",
+             template: @pickup_reminder_template,
+             count: @pickup_reminder_count,
+             batch_size: @pickup_reminder_batch_size,
+             email_batch_quantity: @email_batch_quantity,
+             emailing_enabled: @emailing_enabled %>
+</div>

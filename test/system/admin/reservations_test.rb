@@ -18,7 +18,7 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
   test "sending a batch of pickup reminder emails" do
     configure_email!
     count = Reservation.pickup_reminder_pending.count
-    visit admin_reservations_url
+    visit pickup_reminder_email_admin_reservations_url
 
     within "section", text: "Pickup reminder email" do
       assert_text "#{count} emails remaining"

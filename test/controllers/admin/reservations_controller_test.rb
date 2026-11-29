@@ -20,11 +20,11 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "index shows pickup reminder batch details" do
+  test "pickup reminder page shows batch details" do
     Setting.instance.update!(email_batch_quantity: 2)
     sign_in
 
-    get admin_reservations_url
+    get pickup_reminder_email_admin_reservations_url
 
     assert_response :success
     assert_select "section[aria-labelledby=pickup-reminder-email-title]" do

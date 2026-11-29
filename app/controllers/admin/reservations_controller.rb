@@ -1,6 +1,15 @@
 class Admin::ReservationsController < Admin::BaseController
   before_action :set_reservation, only: [ :show, :edit, :update, :destroy, :geocode, :verify_address, :route, :assign_route, :resend_email, :send_pickup_reminder_email ]
 
+  def pickup_reminder_email
+    set_pickup_reminder_email_vars
+  end
+
+  def pickup_reminder_emails
+    set_pickup_reminder_email_vars
+    render :pickup_reminder_email
+  end
+
   def index
     @reservations = Reservation.for_admin_index(
       sort: params[:sort],
@@ -146,6 +155,15 @@ class Admin::ReservationsController < Admin::BaseController
   end
 
   private
+
+  def set_pickup_reminder_email_vars
+    @pickup_reminder_count = Reservation.pickup_reminder_pending.count
+    @pickup_reminder_template = ReservationEmailTemplate.find_by(name: "pickup_reminder_email")
+    setting = Setting.instance
+    @emailing_enabled = setting.is_emailing_enabled?
+    @email_batch_quantity = setting.email_batch_quantity
+    @pickup_reminder_batch_size = setting.email_batch_size(@pickup_reminder_count)
+  end
 
   def set_reservation
     @reservation = Reservation.find(params[:id])

@@ -90,7 +90,12 @@
             <p class="admin-notice-title">Route drivers</p>
             <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
               <% route.drivers.each do |driver| %>
-                <span><%= driver.name %> — <%= Phonelib.parse(driver.mobile).national if driver.mobile.present? %></span>
+                <span>
+                  <%= driver.name %> —
+                  <% if driver.mobile.present? %>
+                    <%= link_to "tel:#{driver.mobile.gsub(/[^\d+]/, "")}", class: "inline-flex items-center gap-1.5 text-sage-deep hover:text-ink dark:text-sage-deep-dark dark:hover:text-ink-dark" do %><%= phone_icon(css_class: "size-3 shrink-0") %><span><%= Phonelib.parse(driver.mobile).national %></span><% end %>
+                  <% end %>
+                </span>
               <% end %>
             </div>
           </div>

@@ -28,7 +28,11 @@
             <% @drivers.each do |driver| %>
               <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
                 <td class="<%= admin_td_class %>"><%= driver.name %></td>
-                <td class="<%= admin_td_class %>"><%= Phonelib.parse(driver.mobile).national if driver.mobile.present? %></td>
+                <td class="<%= admin_td_class %>">
+                  <% if driver.mobile.present? %>
+                    <%= link_to "tel:#{driver.mobile.gsub(/[^\d+]/, "")}", class: "#{admin_link_class} inline-flex items-center gap-1.5" do %><%= phone_icon(css_class: "size-3 shrink-0") %><span><%= Phonelib.parse(driver.mobile).national %></span><% end %>
+                  <% end %>
+                </td>
                 <td class="<%= admin_td_class %>">
                   <% if driver.routes.any? %>
                     <div class="admin-table-actions">

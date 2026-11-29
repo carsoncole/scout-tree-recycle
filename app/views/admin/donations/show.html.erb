@@ -6,7 +6,8 @@
            description: "Payment and customer information for this donation." %>
 
 <div class="flex flex-col gap-6">
-  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+  <div class="flex flex-col gap-6 lg:flex-row">
+  <section class="admin-panel flex-1 min-w-0 border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
     <div class="admin-panel-header border-line dark:border-line-dark">
       <div>
         <h2 class="admin-panel-title text-ink dark:text-ink-dark">Donation information</h2>
@@ -49,7 +50,11 @@
         </div>
         <div class="admin-detail min-w-0 border-line dark:border-line-dark">
           <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Receipt URL</dt>
-          <dd class="admin-detail-value min-w-0 break-all text-ink dark:text-ink-dark"><%= @donation.receipt_url %></dd>
+          <dd class="admin-detail-value min-w-0 break-all text-ink dark:text-ink-dark">
+            <% if @donation.receipt_url.present? %>
+              <%= link_to @donation.receipt_url, @donation.receipt_url, class: admin_link_class, target: "_blank", rel: "noopener noreferrer" %>
+            <% end %>
+          </dd>
         </div>
         <div class="admin-detail border-line dark:border-line-dark">
           <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Created at</dt>
@@ -60,7 +65,7 @@
   </section>
 
   <% if @donation.reservation %>
-    <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+    <section class="admin-panel flex-1 min-w-0 border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
       <div class="admin-panel-header border-line dark:border-line-dark">
         <h2 class="admin-panel-title text-ink dark:text-ink-dark">Reservation information</h2>
       </div>
@@ -74,7 +79,13 @@
           </div>
           <div class="admin-detail border-line dark:border-line-dark">
             <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Mobile</dt>
-            <dd class="admin-detail-value text-ink dark:text-ink-dark"><%= @donation.reservation.mobile %></dd>
+            <dd class="admin-detail-value text-ink dark:text-ink-dark">
+            <% if @donation.reservation.mobile.present? %>
+              <%= link_to "tel:#{@donation.reservation.mobile.gsub(/[^\d+]/, "")}", class: "#{admin_link_class} inline-flex items-center gap-1.5" do %><%= phone_icon %><span><%= Phonelib.parse(@donation.reservation.mobile).national %></span><% end %>
+            <% else %>
+              <%= @donation.reservation.mobile %>
+            <% end %>
+          </dd>
           </div>
           <div class="admin-detail border-line dark:border-line-dark">
             <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Email</dt>
@@ -88,6 +99,7 @@
       </div>
     </section>
   <% end %>
+  </div>
 
   <div class="flex flex-wrap items-center justify-end gap-3">
     <%= link_to "Back to Donations", admin_donations_path, class: admin_button_class(variant: :secondary) %>

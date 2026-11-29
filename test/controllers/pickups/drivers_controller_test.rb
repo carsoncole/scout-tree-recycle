@@ -78,13 +78,13 @@ class Pickups::DriversControllerTest < ActionDispatch::IntegrationTest
     assert_select ".admin-page-actions a[href=?]", pickups_driver_selection_path, text: "Select Driver"
   end
 
-  test "drivers table links phone numbers to an sms chat" do
+  test "drivers table links phone numbers to a call" do
     get pickups_drivers_url, params: { driver_secret_key: "secret" }
     get pickups_drivers_url
 
     assert_response :success
     driver = drivers(:driver_one)
-    assert_select "a[href=?]", "sms:#{driver.mobile}", text: driver.national_mobile
+    assert_select "a[href=?]", "tel:#{driver.mobile.gsub(/[^\d+]/, "")}", text: driver.national_mobile
     assert_select "th", text: "Total pickups", count: 0
   end
 

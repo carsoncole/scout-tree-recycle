@@ -98,7 +98,11 @@
               </td>
               <td class="<%= admin_td_class %> whitespace-nowrap">
                 <%= reservation.email %><br>
-                <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark"><%= reservation.mobile.present? ? Phonelib.parse(reservation.mobile).national : nil %></span>
+                <% if reservation.mobile.present? %>
+                  <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark">
+                    <%= link_to "tel:#{reservation.mobile.gsub(/[^\d+]/, "")}", class: "#{admin_link_class(variant: :muted)} inline-flex items-center gap-1.5" do %><%= phone_icon(css_class: "size-3 shrink-0") %><span><%= Phonelib.parse(reservation.mobile).national %></span><% end %>
+                  </span>
+                <% end %>
               </td>
               <td class="<%= admin_td_class %> whitespace-nowrap">
                 <span class="<%= admin_badge_class(reservation.routing_status == "Pending" ? "warning" : (reservation.routing_status == "Manual" ? "danger" : "neutral")) %>">

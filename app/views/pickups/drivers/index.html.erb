@@ -25,8 +25,8 @@
             </td>
             <td class="<%= admin_td_class %>">
               <% if driver.mobile.present? %>
-                <%= link_to "sms:#{driver.mobile}", class: "#{admin_link_class} inline-flex items-center gap-1.5" do %>
-                  <%= message_icon %><span><%= driver.national_mobile %></span>
+                <%= link_to "tel:#{driver.mobile.gsub(/[^\d+]/, "")}", class: "#{admin_link_class} inline-flex items-center gap-1.5" do %>
+                  <%= phone_icon %><span><%= driver.national_mobile %></span>
                 <% end %>
               <% end %>
             </td>

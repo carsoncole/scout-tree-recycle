@@ -77,7 +77,11 @@
               <% @route.drivers.each do |driver| %>
                 <div class="admin-detail border-line dark:border-line-dark">
                   <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark"><%= driver.name %></dt>
-                  <dd class="admin-detail-value text-ink dark:text-ink-dark"><%= Phonelib.parse(driver.mobile).national.presence || driver.mobile %></dd>
+                  <dd class="admin-detail-value text-ink dark:text-ink-dark">
+                    <% if driver.mobile.present? %>
+                      <%= link_to "tel:#{driver.mobile.gsub(/[^\d+]/, "")}", class: "#{admin_link_class} inline-flex items-center gap-1.5" do %><%= phone_icon %><span><%= Phonelib.parse(driver.mobile).national.presence || driver.mobile %></span><% end %>
+                    <% end %>
+                  </dd>
                 </div>
               <% end %>
             </dl>

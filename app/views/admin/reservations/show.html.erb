@@ -132,7 +132,11 @@
         <div class="admin-detail border-line dark:border-line-dark">
           <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Mobile</dt>
           <dd class="admin-detail-value text-ink dark:text-ink-dark">
-            <%= @reservation.mobile.present? ? Phonelib.parse(@reservation.mobile).national : "Not provided" %>
+            <% if @reservation.mobile.present? %>
+              <%= link_to "tel:#{@reservation.mobile.gsub(/[^\d+]/, "")}", class: "#{admin_link_class} inline-flex items-center gap-1.5" do %><%= phone_icon %><span><%= Phonelib.parse(@reservation.mobile).national %></span><% end %>
+            <% else %>
+              Not provided
+            <% end %>
           </dd>
         </div>
       </dl>

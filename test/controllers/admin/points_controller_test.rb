@@ -19,7 +19,7 @@ class Admin::PointsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{admin_route_point_path(route, point)}'][data-turbo-confirm='Are you sure you want to delete this point?'] button", text: "Delete Point"
   end
 
-  test "destroy removes the point and returns to the route editor" do
+  test "destroy removes the point and returns to the route" do
     route = routes(:one)
     point = points(:four)
 
@@ -27,7 +27,7 @@ class Admin::PointsControllerTest < ActionDispatch::IntegrationTest
       delete admin_route_point_url(route, point)
     end
 
-    assert_redirected_to edit_admin_route_path(route)
+    assert_redirected_to admin_route_path(route)
     assert_equal "Point was successfully removed.", flash[:notice]
     assert_nil Point.find_by(id: point.id)
   end

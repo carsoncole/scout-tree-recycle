@@ -26,7 +26,7 @@ class Admin::PointsController < Admin::BaseController
 
   def destroy
     @point.destroy!
-    redirect_to edit_admin_route_path(@route), notice: "Point was successfully removed."
+    redirect_to admin_route_path(@route), notice: "Point was successfully removed."
   end
 
   private

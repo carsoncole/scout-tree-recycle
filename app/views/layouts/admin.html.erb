@@ -52,10 +52,17 @@
           <nav class="admin-nav" aria-label="Admin">
             <div class="admin-nav-group">
               <span class="admin-nav-group-label text-muted dark:text-muted-dark">Operations</span>
-              <%= link_to "Reservations", admin_reservations_path,
-                          class: admin_nav_class(controller_name == "reservations") %>
-              <%= link_to "Pickups", admin_pickups_path,
-                          class: admin_nav_class(%w[pickups pickup_reservations pickup_locations].include?(controller_name)) %>
+              <%= link_to admin_reservations_path, class: admin_nav_class(controller_name == "reservations") do %>
+                Reservations
+                <span class="admin-nav-badge bg-ink text-surface dark:bg-ink-dark dark:text-page-dark"><%= Reservation.count %></span>
+              <% end %>
+              <%= link_to admin_pickups_path, class: admin_nav_class(%w[pickups pickup_reservations pickup_locations].include?(controller_name)) do %>
+                Pickups
+                <% pending_pickups_count = Reservation.pending_pickup.count %>
+                <% if pending_pickups_count.positive? %>
+                  <span class="admin-nav-badge bg-ink text-surface dark:bg-ink-dark dark:text-page-dark"><%= pending_pickups_count %></span>
+                <% end %>
+              <% end %>
               <%= link_to "Donations", admin_donations_path,
                           class: admin_nav_class(controller_name == "donations") %>
               <%= link_to "Analytics", admin_analytics_path,

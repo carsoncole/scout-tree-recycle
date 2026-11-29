@@ -49,6 +49,33 @@ class Admin::MailsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the inbox shows the To address linked to the message" do
+    sign_in
+    received = receive_from("sender@example.com")
+
+    get admin_mail_received_emails_url
+    assert_response :success
+
+    assert_select "th", text: "To"
+    assert_select row_selector(received) do
+      assert_select "td a[href=?]", admin_mail_received_email_path(received), text: "support@example.com"
+    end
+  end
+
+  test "the inbox shows a dash when the To address is blank" do
+    sign_in
+    received = receive_from("sender@example.com")
+    received.update!(to_addresses: "")
+
+    get admin_mail_received_emails_url
+    assert_response :success
+
+    assert_select row_selector(received) do
+      assert_select "td", text: /\A\s*—\s*\z/
+      assert_select "a", text: "support@example.com", count: 0
+    end
+  end
+
   test "opening a message marks it read and the inbox checkbox sets both states" do
     sign_in
     received = receive_from("reader@example.com")

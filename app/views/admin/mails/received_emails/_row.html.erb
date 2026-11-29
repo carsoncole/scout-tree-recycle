@@ -9,6 +9,13 @@
   </td>
   <td class="<%= admin_td_class %>"><%= email.from_address.presence || "—" %></td>
   <td class="<%= admin_td_class %>">
+    <% if email.to_addresses.present? %>
+      <%= link_to email.to_addresses, admin_mail_received_email_path(email), class: admin_link_class %>
+    <% else %>
+      —
+    <% end %>
+  </td>
+  <td class="<%= admin_td_class %>">
     <%= link_to email.subject.presence || "(no subject)", admin_mail_received_email_path(email), class: admin_link_class %>
   </td>
   <td class="<%= admin_td_class %> whitespace-nowrap"><%= email.type_label %></td>

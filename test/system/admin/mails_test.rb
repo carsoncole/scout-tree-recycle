@@ -74,6 +74,17 @@ class Admin::MailsTest < ApplicationSystemTestCase
     end
   end
 
+  test "the To address links to the received message" do
+    sign_in_as(users(:admin), true)
+    receive_from("form.minimum@example.com")
+
+    visit admin_mail_received_emails_path
+    within "tr", text: "form.minimum@example.com" do
+      click_link "support@example.com"
+    end
+    assert_text "Back to inbox"
+  end
+
   test "the inbox is empty until a message arrives" do
     sign_in_as(users(:admin), true)
     visit admin_mail_received_emails_path

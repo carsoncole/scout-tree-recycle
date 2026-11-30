@@ -1,0 +1,19 @@
+# Robots Exclusion Protocol - https://www.rfc-editor.org/rfc/rfc9309
+#
+# Public pages are open to all crawlers. Admin, API, driver, and
+# personal reservation flows are excluded: they require authentication
+# or contain personal data.
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /pickups
+Disallow: /reservations
+Disallow: /passwords
+Disallow: /account_setups
+Disallow: /contacts
+Disallow: /address_suggestions
+Disallow: /up
+
+Sitemap: https://treerecycle.net/sitemap.xml

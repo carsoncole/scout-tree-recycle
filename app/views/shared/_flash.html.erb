@@ -15,7 +15,7 @@
       end
     )
   %>
-  <div class="flash" data-controller="dismissible">
+  <div class="flash not-first:mt-2" data-controller="dismissible">
     <div class="site-notice <%= styles %>" role="<%= role %>">
       <p class="site-notice-text text-ink dark:text-ink-dark"><%= sanitize(message) %></p>
       <button type="button"

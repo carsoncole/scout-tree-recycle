@@ -47,7 +47,7 @@
       </div>
       <div class="admin-panel-body">
         <% route_polygons = @routes.flat_map { |route| route_boundary_polygon(route) } %>
-        <% markers = reservation_map_markers(@reservations) + location_markers_within(@routes) %>
+        <% markers = admin_pickups_map_markers(@reservations) + location_markers_within(@routes) %>
         <% if route_polygons.any? || markers.any? %>
           <%= render "shared/map",
                 polygons: route_polygons,

@@ -327,8 +327,8 @@ donation_receipt_email:
     {% endif %}
   published_at: "2026-01-01 00:00:00"
 
-donation_reminder_email:
-  name: donation_reminder_email
+donation_selection_email:
+  name: donation_selection_email
   description: Sent to reservation holders who started a reservation but did not confirm it.
   subject: "Complete your tree pickup reservation"
   logo_image: fleur-de-lis-2024-logo-4c-bc-icon.png

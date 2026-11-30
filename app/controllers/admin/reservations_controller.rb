@@ -20,6 +20,8 @@ class Admin::ReservationsController < Admin::BaseController
     )
     @pagy, @reservations = pagy(@reservations)
     @pickup_reminder_count = Reservation.pickup_reminder_pending.count
+    @status_counts = Reservation.group(:status).count
+    @needs_address_review_count = Reservation.needs_address_review.count
     @pickup_reminder_template = ReservationEmailTemplate.find_by(name: "pickup_reminder_email")
     setting = Setting.instance
     @emailing_enabled = setting.is_emailing_enabled?

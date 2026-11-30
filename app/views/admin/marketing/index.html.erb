@@ -5,6 +5,7 @@
   <%= link_to "View Email Images", admin_marketing_images_path, class: admin_button_class(variant: :secondary) %>
   <%= link_to "Manage Email Templates", admin_marketing_email_templates_path, class: admin_button_class(variant: :secondary) %>
   <%= link_to "Reservation Emails", admin_reservation_email_templates_path, class: admin_button_class(variant: :secondary) %>
+  <%= link_to "Pickup Reminder Emails", pickup_reminder_email_admin_reservations_path, class: admin_button_class(variant: :secondary) %>
 <% end %>
 
 <% template_1 = @marketing_email_templates["marketing_email_1"] %>

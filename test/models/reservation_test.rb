@@ -65,23 +65,10 @@ class ReservationTest < ActiveSupport::TestCase
     assert_not ReservationEmailTemplate.sample_reservation.donation_received?
   end
 
-  test "imported status is valid and reports routing status" do
-    reservation = Reservation.new(name: "Imported", street: "1 Main", city: "New York", state: "NY", country: "United States", email: "imported.status@example.com", status: "imported")
-    assert reservation.valid?
-    assert reservation.imported?
-    assert_nil reservation.routing_status
-  end
-
   test "status steps list the operator lifecycle stages in order and are all valid statuses" do
     assert_equal %w[routing pending_pickup picked_up missing cancelled], Reservation::STATUS_STEPS
 
     Reservation::STATUS_STEPS.each { |status| assert Reservation.statuses.key?(status) }
-  end
-
-  test "migrate_reservations migrates imported reservations" do
-    Reservation.create!(name: "Imported", street: "1 Main", city: "New York", state: "NY", country: "United States", email: "imported.migrate@example.com", status: "imported")
-    Reservation.migrate_reservations!
-    assert Contact.find_by(email: "imported.migrate@example.com")
   end
 
   test "to_csv exports reservation data" do

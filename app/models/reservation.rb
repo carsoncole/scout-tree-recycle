@@ -109,10 +109,10 @@ class Reservation < ApplicationRecord
       sent_at: :donation_receipt_email_sent_at,
       mailer: :donation_receipt_email
     },
-  "donation_reminder" => {
-      label: "Donation reminder email",
+  "donation_selection" => {
+      label: "Donation selection email",
       sent_at: :donation_reminder_email_sent_at,
-      mailer: :donation_reminder_email
+      mailer: :donation_selection_email
     }
   }.freeze
 
@@ -122,7 +122,7 @@ class Reservation < ApplicationRecord
   # Activity logs survive reservation deletion but are detached from it.
   has_many :logs, dependent: :nullify
 
-  enum :status, { reservation_form: 0, address_verification: 1, donation: 2, routing: 3, pending_pickup: 4, picked_up: 5, missing: 6, cancelled: 7, imported: 8 }, default: :reservation_form
+  enum :status, { reservation_form: 0, address_verification: 1, donation: 2, routing: 3, pending_pickup: 4, picked_up: 5, missing: 6, cancelled: 7 }, default: :reservation_form
   enum :donation_type, { online_donation: 1, cash_or_check_donation: 2, no_donation: 3 }
 
   # Signed, unguessable token for the reservation holder's public pages
@@ -148,8 +148,8 @@ class Reservation < ApplicationRecord
 
   # Operator-facing lifecycle stages, in order. Drives the status bar and
   # status selector on the admin reservation page. Excludes the public
-  # reservation-flow steps (reservation_form, address_verification, donation)
-  # and imported records, which are not part of the pickup lifecycle.
+  # reservation-flow steps (reservation_form, address_verification, donation),
+  # which are not part of the pickup lifecycle.
   STATUS_STEPS = %w[routing pending_pickup picked_up missing cancelled].freeze
 
   scope :completed, -> { where(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
@@ -202,7 +202,7 @@ class Reservation < ApplicationRecord
 
   # Statuses copied into contacts when an event is closed. Every reservation
   # is deleted afterward, including statuses that are not in this list.
-  MIGRATABLE_STATUSES = %w[routing pending_pickup picked_up missing cancelled imported].freeze
+  MIGRATABLE_STATUSES = %w[routing pending_pickup picked_up missing cancelled].freeze
   scope :migratable, -> { where(status: MIGRATABLE_STATUSES) }
   scope :active, -> { where(status: [ "routing", "pending_pickup" ]) }
   scope :pickup_reminder_pending, -> { active.where(pickup_reminder_email_sent_at: nil) }
@@ -222,7 +222,7 @@ class Reservation < ApplicationRecord
   # stores coordinates has already resolved it. Routing reservations with no
   # usable coordinates stay in the list.
   scope :needs_address_review, -> {
-    active = where.not(status: %w[cancelled imported])
+    active = where.not(status: %w[cancelled])
     active.where(address_match_status: "unavailable", latitude: nil).
       or(active.where(address_match_status: "unavailable", longitude: nil)).
       or(active.where(status: %w[routing pending_pickup], latitude: nil))
@@ -539,8 +539,6 @@ class Reservation < ApplicationRecord
   end
 
   def routing_status
-    return nil if imported?
-
     if route # Successfully routed
       route.name
     elsif status_lower_than?("routing") # Incomplete reservations

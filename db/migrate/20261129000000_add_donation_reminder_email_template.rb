@@ -6,10 +6,10 @@ class AddDonationReminderEmailTemplate < ActiveRecord::Migration[8.1]
   end
 
   def up
-    return if MigrationReservationEmailTemplate.exists?(name: "donation_reminder_email")
+    return if MigrationReservationEmailTemplate.exists?(name: "donation_selection_email")
 
     directory = Rails.root.join("db/reservation_email_templates")
-    attributes = YAML.safe_load_file(directory.join("templates.yml")).fetch("donation_reminder_email")
+    attributes = YAML.safe_load_file(directory.join("templates.yml")).fetch("donation_selection_email")
     now = Time.current
     content = {
       description: attributes["description"],
@@ -21,7 +21,7 @@ class AddDonationReminderEmailTemplate < ActiveRecord::Migration[8.1]
     }
 
     MigrationReservationEmailTemplate.create!(
-      name: "donation_reminder_email",
+      name: "donation_selection_email",
       **content,
       published_subject: content[:subject],
       published_logo_image: content[:logo_image],

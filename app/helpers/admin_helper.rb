@@ -313,8 +313,7 @@ module AdminHelper
       "pending_pickup" => "positive",
       "picked_up" => "info",
       "cancelled" => "danger",
-      "missing" => "warning",
-      "imported" => "info"
+      "missing" => "warning"
     }.fetch(status.to_s, "neutral")
 
     admin_badge_class(variant)

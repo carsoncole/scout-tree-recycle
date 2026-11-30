@@ -103,13 +103,13 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
 
   test "show status bar marks nothing current when the status is outside the lifecycle steps" do
     reservation = reservations(:pending_pickup_1)
-    reservation.update_column(:status, :imported)
+    reservation.update_column(:status, :reservation_form)
     sign_in
 
     get admin_reservation_url(reservation)
 
     assert_response :success
-    assert_select "#status-bar[data-status='imported'][aria-valuenow='0']"
+    assert_select "#status-bar[data-status='reservation_form'][aria-valuenow='0']"
     assert_select "#status-bar .admin-status-step.is-current", count: 0
     assert_select "#status-bar .admin-status-step.is-done", count: 0
   end
@@ -596,7 +596,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=kind][value=confirmation]"
     assert_select "input[name=kind][value=cancellation]"
     assert_select "input[name=kind][value=missing_tree]"
-    assert_select "input[name=kind][value=donation_reminder]"
+    assert_select "input[name=kind][value=donation_selection]"
     assert_select "button[data-turbo-confirm]" do |buttons|
       assert buttons.any? { |button| button["data-turbo-confirm"].include?("was already sent") }
     end

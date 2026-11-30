@@ -4,7 +4,7 @@ Complete your tree pickup reservation
 
 We see that you started a reservation for a tree pickup, but you did not confirm it. We did not want you to miss out on the pickups, so we wanted to remind you.
 
-Donations are optional. You just need to confirm your choice by visiting your donation page:
+You just need to confirm your reservation and make a donation choice, which is optional.
 
 Confirm your reservation and donation choice: {{ urls.donation }}
 

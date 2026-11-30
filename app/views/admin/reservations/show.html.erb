@@ -381,7 +381,7 @@
           <% elsif kind == "donation_receipt" %>
             <% sent_at = @reservation.public_send(config[:sent_at]) %>
             <% eligible = @reservation.donations.exists? %>
-          <% elsif kind == "donation_reminder" %>
+          <% elsif kind == "donation_selection" %>
             <% sent_at = @reservation.public_send(config[:sent_at]) %>
             <% eligible = !@reservation.donations.exists? %>
           <% else %>
@@ -441,7 +441,7 @@
                 <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">
                   Only reservations with a donation can receive this email.
             </p>
-          <% elsif kind == "donation_reminder" && !eligible %>
+          <% elsif kind == "donation_selection" && !eligible %>
             <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">
               Only reservations without a donation can receive this email.
                 </p>

@@ -57,7 +57,7 @@ donation_1:
   state: NY
   country: United States
   email: lisa.mills@example.com
-  status: donation
+  status: donation_selection
 
 donation_with_mobile:
   name: Sam Trellis
@@ -67,7 +67,7 @@ donation_with_mobile:
   country: United States
   email: sam.trellis@example.com
   mobile: "+12064759823"
-  status: donation
+  status: donation_selection
 
 routing_1:
   name: Icky Jones

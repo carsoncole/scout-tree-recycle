@@ -55,7 +55,7 @@ class ReservationsController < ApplicationController
         if @reservation.saved_change_to_street?
           verify_address_for_flow!
         elsif @reservation.address_verification?
-          @reservation.donation!
+          @reservation.donation_selection!
         end
         redirect_to reservation_address_verification_path(@reservation.public_token), notice: "Reservation updated."
       else
@@ -107,7 +107,7 @@ class ReservationsController < ApplicationController
 
     return unless @reservation.reservation_form? || @reservation.address_verification?
 
-    @reservation.donation!
+    @reservation.donation_selection!
   rescue StandardError => error
     Rails.logger.error("Reservation #{@reservation.id} could not advance to donation: #{error.class}: #{error.message}")
   end

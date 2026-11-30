@@ -19,7 +19,7 @@ class StripeChargeTest < ActiveSupport::TestCase
 
     StripeCharge.new(checkout_event(reservation, payment_status: "unpaid")).process
 
-    assert_equal "donation", reservation.reload.status
+    assert_equal "donation_selection", reservation.reload.status
   end
 
   test "paid checkout session does not resurrect a cancelled reservation" do

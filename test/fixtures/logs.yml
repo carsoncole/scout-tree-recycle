@@ -25,7 +25,7 @@ two:
   updated_at: 2021-01-01 12:01:00
 
 reservation_status_change:
-  message: "Reservation status changed: donation → routing — Icky Jones (icky.jones@example.com)"
+  message: "Reservation status changed: donation_selection → routing — Icky Jones (icky.jones@example.com)"
   log_type: reservation
   environment: test
   severity: info

@@ -122,7 +122,7 @@ class Reservation < ApplicationRecord
   # Activity logs survive reservation deletion but are detached from it.
   has_many :logs, dependent: :nullify
 
-  enum :status, { reservation_form: 0, address_verification: 1, donation: 2, routing: 3, pending_pickup: 4, picked_up: 5, missing: 6, cancelled: 7 }, default: :reservation_form
+  enum :status, { reservation_form: 0, address_verification: 1, donation_selection: 2, routing: 3, pending_pickup: 4, picked_up: 5, missing: 6, cancelled: 7 }, default: :reservation_form
   enum :donation_type, { online_donation: 1, cash_or_check_donation: 2, no_donation: 3 }
 
   # Signed, unguessable token for the reservation holder's public pages
@@ -150,7 +150,7 @@ class Reservation < ApplicationRecord
   # status selector on the admin reservation page. Excludes the public
   # reservation-flow steps (reservation_form, address_verification, donation),
   # which are not part of the pickup lifecycle.
-  STATUS_STEPS = %w[donation routing pending_pickup picked_up missing cancelled].freeze
+  STATUS_STEPS = %w[donation_selection routing pending_pickup picked_up missing cancelled].freeze
 
   scope :completed, -> { where(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
   scope :pickup_overview, -> { where(status: PICKUP_OVERVIEW_STATUSES) }

@@ -205,7 +205,7 @@ class StripeCharge
     # email and routing kick off from the webhook rather than a page
     # load. Only reservations still in the donation step are advanced,
     # so cancelled or already confirmed reservations are left alone.
-    if reservation && @stripe_event.payment_status == "paid" && reservation.donation?
+    if reservation && @stripe_event.payment_status == "paid" && reservation.donation_selection?
       reservation.routing!
     end
   end

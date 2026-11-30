@@ -14,7 +14,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
     end
     @reservation = Reservation.find_by(email: "johnnie@example.com")
     assert_redirected_to reservation_address_verification_url(@reservation.public_token)
-    assert_equal "donation", @reservation.reload.status
+    assert_equal "donation_selection", @reservation.reload.status
   end
 
   test "a strong address match advances the reservation to the donation step" do
@@ -28,7 +28,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
 
     reservation = Reservation.find_by(email: "verified@example.com")
     assert_redirected_to reservation_address_verification_url(reservation.public_token)
-    assert_equal "donation", reservation.status
+    assert_equal "donation_selection", reservation.status
     assert_equal "verified", reservation.address_match_status
     assert reservation.geocoded?
   end
@@ -44,7 +44,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
 
     reservation = Reservation.find_by(email: "suggestion@example.com")
     assert_redirected_to reservation_address_verification_url(reservation.public_token)
-    assert_equal "donation", reservation.status
+    assert_equal "donation_selection", reservation.status
     assert_equal "verified", reservation.address_match_status
     assert reservation.geocoded?
   end
@@ -74,7 +74,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to reservation_address_verification_url(reservation.public_token)
     assert_nil flash[:alert]
     assert_nil flash[:notice]
-    assert_equal "donation", reservation.status
+    assert_equal "donation_selection", reservation.status
     assert_equal "unavailable", reservation.address_match_status
 
     follow_redirect!
@@ -100,7 +100,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     reservation = Reservation.find_by(email: "out.of.area@example.com")
-    assert_equal "donation", reservation.status
+    assert_equal "donation_selection", reservation.status
     assert_equal "unavailable", reservation.address_match_status
     assert_nil reservation.latitude
   end
@@ -117,7 +117,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
 
     reservation = Reservation.find_by(email: "no.routing@example.com")
     assert_redirected_to reservation_address_verification_url(reservation.public_token)
-    assert_equal "donation", reservation.status
+    assert_equal "donation_selection", reservation.status
     assert_nil reservation.address_match_status
     assert_nil reservation.latitude
   end
@@ -131,7 +131,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
 
     reservation = Reservation.find_by(email: "legacy@example.com")
     assert_redirected_to reservation_address_verification_url(reservation.public_token)
-    assert_equal "donation", reservation.status
+    assert_equal "donation_selection", reservation.status
     assert_nil reservation.address_match_status
   end
 
@@ -141,7 +141,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
     get reservation_confirmation_url(@reservation.public_token)
 
     assert_response :success
-    assert_equal "donation", @reservation.reload.status
+    assert_equal "donation_selection", @reservation.reload.status
   end
 
   test "should not create reservation if email is already taken" do
@@ -210,7 +210,7 @@ class ReservationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to reservation_address_verification_url(reservation.public_token)
     reservation.reload
-    assert_equal "donation", reservation.status
+    assert_equal "donation_selection", reservation.status
     assert_equal "unavailable", reservation.address_match_status
     assert_nil reservation.latitude
   end

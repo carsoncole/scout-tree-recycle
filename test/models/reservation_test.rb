@@ -66,7 +66,7 @@ class ReservationTest < ActiveSupport::TestCase
   end
 
   test "status steps list the operator lifecycle stages in order and are all valid statuses" do
-    assert_equal %w[donation routing pending_pickup picked_up missing cancelled], Reservation::STATUS_STEPS
+    assert_equal %w[donation_selection routing pending_pickup picked_up missing cancelled], Reservation::STATUS_STEPS
 
     Reservation::STATUS_STEPS.each { |status| assert Reservation.statuses.key?(status) }
   end
@@ -137,7 +137,7 @@ class ReservationTest < ActiveSupport::TestCase
     reservation = reservations(:donation_1)
     reservation.update!(street: "500 New Address Ave")
 
-    assert reservation.reload.donation?
+    assert reservation.reload.donation_selection?
     assert_nil reservation.route_id
   end
 
@@ -216,7 +216,7 @@ class ReservationTest < ActiveSupport::TestCase
 
     log = Log.of_type("reservation").last
     assert_equal reservation, log.reservation
-    assert_includes log.message, "donation → routing"
+    assert_includes log.message, "donation_selection → routing"
   end
 
   test "logs a donation activity for cash or check donations" do
@@ -263,9 +263,9 @@ class ReservationTest < ActiveSupport::TestCase
   test "detroying donation reservation with same email" do
     reservation = reservations(:donation_1)
     email = reservation.email
-    assert reservation.donation?
+    assert reservation.donation_selection?
 
-    new_reservation_with_same_email = Reservation.create(email: email, status: "donation", name: "J Smith", street: "123 Main")
+    new_reservation_with_same_email = Reservation.create(email: email, status: "donation_selection", name: "J Smith", street: "123 Main")
 
     assert_not Reservation.find_by(id: new_reservation_with_same_email.id)
   end
@@ -292,8 +292,8 @@ class ReservationTest < ActiveSupport::TestCase
 
   # remove existing contact (same email) when reservation becomes routing
   test "removing contact on routing" do
-    reservation = Reservation.create(name: "Trip Wilson", street: "123 Main St", city: "Anytown", state: "CA", zip: "12345", country: "United States", status: "donation", email: "trip.wilson@example.com")
-    assert reservation.donation?
+    reservation = Reservation.create(name: "Trip Wilson", street: "123 Main St", city: "Anytown", state: "CA", zip: "12345", country: "United States", status: "donation_selection", email: "trip.wilson@example.com")
+    assert reservation.donation_selection?
     assert Contact.find_by(email: "trip.wilson@example.com")
     reservation.routing!
     assert reservation.routing?
@@ -303,7 +303,7 @@ class ReservationTest < ActiveSupport::TestCase
   test "preserves unsubscribed contact on routing" do
     contact = contacts(:full)
     contact.unsubscribe_from_marketing!
-    reservation = Reservation.create(name: "Trip Wilson", street: "123 Main St", city: "Anytown", state: "CA", zip: "12345", country: "United States", status: "donation", email: contact.email)
+    reservation = Reservation.create(name: "Trip Wilson", street: "123 Main St", city: "Anytown", state: "CA", zip: "12345", country: "United States", status: "donation_selection", email: contact.email)
 
     reservation.routing!
 

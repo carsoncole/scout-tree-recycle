@@ -134,7 +134,7 @@ class DataReset
   end
 
   def detach_reservations_from_routes!
-    keep_status = Reservation.statuses.values_at("reservation_form", "address_verification", "donation", "cancelled")
+    keep_status = Reservation.statuses.values_at("reservation_form", "address_verification", "donation_selection", "cancelled")
     cleared = {
       route_id: nil,
       was_automatically_routed: false,

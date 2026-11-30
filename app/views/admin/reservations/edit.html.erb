@@ -116,7 +116,7 @@
           <div class="admin-field">
             <%= f.label :status, class: "admin-label text-ink dark:text-ink-dark" %>
             <%= f.select :status,
-                Reservation.statuses.except(:reservation_form, :address_verification, :donation).keys.map { |s| [ s.titleize, s ] },
+                Reservation.statuses.except(:reservation_form, :address_verification, :donation_selection).keys.map { |s| [ s.titleize, s ] },
                 {},
                 class: admin_select_class %>
           </div>

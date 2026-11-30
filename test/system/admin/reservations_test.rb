@@ -206,7 +206,7 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
     visit admin_reservation_url(reservation)
 
     within "section", text: "Reservation logs" do
-      assert_text "Reservation status changed: donation → routing — Icky Jones (icky.jones@example.com)"
+      assert_text "Reservation status changed: donation_selection → routing — Icky Jones (icky.jones@example.com)"
       click_link "View", match: :first
     end
 

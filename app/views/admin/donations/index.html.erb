@@ -6,6 +6,9 @@
            description: "Stripe donations history and payment status." %>
 
 <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+  <div class="border-b border-line px-4 py-3 text-lg font-semibold text-ink dark:border-line-dark dark:text-ink-dark">
+    Total donations: <%= number_to_currency(@donations_total) %>
+  </div>
   <div class="admin-table-wrap">
     <table class="admin-table text-ink dark:text-ink-dark">
       <thead>
@@ -20,8 +23,8 @@
       <tbody>
         <% @donations.each do |donation| %>
           <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
-            <td class="<%= admin_td_class %>"><%= donation.created_at.strftime("%b %d, %Y %I:%M %p") %></td>
-            <td class="<%= admin_td_class %>"><%= number_to_currency(donation.amount) %></td>
+            <td class="<%= admin_td_class %>"><%= link_to donation.created_at.strftime("%b %d, %Y %I:%M %p"), admin_donation_path(donation), class: admin_link_class %></td>
+            <td class="<%= admin_td_class %>"><%= link_to number_to_currency(donation.amount), admin_donation_path(donation), class: admin_link_class %></td>
             <td class="<%= admin_td_class %>">
               <% if donation.reservation %>
                 <%= link_to donation.reservation.name, admin_reservation_path(donation.reservation), class: admin_link_class %>
@@ -52,4 +55,6 @@
   <% if @donations.empty? %>
     <%= render "admin/shared/empty_state", message: "No donations have been recorded yet." %>
   <% end %>
+
+  <%= render "admin/shared/pagination", pagy: @pagy %>
 </section>

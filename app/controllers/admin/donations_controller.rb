@@ -1,6 +1,8 @@
 class Admin::DonationsController < Admin::BaseController
   def index
     @donations = Donation.includes(:reservation).order(created_at: :desc)
+    @pagy, @donations = pagy(@donations)
+    @donations_total = Donation.sum(:amount)
     flash[:alert] = "Online Donations are disabled. Enable Online Donations in Settings to accept online payments." unless Setting.instance.is_donations_enabled?
   end
 

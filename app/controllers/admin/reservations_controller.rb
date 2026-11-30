@@ -171,7 +171,7 @@ class Admin::ReservationsController < Admin::BaseController
 
     if Reservation.bogus_email_donation_selection.exists?
       flash.now[:info] = "There are reservations with a bogus email domain (.example or .test) that did not go beyond the Donation step, " \
-        "can be safely deleted. #{donation_selection_link}"
+        "that can be safely deleted. #{donation_selection_link}"
     end
   end
 

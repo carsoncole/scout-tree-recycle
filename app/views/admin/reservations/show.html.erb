@@ -107,7 +107,7 @@
     </div>
     <div class="admin-panel-body">
       <% if @reservation.latitude.present? && @reservation.longitude.present? %>
-        <% map_markers = reservation_map_markers([@reservation]) %>
+        <% map_markers = admin_pickups_map_markers([@reservation]) %>
         <% map_polygons = @reservation.route ? current_route_polygon(@reservation.route) : [] %>
         <% if map_markers.any? || map_polygons.any? %>
           <%= render "shared/map",

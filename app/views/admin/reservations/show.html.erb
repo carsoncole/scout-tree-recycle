@@ -92,7 +92,9 @@
     </div>
   </section>
 
-  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+           data-controller="pickup-details"
+           data-action="map:marker-selected@window->pickup-details#select">
     <div class="admin-panel-header border-line dark:border-line-dark">
       <div>
         <h2 class="admin-panel-title text-ink dark:text-ink-dark">Map</h2>
@@ -136,6 +138,7 @@
           This address cannot be plotted because latitude and longitude are missing.
         </p>
       <% end %>
+      <%= render "shared/pickup_details_dialog" %>
     </div>
   </section>
 

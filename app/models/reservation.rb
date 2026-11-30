@@ -152,9 +152,39 @@ class Reservation < ApplicationRecord
   # which are not part of the pickup lifecycle.
   STATUS_STEPS = %w[donation_selection routing pending_pickup picked_up missing cancelled].freeze
 
+  # A reservation stuck at donation_selection for at least this long, with no
+  # donation selection email sent, is treated as abandoned at the Donation step.
+  DONATION_SELECTION_ABANDONED_AFTER = 6.hours
+
+  # A donation_selection reservation this old with a placeholder email domain
+  # is treated as a bogus reservation that can be safely deleted.
+  BOGUS_EMAIL_DONATION_SELECTION_AFTER = 1.hour
+
+  # Placeholder / reserved email domains (RFC 2606) that can never receive
+  # email. Matched case-insensitively against the domain itself or a subdomain.
+  BOGUS_EMAIL_DOMAINS = %w[example test example.com example.org example.net].freeze
+
   scope :completed, -> { where(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
   scope :pickup_overview, -> { where(status: PICKUP_OVERVIEW_STATUSES) }
   scope :not_completed, -> { where.not(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
+
+  # Reservations that stopped at the Donation step: in donation_selection for
+  # at least `min_age`, and no donation selection email has been sent yet.
+  scope :abandoned_donation_selection, ->(min_age = DONATION_SELECTION_ABANDONED_AFTER) {
+    donation_selection
+      .where(donation_reminder_email_sent_at: nil)
+      .where("reservations.created_at <= ?", min_age.ago)
+  }
+
+  # donation_selection reservations at least `min_age` old whose email uses a
+  # placeholder domain (.example / .test TLD, or a reserved example.* domain),
+  # so they can never receive email and can be safely deleted.
+  scope :bogus_email_donation_selection, ->(min_age = BOGUS_EMAIL_DONATION_SELECTION_AFTER) {
+    patterns = BOGUS_EMAIL_DOMAINS.flat_map { |domain| [ "%@#{domain}", "%.#{domain}" ] }
+    donation_selection
+      .where("reservations.created_at <= ?", min_age.ago)
+      .where(patterns.map { "lower(reservations.email) LIKE ?" }.join(" OR "), *patterns)
+  }
   # Admin search across contact and address columns. Matches a
   # case-insensitive substring of name, email, street, street name, or city.
   scope :search, ->(query) {

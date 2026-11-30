@@ -2,11 +2,12 @@
   <% next if message.blank? %>
   <%
     type = type.to_s
-    is_notice = type == "notice"
+    is_notice = type == "notice" || type == "info"
     role = is_notice ? "status" : "alert"
     styles = admin_notice_class(
       case type
       when "notice" then "info"
+      when "info" then "info"
       when "alert" then "alert"
       when "warning" then "warning"
       when "danger" then "danger"
@@ -16,7 +17,7 @@
   %>
   <div class="flash" data-controller="dismissible">
     <div class="site-notice <%= styles %>" role="<%= role %>">
-      <p class="site-notice-text text-ink dark:text-ink-dark"><%= message %></p>
+      <p class="site-notice-text text-ink dark:text-ink-dark"><%= sanitize(message) %></p>
       <button type="button"
               class="site-notice-dismiss text-ink-soft hover:text-ink dark:text-ink-soft-dark dark:hover:text-ink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:focus-visible:outline-ink-dark"
               aria-label="Dismiss message"

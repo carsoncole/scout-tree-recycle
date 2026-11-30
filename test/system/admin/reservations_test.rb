@@ -233,4 +233,31 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
     assert_current_path admin_reservation_path(reservation)
     assert_selector "h1", text: "Reservation Details"
   end
+
+  test "reservations index shows attention flashes with working links to the donation selection filter" do
+    abandoned = Reservation.create!(
+      name: "Abandoned Person", street: "1 Main St", city: "Anytown", state: "CA", country: "United States",
+      email: "abandoned@realmail.com", status: "donation_selection"
+    )
+    abandoned.update_columns(created_at: 7.hours.ago, updated_at: 7.hours.ago)
+
+    bogus = Reservation.create!(
+      name: "Bogus Person", street: "2 Main St", city: "Anytown", state: "CA", country: "United States",
+      email: "bogus@placeholder.test", status: "donation_selection"
+    )
+    bogus.update_columns(created_at: 2.hours.ago, updated_at: 2.hours.ago)
+
+    visit admin_reservations_url
+
+    assert_selector "#flash .site-notice.admin-notice--warning", text: /not completed.*Donation step.*Donation Selection email.*complete their donation/m
+    assert_selector "#flash .site-notice[role='status']", text: /bogus email domain.*safely deleted/m
+
+    within "#flash" do
+      all("a", text: "View reservations", minimum: 2).first.click
+    end
+
+    assert_selector "a.admin-filter[href*='status=donation_selection'].is-active", text: /Donation Selection/
+    assert_selector "h1", text: "Reservations"
+    assert_text "Abandoned Person"
+  end
 end

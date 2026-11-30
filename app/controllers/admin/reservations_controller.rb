@@ -28,6 +28,7 @@ class Admin::ReservationsController < Admin::BaseController
     @email_batch_quantity = setting.email_batch_quantity
     @pickup_reminder_batch_size = setting.email_batch_size(@pickup_reminder_count)
     flash.now[:alert] = "Reservations are CLOSED." unless Reservation.open?
+    add_reservation_attention_flashes!
   end
 
   def send_pickup_reminder_emails
@@ -157,6 +158,22 @@ class Admin::ReservationsController < Admin::BaseController
   end
 
   private
+
+  # Flash notices telling the admin what needs attention on the reservations list.
+  # Messages may embed a link; shared/_flash sanitizes them before rendering.
+  def add_reservation_attention_flashes!
+    donation_selection_link = view_context.link_to "View reservations", admin_reservations_path(status: "donation_selection"), class: view_context.admin_link_class
+
+    if Reservation.abandoned_donation_selection.exists?
+      flash.now[:warning] = "There are reservations that were not completed (they stopped at the Donation step). " \
+        "They should be sent the Donation Selection email, to encourage them to complete their donation. #{donation_selection_link}"
+    end
+
+    if Reservation.bogus_email_donation_selection.exists?
+      flash.now[:info] = "There are reservations with a bogus email domain (.example or .test) that did not go beyond the Donation step, " \
+        "can be safely deleted. #{donation_selection_link}"
+    end
+  end
 
   def set_pickup_reminder_email_vars
     @pickup_reminder_count = Reservation.pickup_reminder_pending.count

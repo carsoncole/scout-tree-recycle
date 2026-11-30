@@ -616,4 +616,138 @@ class ReservationTest < ActiveSupport::TestCase
     assert_equal names.sort, names
     assert_includes names, "Lower Manhattan"
   end
+
+  # --- abandoned_donation_selection ---
+
+  test "abandoned_donation_selection includes donation_selection reservations older than 6 hours with no donation selection email" do
+    reservation = create_donation_selection_reservation(email: "abandoned@example.org", created_at: 7.hours.ago)
+
+    assert_includes Reservation.abandoned_donation_selection, reservation
+  end
+
+  test "abandoned_donation_selection includes reservations created exactly 6 hours ago" do
+    reservation = create_donation_selection_reservation(email: "abandoned-edge@example.org", created_at: 6.hours.ago)
+
+    assert_includes Reservation.abandoned_donation_selection, reservation
+  end
+
+  test "abandoned_donation_selection excludes reservations created less than 6 hours ago" do
+    reservation = create_donation_selection_reservation(email: "fresh@example.org", created_at: 5.hours.ago)
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+  end
+
+  test "abandoned_donation_selection excludes reservations that have been sent the donation selection email" do
+    reservation = create_donation_selection_reservation(
+      email: "sent@example.org", created_at: 7.hours.ago, donation_reminder_email_sent_at: 1.hour.ago
+    )
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+  end
+
+  test "abandoned_donation_selection excludes reservations not in donation_selection" do
+    reservation = create_donation_selection_reservation(email: "routing@example.org", created_at: 7.hours.ago, status: "routing")
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+  end
+
+  test "abandoned_donation_selection accepts a custom min_age" do
+    reservation = create_donation_selection_reservation(email: "custom-age@example.org", created_at: 3.hours.ago)
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+    assert_includes Reservation.abandoned_donation_selection(2.hours), reservation
+  end
+
+  test "abandoned_donation_selection default min_age is 6 hours" do
+    assert_equal 6.hours, Reservation::DONATION_SELECTION_ABANDONED_AFTER
+  end
+
+  # --- bogus_email_donation_selection ---
+
+  test "bogus_email_donation_selection includes 1-hour-old donation_selection reservations with .example domains" do
+    reservation = create_donation_selection_reservation(email: "tester@placeholder.example", created_at: 2.hours.ago)
+
+    assert_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection includes 1-hour-old donation_selection reservations with .test domains" do
+    reservation = create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 2.hours.ago)
+
+    assert_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection includes reservations created exactly 1 hour ago" do
+    reservation = create_donation_selection_reservation(email: "edge@placeholder.test", created_at: 1.hour.ago)
+
+    assert_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection includes reserved example.com/org/net domains" do
+    %w[example.com example.org example.net].each_with_index do |domain, index|
+      reservation = create_donation_selection_reservation(email: "tester#{index}@#{domain}", created_at: 2.hours.ago)
+
+      assert_includes Reservation.bogus_email_donation_selection, reservation
+    end
+  end
+
+  test "bogus_email_donation_selection matches domain case-insensitively" do
+    reservation = create_donation_selection_reservation(email: "Tester@Placeholder.TEST", created_at: 2.hours.ago)
+
+    assert_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection excludes reservations created less than 1 hour ago" do
+    reservation = create_donation_selection_reservation(email: "fresh@placeholder.test", created_at: 30.minutes.ago)
+
+    assert_not_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection excludes real email domains" do
+    reservation = create_donation_selection_reservation(email: "person@gmail.com", created_at: 2.hours.ago)
+
+    assert_not_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection does not match domains merely containing a reserved name" do
+    reservation = create_donation_selection_reservation(email: "person@notexample.com", created_at: 2.hours.ago)
+
+    assert_not_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection excludes reservations not in donation_selection" do
+    reservation = create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 2.hours.ago, status: "routing")
+
+    assert_not_includes Reservation.bogus_email_donation_selection, reservation
+  end
+
+  test "bogus_email_donation_selection accepts a custom min_age" do
+    reservation = create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 45.minutes.ago)
+
+    assert_not_includes Reservation.bogus_email_donation_selection, reservation
+    assert_includes Reservation.bogus_email_donation_selection(30.minutes), reservation
+  end
+
+  test "bogus_email_donation_selection default min_age is 1 hour" do
+    assert_equal 1.hour, Reservation::BOGUS_EMAIL_DONATION_SELECTION_AFTER
+  end
+
+  private
+
+  def create_donation_selection_reservation(email:, created_at:, status: "donation_selection", donation_reminder_email_sent_at: nil)
+    reservation = Reservation.create!(
+      name: "Test Person",
+      street: "123 Main St",
+      city: "Anytown",
+      state: "CA",
+      country: "United States",
+      email: email,
+      status: status
+    )
+    reservation.update_columns(
+      created_at: created_at,
+      updated_at: created_at,
+      donation_reminder_email_sent_at: donation_reminder_email_sent_at
+    )
+    reservation
+  end
 end

@@ -666,4 +666,149 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_reservation_url(reservation)
     assert_equal "Emailing is disabled. Enable it in Settings before sending emails.", flash[:alert]
   end
+
+  # --- attention flash messages ---
+
+  test "index warns about reservations abandoned at donation selection" do
+    sign_in
+    reservation = create_donation_selection_reservation(email: "abandoned@example.org", created_at: 7.hours.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_equal reservation.status, "donation_selection"
+    assert_not_nil flash[:warning]
+    assert_includes flash[:warning], "not completed"
+    assert_includes flash[:warning], "Donation step"
+    assert_includes flash[:warning], "Donation Selection email"
+    assert_includes flash[:warning], "complete their donation"
+    assert_includes flash[:warning], admin_reservations_path(status: "donation_selection")
+  end
+
+  test "index does not warn about recent donation selection reservations" do
+    sign_in
+    create_donation_selection_reservation(email: "fresh@example.org", created_at: 5.hours.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_nil flash[:warning]
+  end
+
+  test "index does not warn about abandoned donation selection reservations already sent the donation selection email" do
+    sign_in
+    create_donation_selection_reservation(email: "sent@example.org", created_at: 7.hours.ago, donation_reminder_email_sent_at: 1.hour.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_nil flash[:warning]
+  end
+
+  test "index info-flags donation selection reservations with bogus email domains" do
+    sign_in
+    create_donation_selection_reservation(email: "tester@placeholder.example", created_at: 2.hours.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_not_nil flash[:info]
+    assert_includes flash[:info], "bogus email domain"
+    assert_includes flash[:info], ".example"
+    assert_includes flash[:info], ".test"
+    assert_includes flash[:info], "did not go beyond the Donation step"
+    assert_includes flash[:info], "safely deleted"
+    assert_includes flash[:info], admin_reservations_path(status: "donation_selection")
+  end
+
+  test "index info-flags donation selection reservations with .test email domains" do
+    sign_in
+    create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 2.hours.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_not_nil flash[:info]
+  end
+
+  test "index does not info-flag recent bogus-email donation selection reservations" do
+    sign_in
+    create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 30.minutes.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_nil flash[:info]
+  end
+
+  test "index does not info-flag bogus-email reservations not in donation selection" do
+    sign_in
+    create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 2.hours.ago, status: "routing")
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_nil flash[:info]
+  end
+
+  test "attention flash message links are sanitized and rendered" do
+    sign_in
+    create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 2.hours.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_select "#flash .site-notice a[href='/admin/reservations?status=donation_selection']", text: "View reservations"
+    assert_no_match "&lt;a href", response.body
+  end
+
+  test "warning flash renders with warning styling" do
+    sign_in
+    create_donation_selection_reservation(email: "abandoned@example.org", created_at: 7.hours.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_select "#flash .site-notice.admin-notice--warning"
+  end
+
+  test "info flash renders with info styling and status role" do
+    sign_in
+    create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 2.hours.ago)
+
+    get admin_reservations_url
+
+    assert_response :success
+    assert_select "#flash .site-notice[role='status']"
+    assert_select "#flash .site-notice.admin-notice--alert", count: 0
+  end
+
+  test "index has no attention flashes when nothing needs attention" do
+    sign_in
+    get admin_reservations_url
+
+    assert_response :success
+    assert_nil flash[:warning]
+    assert_nil flash[:info]
+  end
+
+  private
+
+  def create_donation_selection_reservation(email:, created_at:, status: "donation_selection", donation_reminder_email_sent_at: nil)
+    reservation = Reservation.create!(
+      name: "Test Person",
+      street: "123 Main St",
+      city: "Anytown",
+      state: "CA",
+      country: "United States",
+      email: email,
+      status: status
+    )
+    reservation.update_columns(
+      created_at: created_at,
+      updated_at: created_at,
+      donation_reminder_email_sent_at: donation_reminder_email_sent_at
+    )
+    reservation
+  end
 end

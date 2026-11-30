@@ -34,7 +34,7 @@
               <% if driver.routes.any? %>
                 <div class="admin-table-actions">
                   <% driver.routes.each do |route| %>
-                    <%= link_to route.name, pickups_route_path(route), class: admin_badge_class("info") %>
+                    <%= admin_badge_link route.name, pickups_route_path(route), variant: "info" %>
                   <% end %>
                 </div>
               <% else %>

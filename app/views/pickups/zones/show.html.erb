@@ -132,7 +132,7 @@
                 <td class="<%= admin_td_class %>">
                   <div class="admin-table-actions">
                     <% driver_routes.each do |route| %>
-                      <%= link_to route.name, pickups_route_path(route), class: admin_badge_class("info") %>
+                      <%= admin_badge_link route.name, pickups_route_path(route), variant: "info" %>
                     <% end %>
                   </div>
                 </td>

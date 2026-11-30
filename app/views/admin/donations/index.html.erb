@@ -39,7 +39,6 @@
             </td>
             <td class="<%= admin_td_class %>">
               <div class="admin-table-actions">
-                <%= link_to "View", admin_donation_path(donation), class: admin_link_class %>
                 <%= button_to "Delete", admin_donation_path(donation),
                     method: :delete,
                     class: admin_link_class(variant: :danger),

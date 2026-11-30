@@ -178,6 +178,28 @@ module AdminHelper
     end
   end
 
+  # Link styled as a badge (e.g. route/zone chips). Adds the link affordance
+  # (underline on hover) so linked badges read as navigation, not static text.
+  def admin_badge_link(label, path, variant: "info")
+    link_to label, path, class: "admin-badge--link #{admin_badge_class(variant)} hover:bg-line hover:text-ink dark:hover:bg-line-dark dark:hover:text-ink-dark"
+  end
+
+  # Icon-only action link (dense tables only). Always includes title, aria-label,
+  # and visually hidden text so the affordance is accessible.
+  def admin_icon_link(path, icon:, label:, **options)
+    link_to path, class: "#{admin_link_class} inline-flex items-center", title: label, aria: { label: label }, **options do
+      safe_join([ icon, tag.span(label, class: "sr-only") ])
+    end
+  end
+
+  # Icon-only destructive action button (dense tables only). Confirm is required.
+  def admin_icon_button(path, icon:, label:, confirm:, variant: :danger, **options)
+    button_to path, method: :delete, class: admin_link_class(variant: variant), title: label, aria: { label: label },
+      form: { class: "inline-flex", data: { turbo_confirm: confirm } }, **options do
+      safe_join([ icon, tag.span(label, class: "sr-only") ])
+    end
+  end
+
   ADMIN_FILTER_CLASSES = "text-ink-soft hover:text-ink dark:text-ink-soft-dark dark:hover:text-ink-dark".freeze
   ADMIN_FILTER_ACTIVE_CLASSES = "is-active bg-sage text-surface dark:bg-sage-dark dark:text-page-dark".freeze
 

@@ -207,7 +207,7 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
 
     within "section", text: "Reservation logs" do
       assert_text "Reservation status changed: donation_selection → routing — Icky Jones (icky.jones@example.com)"
-      click_link "View", match: :first
+      find("a").click
     end
 
     assert_selector "h1", text: "Log Details"

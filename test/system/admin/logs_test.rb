@@ -31,7 +31,7 @@ class Admin::LogsTest < ApplicationSystemTestCase
   test "each row links to the log's show page" do
     visit admin_logs_url
 
-    assert_selector "tbody a", exact_text: "View", count: Log.count
+    assert_selector "tbody a", count: Log.count
   end
 
   test "log show page links to the associated reservation" do

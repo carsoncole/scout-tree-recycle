@@ -176,7 +176,7 @@
         <tbody>
           <% @contacts.each do |contact| %>
             <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
-              <td class="<%= admin_td_class %>"><%= contact.name %></td>
+              <td class="<%= admin_td_class %>"><%= link_to contact.name, admin_contact_path(contact), class: admin_link_class %></td>
               <td class="<%= admin_td_class %>"><%= contact.street %></td>
               <td class="<%= admin_td_class %>">
                 <%= contact.email %><br>
@@ -193,22 +193,24 @@
                     <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark"><%= admin_marketing_sent_at(contact.marketing_1_email_sent_at) %></span>
                     <%= button_to clear_marketing_email_1_admin_contact_path(contact),
                         method: :delete,
-                        class: "admin-icon-action text-ink-soft hover:text-danger dark:text-ink-soft-dark dark:hover:text-danger-dark",
+                        class: admin_link_class(variant: :danger),
                         form_class: "admin-icon-form",
                         title: "Clear Marketing email 1 sent date",
                         aria: { label: "Clear Marketing email 1 sent date" },
                         data: { turbo_confirm: "Clear the Marketing email 1 sent date for this contact? They can be emailed again." } do %>
                       <%= admin_trash_icon %>
+                      <span class="sr-only">Clear Marketing email 1 sent date</span>
                     <% end %>
                   </div>
                 <% elsif contact.eligible_for_marketing_email?(1) %>
                   <%= button_to send_marketing_email_1_admin_contact_path(contact),
-                      class: "admin-icon-action text-ink-soft hover:text-sage-deep dark:text-ink-soft-dark dark:hover:text-sage-deep-dark",
+                      class: admin_link_class,
                       form_class: "admin-icon-form",
                       title: "Send Marketing email 1 to #{contact.email}",
                       aria: { label: "Send Marketing email 1 to #{contact.email}" },
                       data: { turbo_confirm: "Send Marketing email 1 to #{contact.email}? This cannot be undone." } do %>
                     <%= admin_mail_icon %>
+                    <span class="sr-only">Send Marketing email 1 to <%= contact.email %></span>
                   <% end %>
                 <% else %>
                   <span class="<%= admin_badge_class(:neutral) %>">Not sent</span>
@@ -222,22 +224,24 @@
                     <span class="admin-table-note text-ink-soft dark:text-ink-soft-dark"><%= admin_marketing_sent_at(contact.marketing_2_email_sent_at) %></span>
                     <%= button_to clear_marketing_email_2_admin_contact_path(contact),
                         method: :delete,
-                        class: "admin-icon-action text-ink-soft hover:text-danger dark:text-ink-soft-dark dark:hover:text-danger-dark",
+                        class: admin_link_class(variant: :danger),
                         form_class: "admin-icon-form",
                         title: "Clear Marketing email 2 sent date",
                         aria: { label: "Clear Marketing email 2 sent date" },
                         data: { turbo_confirm: "Clear the Marketing email 2 sent date for this contact? They can be emailed again." } do %>
                       <%= admin_trash_icon %>
+                      <span class="sr-only">Clear Marketing email 2 sent date</span>
                     <% end %>
                   </div>
                 <% elsif contact.eligible_for_marketing_email?(2) %>
                   <%= button_to send_marketing_email_2_admin_contact_path(contact),
-                      class: "admin-icon-action text-ink-soft hover:text-sage-deep dark:text-ink-soft-dark dark:hover:text-sage-deep-dark",
+                      class: admin_link_class,
                       form_class: "admin-icon-form",
                       title: "Send Marketing email 2 to #{contact.email}",
                       aria: { label: "Send Marketing email 2 to #{contact.email}" },
                       data: { turbo_confirm: "Send Marketing email 2 to #{contact.email}? This cannot be undone." } do %>
                     <%= admin_mail_icon %>
+                    <span class="sr-only">Send Marketing email 2 to <%= contact.email %></span>
                   <% end %>
                 <% else %>
                   <span class="<%= admin_badge_class(:neutral) %>">Not sent</span>
@@ -245,7 +249,6 @@
               </td>
               <td class="<%= admin_td_class %>">
                 <div class="admin-table-actions">
-                  <%= link_to "Show", admin_contact_path(contact), class: admin_link_class %>
                   <%= link_to "Edit", edit_admin_contact_path(contact), class: admin_link_class %>
                   <%= button_to "Delete", admin_contact_path(contact),
                       method: :delete,

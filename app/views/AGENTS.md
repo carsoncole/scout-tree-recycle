@@ -123,6 +123,17 @@ Use these exact class strings (light + `dark:`) together:
 - Mailers: use the `admin_link_style` inline style for links in admin emails.
 - Document any new link treatment here and in the relevant helper.
 
+## Row and page actions
+
+- Link the row's identity cell (name, email, subject, date/amount, log message) to its `show` page with `admin_link_class`. Do not add a separate "View" action.
+- Rows without a `show` page keep the identity plain and offer `Edit` in the Actions column.
+- Actions column order: `Edit` → domain actions → `Delete` last. Use text labels (`Edit`, `Delete`); no resource noun in row actions. Delete is `button_to … method: :delete` with `admin_link_class(variant: :danger)` and a `turbo_confirm`.
+- Use `View` consistently if a read-only action is retained; never `Show` or `Open`.
+- Icons are reserved for repeated utility actions in dense tables (mail delete, marketing send/clear). Use `admin_icon_link` / `admin_icon_button`; every icon action needs `title`, `aria-label`, and sr-only text. Never mix icon-only and text actions in the same Actions column.
+- Linked badges (route/zone chips) must use `admin_badge_link` so they read as navigation.
+- Page headers: primary `Edit` button + secondary `Back to …`. Destructive actions live in a panel footer or `admin/shared/destructive_details` danger zone, never in the header.
+- Back-link labels use `Back to <Resource>` (plural) consistently.
+
 ## Admin views
 
 Admin pages use the same color tokens and recipes above. The `admin-*` classes in `app/assets/stylesheets/application.css` provide shape/layout only — colors always come from Tailwind utilities in markup. Call the helpers in `app/helpers/admin_helper.rb` instead of pasting recipe strings:

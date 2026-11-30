@@ -128,14 +128,7 @@
               </td>
               <td class="<%= admin_td_class %> whitespace-nowrap">
                 <div class="admin-table-actions">
-                  <%= link_to admin_reservation_path(reservation), class: "#{admin_link_class} inline-flex items-center", aria: { label: "View reservation" }, title: "View" do %>
-                    <%= admin_view_icon %>
-                    <span class="sr-only">View</span>
-                  <% end %>
-                  <%= link_to edit_admin_reservation_path(reservation), class: "#{admin_link_class} inline-flex items-center", aria: { label: "Edit reservation" }, title: "Edit" do %>
-                    <%= admin_edit_icon %>
-                    <span class="sr-only">Edit</span>
-                  <% end %>
+                  <%= link_to "Edit", edit_admin_reservation_path(reservation), class: admin_link_class %>
                   <% if reservation.status == "donation_selection" && reservation.donation_reminder_email_sent_at.blank? %>
                     <%= button_to "Send donation selection email",
                         resend_email_admin_reservation_path(reservation),

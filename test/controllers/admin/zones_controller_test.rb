@@ -9,7 +9,7 @@ class Admin::ZonesControllerTest < ActionDispatch::IntegrationTest
     get admin_zones_url
 
     assert_response :success
-    assert_select "a", text: "View"
+    assert_select "a", text: "Edit"
     assert_select "th", text: "Zone leader"
   end
 

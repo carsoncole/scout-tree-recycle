@@ -68,7 +68,6 @@
                 </td>
                 <td class="<%= admin_td_class %>">
                   <div class="admin-table-actions">
-                    <%= link_to "View", admin_route_path(route), class: admin_link_class %>
                     <%= link_to "Edit", edit_admin_route_path(route), class: admin_link_class %>
                     <%= button_to "Delete", admin_route_path(route),
                         method: :delete,

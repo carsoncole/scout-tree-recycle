@@ -381,7 +381,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match logs(:reservation_status_change).message, response.body
     assert_select "section h2", text: "Reservation logs"
-    assert_select "a[href=?]", admin_log_path(logs(:reservation_status_change)), text: "View"
+    assert_select "a[href=?]", admin_log_path(logs(:reservation_status_change))
   end
 
   test "should link to all logs when the reservation has more than ten logs" do

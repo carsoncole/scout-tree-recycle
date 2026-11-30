@@ -26,7 +26,7 @@
           <tbody>
             <% @zones.each do |zone| %>
               <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
-                <td class="<%= admin_td_class %>"><%= zone.name %></td>
+                <td class="<%= admin_td_class %>"><%= link_to zone.name, admin_zone_path(zone), class: admin_link_class %></td>
                 <td class="<%= admin_td_class %>">
                   <% if zone.zone_leader %>
                     <%= zone.zone_leader.name %>
@@ -39,7 +39,7 @@
                   <% if zone.routes.any? %>
                     <div class="admin-table-actions">
                       <% zone.routes.each do |route| %>
-                        <%= link_to route.name, admin_route_path(route), class: admin_badge_class(:info) %>
+                        <%= admin_badge_link route.name, admin_route_path(route), variant: "info" %>
                       <% end %>
                     </div>
                   <% else %>
@@ -48,7 +48,6 @@
                 </td>
                 <td class="<%= admin_td_class %>">
                   <div class="admin-table-actions">
-                    <%= link_to "View", admin_zone_path(zone), class: admin_link_class %>
                     <%= link_to "Edit", edit_admin_zone_path(zone), class: admin_link_class %>
                     <%= button_to "Delete", admin_zone_path(zone),
                         method: :delete,

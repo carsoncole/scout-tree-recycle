@@ -108,7 +108,7 @@ Rails.application.routes.draw do
 
     # Pickup details shown in the admin map's shared dialog, plus the pickup
     # reservations list.
-    resources :pickup_reservations, path: "pickups/reservations", only: [ :index, :show, :update ]
+    resources :pickup_reservations, path: "pickups/reservations", only: [ :show, :update ]
     resources :pickup_locations, path: "pickups/locations", only: [ :show ]
 
     # Mail archive. Manual sends and replies live here. Template mail stays on its mailers.

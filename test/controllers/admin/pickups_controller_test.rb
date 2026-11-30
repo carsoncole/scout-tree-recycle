@@ -17,7 +17,6 @@ class Admin::PickupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller='map']", count: 0 # the map is its own page
     assert_select "turbo-cable-stream-source", minimum: 1
     assert_select "a[href=?]", admin_pickups_path, text: "Overview"
-    assert_select "a[href=?]", admin_pickup_reservations_path, text: "Reservations"
     assert_select "a[href=?]", admin_pickups_map_path, text: "Map"
     assert_select "a[href=?]", admin_pickups_zones_path, text: "Zones"
     assert_select "a[href=?]", admin_pickups_report_path(format: :pdf), text: "Pending PDF"

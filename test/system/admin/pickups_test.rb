@@ -8,23 +8,9 @@ class Admin::PickupsTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Pickups"
     assert_link "Pickups", href: admin_pickups_path
     assert_link "Overview", href: admin_pickups_path
-    assert_link "Reservations", href: admin_pickup_reservations_path
     assert_link "Map", href: admin_pickups_map_path
     assert_link "Zones", href: admin_pickups_zones_path
     assert_link "Pending PDF", href: admin_pickups_report_path(format: :pdf)
-
-    click_link "Reservations"
-
-    assert_selector "h1", text: "Pickup Reservations"
-    assert_text "Mary Jones"
-    assert_text "Susan Banks"
-    assert_text "Notes: Tree will be in the back yard" # notes sit on a second line under the street address
-    assert_no_text "New York" # the shared city is not repeated in the table
-    assert_no_text "Bob Miurtha" # cancelled reservations are excluded
-
-    click_link "Missing"
-    assert_text "Bill Carson"
-    assert_no_text "Mary Jones"
 
     click_link "Map"
     assert_selector "h1", text: "Pickups Map"

@@ -12,6 +12,11 @@ module Mails
 
     scope :recent_first, -> { order(received_at: :desc, id: :desc) }
     scope :unread, -> { where(is_read: false) }
+  scope :for_to_address, ->(address) { address.present? ? where(to_addresses: address) : all }
+
+  def self.to_addresses_present
+    pluck(:to_addresses).flat_map { |value| value.to_s.split(",").map(&:strip) }.reject(&:blank?).uniq.sort
+  end
 
     after_commit :broadcast_new_received_email, on: :create
     after_commit :broadcast_read_state, on: :update

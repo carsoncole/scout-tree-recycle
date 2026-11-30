@@ -4,7 +4,11 @@ module Admin
       before_action :set_received_email, only: [ :show, :update, :read, :destroy ]
 
       def index
-        @pagy, @received_emails = pagy(::Mails::ReceivedEmail.recent_first.includes(:reservation, :contact))
+        @to_addresses = ::Mails::ReceivedEmail.to_addresses_present
+        @selected_to_address = selected_to_address
+        @pagy, @received_emails = pagy(
+          ::Mails::ReceivedEmail.recent_first.for_to_address(@selected_to_address).includes(:reservation, :contact)
+        )
       end
 
       def show
@@ -50,6 +54,11 @@ module Admin
       end
 
       private
+
+      def selected_to_address
+        address = [ params[:to_address], params[:to], params[:to_addresses], params[:mailbox], params[:inbox], params[:address] ].find(&:present?)
+        address.presence || @to_addresses.first
+      end
 
       def set_received_email
         @received_email = ::Mails::ReceivedEmail.find(params[:id])

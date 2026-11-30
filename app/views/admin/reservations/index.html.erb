@@ -17,7 +17,7 @@
         <%= link_to "Needs Address Review (#{@needs_address_review_count})", admin_reservations_path(address_check: "needs_review"), class: admin_filter_class(params[:address_check] == "needs_review") %>
       <% end %>
       <% if @status_counts['donation'].to_i.positive? %>
-        <%= link_to "Donation (#{@status_counts['donation']})", admin_reservations_path(status: "donation"), class: admin_filter_class(params[:status] == "donation") %>
+        <%= link_to "Donation Selection (#{@status_counts['donation']})", admin_reservations_path(status: "donation"), class: admin_filter_class(params[:status] == "donation") %>
       <% end %>
       <% if @status_counts['routing'].to_i.positive? %>
         <%= link_to "Needs Routing (#{@status_counts['routing']})", admin_reservations_path(status: "routing"), class: admin_filter_class(params[:status] == "routing") %>
@@ -112,7 +112,7 @@
               <td class="<%= admin_td_class %> w-[10rem] align-top whitespace-nowrap">
                 <div class="flex flex-col gap-1">
                   <span class="<%= admin_reservation_status_badge(reservation.status) %>">
-                    <%= reservation.status.titleize %>
+                    <%= reservation.status == "donation" ? "Donation Selection" : reservation.status.titleize %>
                   </span>
                   <span class="<%= admin_badge_class(reservation.routing_status == "Pending" ? "warning" : (reservation.routing_status == "Manual" ? "danger" : "neutral")) %>">
                     <%= reservation.routing_status %>

@@ -91,10 +91,10 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     get admin_reservation_url(reservations(:pending_pickup_1))
 
     assert_response :success
-    assert_select "#status-bar[role='progressbar'][data-status='pending_pickup'][aria-valuenow='2']"
+    assert_select "#status-bar[role='progressbar'][data-status='pending_pickup'][aria-valuenow='3']"
     assert_select "#status-bar .admin-status-step", Reservation::STATUS_STEPS.size
     assert_select "#status-bar .admin-status-step[aria-current='step'][data-status='pending_pickup']", text: /Pending Pickup/
-    assert_select "#status-bar .admin-status-step.is-done[data-status='routing']", text: "Routing"
+    assert_select "#status-bar .admin-status-step.is-done[data-status='routing']", text: /Routing/
     assert_select "#status-bar .admin-status-step:not(.is-done):not(.is-current)[data-status='picked_up']"
     assert_select "#status-bar .admin-status-step:not(.is-done):not(.is-current)[data-status='missing']"
     assert_select "#status-bar .admin-status-step:not(.is-done):not(.is-current)[data-status='cancelled']"

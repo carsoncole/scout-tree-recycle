@@ -150,7 +150,7 @@ class Reservation < ApplicationRecord
   # status selector on the admin reservation page. Excludes the public
   # reservation-flow steps (reservation_form, address_verification, donation),
   # which are not part of the pickup lifecycle.
-  STATUS_STEPS = %w[routing pending_pickup picked_up missing cancelled].freeze
+  STATUS_STEPS = %w[donation routing pending_pickup picked_up missing cancelled].freeze
 
   scope :completed, -> { where(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
   scope :pickup_overview, -> { where(status: PICKUP_OVERVIEW_STATUSES) }

@@ -115,7 +115,7 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
     visit admin_reservation_url(reservation)
 
     within "#status-bar" do
-      assert_selector ".admin-status-step", count: 5
+      assert_selector ".admin-status-step", count: 6
       assert_selector ".admin-status-step[aria-current='step']", text: "Pending Pickup"
       assert_selector ".admin-status-step.is-done", text: "Routing"
       assert_no_selector ".admin-status-step.is-done", text: "Picked Up"

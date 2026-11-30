@@ -36,6 +36,14 @@
           <% end %>
         </span>
         <span class="admin-status-label <%= tone[:text] %>"><%= label %></span>
+        <% unless current_step %>
+          <%= button_to "Set",
+              admin_reservation_path(reservation),
+              method: :patch,
+              params: { reservation: { status: value } },
+              class: "ml-1 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium bg-sage-soft/20 text-sage-soft hover:bg-sage-soft/40",
+              data: (value.to_s == "missing" ? { turbo_confirm: "Change this reservation's status to Missing? This will generate a missing tree email and/or text message to the customer (via SMS, or email if SMS is not present)." } : {}) %>
+        <% end %>
       <% end %>
     <% end %>
   </ol>

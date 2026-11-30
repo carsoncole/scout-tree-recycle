@@ -66,7 +66,7 @@ class ReservationTest < ActiveSupport::TestCase
   end
 
   test "status steps list the operator lifecycle stages in order and are all valid statuses" do
-    assert_equal %w[routing pending_pickup picked_up missing cancelled], Reservation::STATUS_STEPS
+    assert_equal %w[donation routing pending_pickup picked_up missing cancelled], Reservation::STATUS_STEPS
 
     Reservation::STATUS_STEPS.each { |status| assert Reservation.statuses.key?(status) }
   end

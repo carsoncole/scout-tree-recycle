@@ -19,26 +19,8 @@
     </div>
 
     <div class="admin-panel-body">
-      <div class="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+      <div class="flex flex-col gap-3">
         <%= render "status_bar", reservation: @reservation %>
-
-        <%= form_with model: [:admin, @reservation], local: false, class: "flex w-full flex-col gap-1.5 lg:w-96",
-                      data: { controller: "form" } do |form| %>
-          <div class="flex flex-col gap-1">
-            <%= form.label :status, "Update status", class: "admin-label text-sage-soft" %>
-            <%= form.select :status,
-                options_for_select(admin_reservation_status_steps, @reservation.status),
-                {},
-                class: admin_select_class,
-                data: {
-                  action: "change->form#submit",
-                  form_confirm_param: "Change this reservation's status? Selecting Missing will generate a missing tree email and/or text message to the customer."
-                } %>
-          </div>
-          <p class="admin-hint text-sage-soft/90">
-            Updates after you confirm. Missing notifies the customer by email and/or text.
-          </p>
-        <% end %>
       </div>
     </div>
   </section>

@@ -22,7 +22,7 @@ class Admin::ContactsController < Admin::BaseController
     @contact = Contact.new(contact_params)
 
     if @contact.save
-      redirect_to admin_marketing_index_path, notice: "Contact was successfully created."
+      redirect_to admin_contact_path(@contact), notice: "Contact was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -36,7 +36,7 @@ class Admin::ContactsController < Admin::BaseController
 
   def update
     if @contact.update(contact_params)
-      redirect_to admin_marketing_index_path, notice: "Contact was successfully updated."
+      redirect_to admin_contact_path(@contact), notice: "Contact was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -75,9 +75,9 @@ class Admin::ContactsController < Admin::BaseController
 
   def clear_marketing_email!(marketing_email)
     if @contact.clear_marketing_email!(marketing_email)
-      redirect_to admin_marketing_index_path, notice: "Marketing email #{marketing_email} sent date was cleared."
+      redirect_to admin_contact_path(@contact), notice: "Marketing email #{marketing_email} sent date was cleared."
     else
-      redirect_to admin_marketing_index_path, alert: "Marketing email #{marketing_email} sent date could not be cleared."
+      redirect_to admin_contact_path(@contact), alert: "Marketing email #{marketing_email} sent date could not be cleared."
     end
   end
 
@@ -92,10 +92,10 @@ class Admin::ContactsController < Admin::BaseController
     elsif MarketingEmailTemplate.published.find_by(name: campaign[:template]).nil?
       redirect_to admin_marketing_index_path, alert: "Marketing email #{number} is not published. Edit the template and publish it before sending."
     elsif !@contact.eligible_for_marketing_email?(number)
-      redirect_to admin_marketing_index_path, alert: "Contact is not eligible for Marketing email #{number}."
+      redirect_to admin_contact_path(@contact), alert: "Contact is not eligible for Marketing email #{number}."
     else
       MarketingMailer.with(contact_id: @contact.id).public_send(campaign[:mailer_action]).deliver_later
-      redirect_to admin_marketing_index_path, notice: "Marketing email #{number} queued for #{@contact.email}."
+      redirect_to admin_contact_path(@contact), notice: "Marketing email #{number} queued for #{@contact.email}."
     end
   end
 end

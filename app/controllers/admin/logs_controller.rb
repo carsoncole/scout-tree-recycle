@@ -21,6 +21,24 @@ class Admin::LogsController < Admin::BaseController
     redirect_to admin_logs_path, notice: "Log has been deleted successfully."
   end
 
+  def destroy_selected
+    ids = Array(params[:log_ids]).flatten
+
+    if ids.all? { |id| id.to_s.strip.empty? }
+      redirect_to admin_logs_path, alert: "Select at least one log to delete."
+      return
+    end
+
+    deleted_count = Log.destroy_selected(ids)
+    notice = if deleted_count == 1
+      "1 log has been deleted successfully."
+    else
+      "#{deleted_count} logs have been deleted successfully."
+    end
+
+    redirect_to admin_logs_path, notice: notice
+  end
+
   def destroy_all
     if params[:confirmation].to_s.strip.casecmp?("DELETE")
       Log.delete_all

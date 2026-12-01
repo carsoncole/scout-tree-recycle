@@ -57,36 +57,63 @@
   </div>
 
   <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
-    <div class="admin-table-wrap">
-      <table class="admin-table min-w-[52rem] text-ink dark:text-ink-dark">
-        <thead>
-          <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
-            <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Timestamp</th>
-            <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Type</th>
-            <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Severity</th>
-            <th scope="col" class="<%= admin_th_class %>">Message</th>
-            <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Error type</th>
-
-          </tr>
-        </thead>
-        <tbody>
-          <% @logs.each do |log| %>
+    <%= form_with url: admin_destroy_selected_logs_path,
+                  method: :delete,
+                  class: "admin-log-bulk-form",
+                  data: { controller: "bulk-select" } do %>
+      <div class="admin-table-wrap">
+        <table class="admin-table min-w-[52rem] text-ink dark:text-ink-dark">
+          <thead>
             <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
-              <td class="<%= admin_td_class %> whitespace-nowrap"><%= log.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
-              <td class="<%= admin_td_class %> whitespace-nowrap"><%= log.log_type&.humanize %></td>
-              <td class="<%= admin_td_class %> whitespace-nowrap">
-                <span class="<%= admin_log_severity_badge(log.severity) %>"><%= log.severity&.titleize %></span>
-              </td>
-              <td class="<%= admin_td_class %> max-w-xl">
-                <span class="block truncate" title="<%= log.message %>"><%= link_to log.message, admin_log_path(log), class: admin_link_class %></span>
-              </td>
-              <td class="<%= admin_td_class %> whitespace-nowrap"><%= log.error_type %></td>
+              <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">
+                <input type="checkbox"
+                       class="admin-checkbox accent-sage dark:accent-sage-dark"
+                       aria-label="Select all logs on this page"
+                       data-bulk-select-target="toggleAll"
+                       data-action="change->bulk-select#toggleAll">
+              </th>
+              <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Timestamp</th>
+              <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Type</th>
+              <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Severity</th>
+              <th scope="col" class="<%= admin_th_class %>">Message</th>
+              <th scope="col" class="<%= admin_th_class %> whitespace-nowrap">Error type</th>
 
             </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            <% @logs.each do |log| %>
+              <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
+                <td class="<%= admin_td_class %> whitespace-nowrap">
+                  <%= check_box_tag "log_ids[]", log.id, false,
+                      id: "select_log_#{log.id}",
+                      class: "admin-checkbox accent-sage dark:accent-sage-dark",
+                      aria: { label: "Select log #{log.id}" },
+                      data: { bulk_select_target: "checkbox", action: "change->bulk-select#update" } %>
+                </td>
+                <td class="<%= admin_td_class %> whitespace-nowrap"><%= log.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+                <td class="<%= admin_td_class %> whitespace-nowrap"><%= log.log_type&.humanize %></td>
+                <td class="<%= admin_td_class %> whitespace-nowrap">
+                  <span class="<%= admin_log_severity_badge(log.severity) %>"><%= log.severity&.titleize %></span>
+                </td>
+                <td class="<%= admin_td_class %> max-w-xl">
+                  <span class="block truncate" title="<%= log.message %>"><%= link_to log.message, admin_log_path(log), class: admin_link_class %></span>
+                </td>
+                <td class="<%= admin_td_class %> whitespace-nowrap"><%= log.error_type %></td>
+
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if @logs.any? %>
+        <div class="admin-panel-footer border-line dark:border-line-dark">
+          <%= submit_tag "Delete selected",
+              class: admin_button_class(variant: :danger),
+              data: { turbo_confirm: "Delete the selected logs? This action cannot be undone." } %>
+        </div>
+      <% end %>
+    <% end %>
 
     <%= render "admin/shared/pagination", pagy: @pagy if @pagy.present? %>
 

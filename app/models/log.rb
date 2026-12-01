@@ -17,6 +17,15 @@ class Log < ApplicationRecord
 
   after_create :notify_admins!, unless: :skip_notification
 
+  # Bulk-delete selected logs. Blank or non-numeric ids are ignored.
+  # Returns the number of logs removed.
+  def self.destroy_selected(ids)
+    ids = Array(ids).flatten.map { |id| id.to_s.strip }.select { |id| id.match?(/\A\d+\z/) }.uniq
+    return 0 if ids.empty?
+
+    where(id: ids).delete_all
+  end
+
   def self.type_options
     TYPES.map { |type| [ type.humanize, type ] }
   end

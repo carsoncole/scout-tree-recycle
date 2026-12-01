@@ -96,4 +96,79 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Add a from address, SMTP address, and port under Email before these notifications can be sent.", response.body
     assert_select "input[data-setting='is_emailed_error_logs']", count: 0
   end
+
+  test "should destroy selected logs" do
+    sign_in
+    one = logs(:one)
+    two = logs(:two)
+    kept = logs(:reservation_status_change)
+
+    assert_difference("Log.count", -2) do
+      delete admin_destroy_selected_logs_url, params: { log_ids: [ one.id, two.id ] }
+    end
+
+    assert_redirected_to admin_logs_url
+    assert_equal "2 logs have been deleted successfully.", flash[:notice]
+    assert_not Log.exists?(one.id)
+    assert_not Log.exists?(two.id)
+    assert Log.exists?(kept.id)
+  end
+
+  test "should destroy a single selected log" do
+    sign_in
+    log = logs(:one)
+
+    assert_difference("Log.count", -1) do
+      delete admin_destroy_selected_logs_url, params: { log_ids: [ log.id.to_s ] }
+    end
+
+    assert_redirected_to admin_logs_url
+    assert_equal "1 log has been deleted successfully.", flash[:notice]
+    assert_not Log.exists?(log.id)
+  end
+
+  test "destroy_selected ignores non-numeric ids" do
+    sign_in
+
+    assert_no_difference("Log.count") do
+      delete admin_destroy_selected_logs_url, params: { log_ids: [ "abc", "", "1 OR 1=1", 999_999 ] }
+    end
+
+    assert_redirected_to admin_logs_url
+  end
+
+  test "destroy_selected requires at least one selected log" do
+    sign_in
+
+    assert_no_difference("Log.count") do
+      delete admin_destroy_selected_logs_url, params: { log_ids: [] }
+    end
+
+    assert_redirected_to admin_logs_url
+    assert_equal "Select at least one log to delete.", flash[:alert]
+  end
+
+  test "destroy_selected without log_ids does nothing" do
+    sign_in
+
+    assert_no_difference("Log.count") do
+      delete admin_destroy_selected_logs_url
+    end
+
+    assert_redirected_to admin_logs_url
+    assert_equal "Select at least one log to delete.", flash[:alert]
+  end
+
+  test "logs index renders selection checkboxes and delete selected form" do
+    sign_in
+
+    get admin_logs_url
+
+    assert_response :success
+    assert_select "form[action='#{admin_destroy_selected_logs_path}'][method='post']"
+    assert_select "input[name='_method'][value='delete']"
+    assert_select "input[type='checkbox'][name='log_ids[]']", count: Log.count
+    assert_select "input[name='log_ids[]'][value='#{logs(:one).id}']"
+    assert_select "input[type='submit'][value='Delete selected']"
+  end
 end

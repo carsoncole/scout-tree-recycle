@@ -48,4 +48,33 @@ class Admin::LogsTest < ApplicationSystemTestCase
     click_on "Confirm Delete All Logs"
     assert_text "All logs have been deleted successfully."
   end
+
+  test "selecting multiple logs and deleting them" do
+    visit admin_logs_url
+
+    checkboxes = all("tbody input[type='checkbox'][name='log_ids[]']")
+    assert checkboxes.size >= 2
+
+    selected_ids = checkboxes.first(2).map { |checkbox| checkbox["value"] }
+    checkboxes.first(2).each(&:check)
+
+    accept_confirm { click_on "Delete selected" }
+
+    assert_text "2 logs have been deleted successfully."
+    selected_ids.each do |id|
+      assert_no_selector "input[name='log_ids[]'][value='#{id}']"
+    end
+  end
+
+  test "select all checkbox toggles every row on the page" do
+    visit admin_logs_url
+
+    find("input[aria-label='Select all logs on this page']").check
+
+    row_checkboxes = all("tbody input[type='checkbox'][name='log_ids[]']")
+    assert row_checkboxes.all?(&:checked?)
+
+    find("input[aria-label='Select all logs on this page']").uncheck
+    assert row_checkboxes.none?(&:checked?)
+  end
 end

@@ -67,4 +67,29 @@ class LogTest < ActiveSupport::TestCase
   ensure
     LogNotificationJob.define_singleton_method(:perform_later, original_perform_later) if original_perform_later
   end
+
+  test "destroy_selected deletes only the selected logs and returns the count" do
+    one = logs(:one)
+    two = logs(:two)
+    kept = logs(:reservation_status_change)
+
+    assert_difference -> { Log.count }, -2 do
+      assert_equal 2, Log.destroy_selected([ one.id.to_s, two.id, two.id.to_s ])
+    end
+
+    assert_not Log.exists?(one.id)
+    assert_not Log.exists?(two.id)
+    assert Log.exists?(kept.id)
+  end
+
+  test "destroy_selected ignores blank, non-numeric, and unknown ids" do
+    assert_no_difference("Log.count") do
+      assert_equal 0, Log.destroy_selected([ "", nil, "abc", "1 OR 1=1", [], 0, -1, 999_999 ])
+    end
+  end
+
+  test "destroy_selected returns zero for empty input" do
+    assert_equal 0, Log.destroy_selected([])
+    assert_equal 0, Log.destroy_selected(nil)
+  end
 end

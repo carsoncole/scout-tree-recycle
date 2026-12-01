@@ -133,6 +133,7 @@ Rails.application.routes.draw do
     # System logs
     scope path: "system" do
       delete "logs", to: "logs#destroy_all", as: :destroy_all_logs
+      delete "logs/destroy_selected", to: "logs#destroy_selected", as: :destroy_selected_logs
       resources :logs, only: [ :index, :show, :destroy ]
     end
 

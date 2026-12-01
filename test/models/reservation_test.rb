@@ -731,6 +731,73 @@ class ReservationTest < ActiveSupport::TestCase
     assert_equal 1.hour, Reservation::BOGUS_EMAIL_DONATION_SELECTION_AFTER
   end
 
+  # --- test_email? (RFC 2606 reserved test domains) ---
+
+  test "test_email? is true for reserved example domains in BOGUS_EMAIL_DOMAINS" do
+    Reservation::BOGUS_EMAIL_DOMAINS.each do |domain|
+      reservation = Reservation.new(email: "person@#{domain}")
+
+      assert reservation.test_email?, "expected person@#{domain} to be a test email"
+    end
+  end
+
+  test "test_email? is true for reserved example.com/org/net domains" do
+    %w[example.com example.org example.net].each do |domain|
+      assert Reservation.new(email: "person@#{domain}").test_email?
+    end
+  end
+
+  test "test_email? is true for reserved .test and .example TLDs" do
+    assert Reservation.new(email: "person@placeholder.test").test_email?
+    assert Reservation.new(email: "person@placeholder.example").test_email?
+  end
+
+  test "test_email? is true for subdomains of reserved domains" do
+    assert Reservation.new(email: "person@sub.example.com").test_email?
+    assert Reservation.new(email: "person@mail.placeholder.test").test_email?
+  end
+
+  test "test_email? matches domains case-insensitively" do
+    assert Reservation.new(email: "Person@EXAMPLE.COM").test_email?
+    assert Reservation.new(email: "PERSON@Placeholder.TEST").test_email?
+  end
+
+  test "test_email? ignores surrounding whitespace" do
+    assert Reservation.new(email: "  person@example.com  ").test_email?
+  end
+
+  test "test_email? is false for real email domains" do
+    assert_not Reservation.new(email: "person@gmail.com").test_email?
+    assert_not Reservation.new(email: "person@cityrecycling.org").test_email?
+    assert_not Reservation.new(email: "person@scouts.example.co").test_email?
+  end
+
+  test "test_email? does not match domains merely containing a reserved name" do
+    assert_not Reservation.new(email: "person@notexample.com").test_email?
+    assert_not Reservation.new(email: "person@example.com.evil.com").test_email?
+    assert_not Reservation.new(email: "person@example.testing").test_email?
+    assert_not Reservation.new(email: "person@tester.com").test_email?
+    assert_not Reservation.new(email: "person@example.test.com").test_email?
+  end
+
+  test "test_email? is false for blank or missing email" do
+    assert_not Reservation.new(email: nil).test_email?
+    assert_not Reservation.new(email: "").test_email?
+    assert_not Reservation.new(email: "   ").test_email?
+    assert_not Reservation.new.test_email?
+  end
+
+  test "test_email? is false for values without an @ separator" do
+    assert_not Reservation.new(email: "example").test_email?
+    assert_not Reservation.new(email: "example.com").test_email?
+    assert_not Reservation.new(email: "person@").test_email?
+  end
+
+  test "test_email? is available as bogus_email?" do
+    assert Reservation.new(email: "person@example.com").bogus_email?
+    assert_not Reservation.new(email: "person@gmail.com").bogus_email?
+  end
+
   private
 
   def create_donation_selection_reservation(email:, created_at:, status: "donation_selection", donation_reminder_email_sent_at: nil)

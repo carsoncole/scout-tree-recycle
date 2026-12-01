@@ -133,9 +133,10 @@
                     <%= button_to "Send donation selection email",
                         resend_email_admin_reservation_path(reservation),
                         params: { kind: "donation_selection" },
-                        title: "Send the donation selection email: reminds the customer to confirm their reservation and make a donation choice (optional).",
+                        title: reservation.test_email? ? Reservation::TEST_EMAIL_MESSAGE : "Send the donation selection email: reminds the customer to confirm their reservation and make a donation choice (optional).",
+                        disabled: reservation.test_email?,
                         data: { turbo_confirm: "Send the donation selection email to #{reservation.email}? It reminds the customer to confirm their reservation and make a donation choice, which they did not complete, otherwise their tree will not be picked up." },
-                        class: admin_button_class(variant: :secondary, size: :small) %>
+                        class: [ admin_button_class(variant: :secondary, size: :small), "disabled:cursor-not-allowed disabled:opacity-50" ] %>
                   <% end %>
                 </div>
               </td>

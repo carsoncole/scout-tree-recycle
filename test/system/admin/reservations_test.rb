@@ -178,6 +178,7 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
 
   test "resend email confirmation warns when the email was already sent" do
     reservation = reservations(:pending_pickup_1)
+    reservation.update!(email: "mary.jones@cityrecycling.org")
     visit admin_reservation_url(reservation)
 
     within "section", text: "Email history" do
@@ -192,6 +193,7 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
   test "resend email confirmation sends the email" do
     Setting.instance.update(is_emailing_enabled: true)
     reservation = reservations(:pending_pickup_1)
+    reservation.update!(email: "mary.jones@cityrecycling.org")
     visit admin_reservation_url(reservation)
 
     within "section", text: "Email history" do
@@ -199,6 +201,27 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
     end
 
     assert_selector ".flash", text: "Confirmation email was queued for delivery to #{reservation.email}."
+  end
+
+  test "send donation selection email button is disabled with message for bogus email domains" do
+    reservation = Reservation.create!(
+      name: "Bogus Person", street: "2 Main St", city: "Anytown", state: "CA", country: "United States",
+      email: "bogus@placeholder.test", status: "donation_selection"
+    )
+
+    visit admin_reservations_url
+
+    within "tr", text: "Bogus Person" do
+      button = find_button("Send donation selection email", disabled: true)
+      assert_match(/Can't send emails to those bogus domains/, button["title"].to_s)
+      assert_raises(Capybara::ElementNotFound) { find_button("Send donation selection email", disabled: false) }
+    end
+
+    visit admin_reservation_url(reservation)
+    within "section", text: "Email history" do
+      assert_selector "button[disabled][title=#{Reservation::TEST_EMAIL_MESSAGE.inspect}]"
+      assert_no_selector "button:not([disabled])[data-turbo-confirm]"
+    end
   end
 
   test "show page displays the reservation's logs" do

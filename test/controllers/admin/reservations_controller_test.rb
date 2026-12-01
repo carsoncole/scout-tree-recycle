@@ -792,6 +792,70 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_nil flash[:info]
   end
 
+  # --- email sending buttons disabled for test emails (RFC 2606) ---
+
+  test "index disables send donation selection email button with message for bogus email domains" do
+    sign_in
+    reservation = create_donation_selection_reservation(email: "tester@placeholder.test", created_at: 1.day.ago)
+
+    get admin_reservations_url(status: "donation_selection")
+
+    assert_response :success
+    assert_select "form[action=?] button[disabled]", resend_email_admin_reservation_path(reservation) do |buttons|
+      assert buttons.any? { |button| button.text.include?("Send donation selection email") }
+    end
+    assert_select "form[action=?] button[title=?]", resend_email_admin_reservation_path(reservation), Reservation::TEST_EMAIL_MESSAGE
+    assert_includes CGI.unescapeHTML(response.body), Reservation::TEST_EMAIL_MESSAGE
+  end
+
+  test "index disables send donation selection email button for reserved example domains" do
+    sign_in
+    reservation = create_donation_selection_reservation(email: "tester@example.com", created_at: 1.day.ago)
+
+    get admin_reservations_url(status: "donation_selection")
+
+    assert_response :success
+    assert_select "form[action=?] button[disabled]", resend_email_admin_reservation_path(reservation)
+  end
+
+  test "index keeps send donation selection email button enabled for real email domains" do
+    sign_in
+    reservation = create_donation_selection_reservation(email: "person@gmail.com", created_at: 1.day.ago)
+
+    get admin_reservations_url(status: "donation_selection")
+
+    assert_response :success
+    assert_select "form[action=?] button:not([disabled])", resend_email_admin_reservation_path(reservation) do |buttons|
+      assert buttons.any? { |button| button.text.include?("Send donation selection email") }
+    end
+    assert_select "form[action=?] button[title=?]", resend_email_admin_reservation_path(reservation), Reservation::TEST_EMAIL_MESSAGE, count: 0
+  end
+
+  test "show disables email sending buttons with message for bogus email domains" do
+    sign_in
+    reservation = reservations(:pending_pickup_1)
+    reservation.update!(email: "mary.jones@placeholder.test")
+
+    get admin_reservation_url(reservation)
+
+    assert_response :success
+    assert_select "form[action=?] button[disabled]", resend_email_admin_reservation_path(reservation)
+    assert_select "form[action=?] button[title=?]", resend_email_admin_reservation_path(reservation), Reservation::TEST_EMAIL_MESSAGE
+    assert_includes CGI.unescapeHTML(response.body), Reservation::TEST_EMAIL_MESSAGE
+  end
+
+  test "show keeps email sending buttons enabled for real email domains" do
+    sign_in
+    reservation = reservations(:pending_pickup_1)
+    reservation.update!(email: "mary.jones@cityrecycling.org")
+
+    get admin_reservation_url(reservation)
+
+    assert_response :success
+    assert_select "form[action=?] button:not([disabled])", resend_email_admin_reservation_path(reservation)
+    assert_no_match Regexp.escape(Reservation::TEST_EMAIL_MESSAGE), response.body
+  end
+
   private
 
   def create_donation_selection_reservation(email:, created_at:, status: "donation_selection", donation_reminder_email_sent_at: nil)

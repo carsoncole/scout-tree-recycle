@@ -164,6 +164,10 @@ class Reservation < ApplicationRecord
   # email. Matched case-insensitively against the domain itself or a subdomain.
   BOGUS_EMAIL_DOMAINS = %w[example test example.com example.org example.net].freeze
 
+  # Message shown on disabled email-sending buttons when the reservation's
+  # email uses a reserved test domain (RFC 2606) that can never receive email.
+  TEST_EMAIL_MESSAGE = "Can't send emails to those bogus domains"
+
   scope :completed, -> { where(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
   scope :pickup_overview, -> { where(status: PICKUP_OVERVIEW_STATUSES) }
   scope :not_completed, -> { where.not(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
@@ -359,6 +363,17 @@ class Reservation < ApplicationRecord
   def routed?
     route.present?
   end
+
+  # True if the reservation's email uses a placeholder / reserved test domain
+  # (RFC 2606) listed in BOGUS_EMAIL_DOMAINS, so it can never receive email.
+  # Matched case-insensitively against the domain itself or a subdomain.
+  def test_email?
+    address = email.to_s.strip.downcase
+    return false unless address.include?("@")
+
+    BOGUS_EMAIL_DOMAINS.any? { |bogus_domain| address.end_with?("@#{bogus_domain}") || address.end_with?(".#{bogus_domain}") }
+  end
+  alias_method :bogus_email?, :test_email?
 
   def pickup_reminder_eligible?
     routing? || pending_pickup?

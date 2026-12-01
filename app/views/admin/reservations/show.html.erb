@@ -394,28 +394,36 @@
                     <% if kind == "pickup_reminder" %>
                       <%= button_to "Send",
                           send_pickup_reminder_email_admin_reservation_path(@reservation),
+                          title: @reservation.test_email? ? Reservation::TEST_EMAIL_MESSAGE : nil,
+                          disabled: @reservation.test_email?,
                           data: { turbo_confirm: "Send the pickup reminder email to #{@reservation.email}?" },
-                          class: admin_button_class(variant: :secondary, size: :small) %>
+                          class: [ admin_button_class(variant: :secondary, size: :small), "disabled:cursor-not-allowed disabled:opacity-50" ] %>
                     <% else %>
                       <%= button_to "Send",
                           resend_email_admin_reservation_path(@reservation),
                           params: { kind: kind },
+                          title: @reservation.test_email? ? Reservation::TEST_EMAIL_MESSAGE : nil,
+                          disabled: @reservation.test_email?,
                           data: { turbo_confirm: admin_resend_email_confirm(config[:label], sent_at, @reservation.email) },
-                          class: admin_button_class(variant: :secondary, size: :small) %>
+                          class: [ admin_button_class(variant: :secondary, size: :small), "disabled:cursor-not-allowed disabled:opacity-50" ] %>
                     <% end %>
                   <% elsif sent_at.present? %>
                     <%= button_to "Resend",
                         resend_email_admin_reservation_path(@reservation),
                         params: { kind: kind },
+                        title: @reservation.test_email? ? Reservation::TEST_EMAIL_MESSAGE : nil,
+                        disabled: @reservation.test_email?,
                         data: { turbo_confirm: admin_resend_email_confirm(config[:label], sent_at, @reservation.email) },
-                        class: admin_button_class(variant: :secondary, size: :small) %>
+                        class: [ admin_button_class(variant: :secondary, size: :small), "disabled:cursor-not-allowed disabled:opacity-50" ] %>
                   <% end %>
                 <% else %>
                   <%= button_to sent_at.present? ? "Resend" : "Send",
                       resend_email_admin_reservation_path(@reservation),
                       params: { kind: kind },
+                      title: @reservation.test_email? ? Reservation::TEST_EMAIL_MESSAGE : nil,
+                      disabled: @reservation.test_email?,
                       data: { turbo_confirm: admin_resend_email_confirm(config[:label], sent_at, @reservation.email) },
-                      class: admin_button_class(variant: :secondary, size: :small) %>
+                      class: [ admin_button_class(variant: :secondary, size: :small), "disabled:cursor-not-allowed disabled:opacity-50" ] %>
                 <% end %>
               </div>
 

@@ -620,13 +620,13 @@ class ReservationTest < ActiveSupport::TestCase
   # --- abandoned_donation_selection ---
 
   test "abandoned_donation_selection includes donation_selection reservations older than 6 hours with no donation selection email" do
-    reservation = create_donation_selection_reservation(email: "abandoned@example.org", created_at: 7.hours.ago)
+    reservation = create_donation_selection_reservation(email: "abandoned@gmail.com", created_at: 7.hours.ago)
 
     assert_includes Reservation.abandoned_donation_selection, reservation
   end
 
   test "abandoned_donation_selection includes reservations created exactly 6 hours ago" do
-    reservation = create_donation_selection_reservation(email: "abandoned-edge@example.org", created_at: 6.hours.ago)
+    reservation = create_donation_selection_reservation(email: "abandoned-edge@gmail.com", created_at: 6.hours.ago)
 
     assert_includes Reservation.abandoned_donation_selection, reservation
   end
@@ -645,6 +645,19 @@ class ReservationTest < ActiveSupport::TestCase
     assert_not_includes Reservation.abandoned_donation_selection, reservation
   end
 
+  test "abandoned_donation_selection excludes reservations with a bogus email domain" do
+    reservation = create_donation_selection_reservation(email: "abandoned@example.com", created_at: 7.hours.ago)
+
+    assert reservation.test_email?
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+  end
+
+  test "abandoned_donation_selection excludes reservations with a bogus email domain case-insensitively and on subdomains" do
+    reservation = create_donation_selection_reservation(email: "Abandoned@Mail.Example.org", created_at: 7.hours.ago)
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+  end
+
   test "abandoned_donation_selection excludes reservations not in donation_selection" do
     reservation = create_donation_selection_reservation(email: "routing@example.org", created_at: 7.hours.ago, status: "routing")
 
@@ -652,7 +665,7 @@ class ReservationTest < ActiveSupport::TestCase
   end
 
   test "abandoned_donation_selection accepts a custom min_age" do
-    reservation = create_donation_selection_reservation(email: "custom-age@example.org", created_at: 3.hours.ago)
+    reservation = create_donation_selection_reservation(email: "custom-age@gmail.com", created_at: 3.hours.ago)
 
     assert_not_includes Reservation.abandoned_donation_selection, reservation
     assert_includes Reservation.abandoned_donation_selection(2.hours), reservation

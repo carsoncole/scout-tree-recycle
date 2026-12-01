@@ -645,7 +645,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     sign_in
     Setting.instance.update(is_emailing_enabled: true)
     reservation = create_donation_selection_reservation(
-      email: "abandoned@example.org",
+      email: "abandoned@gmail.com",
       created_at: (Reservation::DONATION_SELECTION_ABANDONED_AFTER + 1.hour).ago
     )
 
@@ -742,7 +742,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
 
   test "index warns about reservations abandoned at donation selection" do
     sign_in
-    reservation = create_donation_selection_reservation(email: "abandoned@example.org", created_at: 7.hours.ago)
+    reservation = create_donation_selection_reservation(email: "abandoned@gmail.com", created_at: 7.hours.ago)
 
     get admin_reservations_url
 
@@ -835,7 +835,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
 
   test "warning flash renders with warning styling" do
     sign_in
-    create_donation_selection_reservation(email: "abandoned@example.org", created_at: 7.hours.ago)
+    create_donation_selection_reservation(email: "abandoned@gmail.com", created_at: 7.hours.ago)
 
     get admin_reservations_url
 
@@ -905,7 +905,7 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
   test "index shows send donation selection email button for reservations older than DONATION_SELECTION_ABANDONED_AFTER" do
     sign_in
     reservation = create_donation_selection_reservation(
-      email: "abandoned@example.org",
+      email: "abandoned@gmail.com",
       created_at: (Reservation::DONATION_SELECTION_ABANDONED_AFTER + 1.minute).ago
     )
 

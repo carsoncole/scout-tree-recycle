@@ -169,7 +169,11 @@ class Admin::ReservationsController < Admin::BaseController
   def add_reservation_attention_flashes!
     donation_selection_link = view_context.link_to "View reservations", admin_reservations_path(status: "donation_selection"), class: view_context.admin_link_class
 
-    if Reservation.abandoned_donation_selection.exists?
+    # Only warn when at least one reservation has been stuck at the Donation
+    # step for at least Reservation::DONATION_SELECTION_ABANDONED_AFTER and
+    # has no donation selection email sent yet. The `abandoned_donation_selection`
+    # scope applies the status/reminder checks and the age cutoff.
+    if Reservation.abandoned_donation_selection(Reservation::DONATION_SELECTION_ABANDONED_AFTER).exists?
       flash.now[:warning] = "There are reservations that were not completed (they stopped at the Donation step). " \
         "They should be sent the Donation Selection email, to encourage them to complete their donation. #{donation_selection_link}"
     end

@@ -172,22 +172,32 @@ class Reservation < ApplicationRecord
   scope :pickup_overview, -> { where(status: PICKUP_OVERVIEW_STATUSES) }
   scope :not_completed, -> { where.not(status: [ "routing", "pending_pickup", "picked_up", "missing", "cancelled" ]) }
 
+  # LIKE patterns matching a bogus email address, e.g. "%@example.com" /
+  # "%.example.com". Applied to a lowercased email; a domain itself or any
+  # subdomain matches.
+  BOGUS_EMAIL_LIKE_PATTERNS = BOGUS_EMAIL_DOMAINS.flat_map { |domain| [ "%@#{domain}", "%.#{domain}" ] }.freeze
+
   # Reservations that stopped at the Donation step: in donation_selection for
-  # at least `min_age`, and no donation selection email has been sent yet.
+  # at least `min_age`, no donation selection email has been sent yet, and the
+  # email is not on a bogus / placeholder domain (see BOGUS_EMAIL_DOMAINS) so
+  # it can actually receive the reminder.
   scope :abandoned_donation_selection, ->(min_age = DONATION_SELECTION_ABANDONED_AFTER) {
     donation_selection
       .where(donation_reminder_email_sent_at: nil)
       .where("reservations.created_at <= ?", min_age.ago)
+      .where(
+        "NOT (#{BOGUS_EMAIL_LIKE_PATTERNS.map { 'lower(reservations.email) LIKE ?' }.join(' OR ')})",
+        *BOGUS_EMAIL_LIKE_PATTERNS
+      )
   }
 
   # donation_selection reservations at least `min_age` old whose email uses a
   # placeholder domain (.example / .test TLD, or a reserved example.* domain),
   # so they can never receive email and can be safely deleted.
   scope :bogus_email_donation_selection, ->(min_age = BOGUS_EMAIL_DONATION_SELECTION_AFTER) {
-    patterns = BOGUS_EMAIL_DOMAINS.flat_map { |domain| [ "%@#{domain}", "%.#{domain}" ] }
     donation_selection
       .where("reservations.created_at <= ?", min_age.ago)
-      .where(patterns.map { "lower(reservations.email) LIKE ?" }.join(" OR "), *patterns)
+      .where(BOGUS_EMAIL_LIKE_PATTERNS.map { "lower(reservations.email) LIKE ?" }.join(" OR "), *BOGUS_EMAIL_LIKE_PATTERNS)
   }
   # Admin search across contact and address columns. Matches a
   # case-insensitive substring of name, email, street, street name, or city.

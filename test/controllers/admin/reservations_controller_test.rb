@@ -641,6 +641,77 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Missing tree email was queued for delivery to #{reservation.email}.", flash[:notice]
   end
 
+  test "should resend the donation selection email for a reservation in abandoned_donation_selection" do
+    sign_in
+    Setting.instance.update(is_emailing_enabled: true)
+    reservation = create_donation_selection_reservation(
+      email: "abandoned@example.org",
+      created_at: (Reservation::DONATION_SELECTION_ABANDONED_AFTER + 1.hour).ago
+    )
+
+    assert_includes Reservation.abandoned_donation_selection, reservation
+
+    assert_enqueued_emails 1 do
+      post resend_email_admin_reservation_url(reservation), params: { kind: "donation_selection" }
+    end
+
+    assert_redirected_to admin_reservation_url(reservation)
+    assert_equal "Donation selection email was queued for delivery to #{reservation.email}.", flash[:notice]
+  end
+
+  test "should not resend the donation selection email when reservation is too new" do
+    sign_in
+    Setting.instance.update(is_emailing_enabled: true)
+    reservation = create_donation_selection_reservation(
+      email: "fresh@example.org",
+      created_at: (Reservation::DONATION_SELECTION_ABANDONED_AFTER - 1.minute).ago
+    )
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+
+    assert_no_enqueued_emails do
+      post resend_email_admin_reservation_url(reservation), params: { kind: "donation_selection" }
+    end
+
+    assert_redirected_to admin_reservation_url(reservation)
+    assert_match(/Donation selection email can only be sent/, flash[:alert].to_s)
+    assert_nil reservation.reload.donation_reminder_email_sent_at
+  end
+
+  test "should not resend the donation selection email when reservation is not in donation_selection" do
+    sign_in
+    Setting.instance.update(is_emailing_enabled: true)
+    reservation = create_donation_selection_reservation(email: "routing@example.org", created_at: 1.day.ago, status: "routing")
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+
+    assert_no_enqueued_emails do
+      post resend_email_admin_reservation_url(reservation), params: { kind: "donation_selection" }
+    end
+
+    assert_redirected_to admin_reservation_url(reservation)
+    assert_match(/Donation selection email can only be sent/, flash[:alert].to_s)
+  end
+
+  test "should not resend the donation selection email when it was already sent" do
+    sign_in
+    Setting.instance.update(is_emailing_enabled: true)
+    reservation = create_donation_selection_reservation(
+      email: "sent@example.org",
+      created_at: 1.day.ago,
+      donation_reminder_email_sent_at: 1.hour.ago
+    )
+
+    assert_not_includes Reservation.abandoned_donation_selection, reservation
+
+    assert_no_enqueued_emails do
+      post resend_email_admin_reservation_url(reservation), params: { kind: "donation_selection" }
+    end
+
+    assert_redirected_to admin_reservation_url(reservation)
+    assert_match(/Donation selection email can only be sent/, flash[:alert].to_s)
+  end
+
   test "should not resend an unknown email type" do
     sign_in
     Setting.instance.update(is_emailing_enabled: true)
@@ -816,6 +887,34 @@ class Admin::ReservationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "form[action=?] button[disabled]", resend_email_admin_reservation_path(reservation)
+  end
+
+  test "index hides send donation selection email button for reservations newer than DONATION_SELECTION_ABANDONED_AFTER" do
+    sign_in
+    reservation = create_donation_selection_reservation(
+      email: "fresh@example.org",
+      created_at: (Reservation::DONATION_SELECTION_ABANDONED_AFTER - 1.minute).ago
+    )
+
+    get admin_reservations_url(status: "donation_selection")
+
+    assert_response :success
+    assert_select "form[action=?]", resend_email_admin_reservation_path(reservation), count: 0
+  end
+
+  test "index shows send donation selection email button for reservations older than DONATION_SELECTION_ABANDONED_AFTER" do
+    sign_in
+    reservation = create_donation_selection_reservation(
+      email: "abandoned@example.org",
+      created_at: (Reservation::DONATION_SELECTION_ABANDONED_AFTER + 1.minute).ago
+    )
+
+    get admin_reservations_url(status: "donation_selection")
+
+    assert_response :success
+    assert_select "form[action=?] button", resend_email_admin_reservation_path(reservation) do |buttons|
+      assert buttons.any? { |button| button.text.include?("Send donation selection email") }
+    end
   end
 
   test "index keeps send donation selection email button enabled for real email domains" do

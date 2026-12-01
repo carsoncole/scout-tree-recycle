@@ -206,7 +206,8 @@ class Admin::ReservationsTest < ApplicationSystemTestCase
   test "send donation selection email button is disabled with message for bogus email domains" do
     reservation = Reservation.create!(
       name: "Bogus Person", street: "2 Main St", city: "Anytown", state: "CA", country: "United States",
-      email: "bogus@placeholder.test", status: "donation_selection"
+      email: "bogus@placeholder.test", status: "donation_selection",
+      created_at: (Reservation::DONATION_SELECTION_ABANDONED_AFTER + 1.hour).ago
     )
 
     visit admin_reservations_url

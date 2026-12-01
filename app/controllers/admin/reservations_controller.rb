@@ -148,6 +148,11 @@ class Admin::ReservationsController < Admin::BaseController
       return
     end
 
+    if params[:kind].to_s == "donation_selection" && !Reservation.abandoned_donation_selection.exists?(@reservation.id)
+      redirect_to admin_reservation_path(@reservation), alert: "Donation selection email can only be sent to a reservation at the Donation step that has been waiting at least #{Reservation::DONATION_SELECTION_ABANDONED_AFTER.inspect} and has not already been sent it."
+      return
+    end
+
     unless Setting.instance.is_emailing_enabled?
       redirect_to admin_reservation_path(@reservation), alert: "Emailing is disabled. Enable it in Settings before sending emails."
       return

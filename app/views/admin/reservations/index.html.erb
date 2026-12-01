@@ -129,7 +129,7 @@
               <td class="<%= admin_td_class %> whitespace-nowrap">
                 <div class="admin-table-actions">
                   <%= link_to "Edit", edit_admin_reservation_path(reservation), class: admin_link_class %>
-                  <% if reservation.status == "donation_selection" && reservation.donation_reminder_email_sent_at.blank? %>
+                  <% if reservation.status == "donation_selection" && reservation.donation_reminder_email_sent_at.blank? && reservation.created_at <= Reservation::DONATION_SELECTION_ABANDONED_AFTER.ago %>
                     <%= button_to "Send donation selection email",
                         resend_email_admin_reservation_path(reservation),
                         params: { kind: "donation_selection" },

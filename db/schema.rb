@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -165,6 +165,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.datetime "updated_at", null: false
     t.string "log_type", default: "error", null: false
     t.uuid "reservation_id"
+    t.uuid "contact_id"
+    t.index ["contact_id"], name: "index_logs_on_contact_id"
     t.index ["is_viewed"], name: "index_logs_on_is_viewed"
     t.index ["log_type"], name: "index_logs_on_log_type"
     t.index ["reservation_id"], name: "index_logs_on_reservation_id"
@@ -465,6 +467,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "drivers", "zones", column: "zone_leader_zone_id", on_delete: :nullify
+  add_foreign_key "logs", "contacts", on_delete: :nullify
   add_foreign_key "logs", "reservations", on_delete: :nullify
   add_foreign_key "mails_outbound_emails", "contacts", on_delete: :nullify
   add_foreign_key "mails_outbound_emails", "mails_received_emails", column: "received_email_id", on_delete: :nullify

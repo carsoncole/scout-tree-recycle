@@ -129,14 +129,14 @@ class ContactsRestore
     if contact.update(attrs)
       existing ? @updated += 1 : @created += 1
     else
-      record_failure(row_number, email, contact.errors.full_messages)
+      record_failure(row_number, email, contact.errors.full_messages, contact)
     end
   end
 
-  def record_failure(row_number, email, errors)
+  def record_failure(row_number, email, errors, contact = nil)
     @failed += 1
     @row_errors << { row: row_number, email: email, errors: errors }
-    log_failure(row_number, email, errors)
+    log_failure(row_number, email, errors, contact)
   end
 
   def result
@@ -164,9 +164,10 @@ class ContactsRestore
     Result.new(created: 0, updated: 0, skipped: 0, failed: 0, error: message, row_errors: [])
   end
 
-  def log_failure(row_number, email, errors)
+  def log_failure(row_number, email, errors, contact = nil)
     Log.create(
       log_type: "error",
+      contact_id: contact&.persisted? ? contact.id : nil,
       message: "Contact restore failed for row #{row_number} (#{email.presence || "no email"}): #{errors.join(", ")}",
       error_type: "ContactsRestore",
       severity: "error",

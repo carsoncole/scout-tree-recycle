@@ -5,6 +5,34 @@ class LogTest < ActiveSupport::TestCase
     assert logs(:one).valid?
   end
 
+  test "can be associated with a contact" do
+    contact = contacts(:full)
+    log = Log.create!(message: "Marketing email sent", log_type: "email", contact: contact)
+
+    assert_equal contact, log.contact
+    assert_equal contact.id, log.contact_id
+    assert_includes contact.logs, log
+  end
+
+  test "contact is optional" do
+    log = Log.create!(message: "Something happened", log_type: "system", severity: "info")
+
+    assert_nil log.contact
+    assert_nil log.contact_id
+    assert log.valid?
+  end
+
+  test "contact association is nullified when the contact is destroyed" do
+    contact = contacts(:full)
+    log = Log.create!(message: "Marketing email sent", log_type: "email", contact: contact)
+
+    contact.destroy
+
+    assert_nil log.reload.contact_id
+    assert_nil log.reload.contact
+    assert Log.exists?(log.id)
+  end
+
   test "for_reservation returns only that reservation's logs and ignores blank ids" do
     reservation = reservations(:routing_1)
 

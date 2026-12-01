@@ -142,6 +142,20 @@ class EmailDeliveryErrorSubscriberTest < ActiveSupport::TestCase
     delivery.define_singleton_method(:deliver!, original_deliver) if delivery && original_deliver
   end
 
+  test "associates the error log with a contact matching the recipient" do
+    configure_email!
+    contact = contacts(:full)
+    error = Net::OpenTimeout.new("execution expired")
+
+    assert_difference -> { Log.where(log_type: "error").count }, 1 do
+      deliver_payload(exception_object: error, to: [ contact.email ], subject: "Marketing")
+    end
+
+    log = Log.where(log_type: "error").order(:created_at).last
+    assert_equal contact, log.contact
+    assert_equal contact.id, log.contact_id
+  end
+
   private
 
   def deliver_payload(exception_object:, to: [ "qa@example.com" ], subject: "Test")

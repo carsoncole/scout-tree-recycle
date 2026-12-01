@@ -48,6 +48,27 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "show displays the associated contact" do
+    sign_in
+    contact = contacts(:full)
+    log = Log.create!(message: "Marketing email sent", log_type: "email", contact: contact)
+
+    get admin_log_url(log)
+
+    assert_response :success
+    assert_match contact.name, response.body
+    assert_select "a[href='#{admin_contact_path(contact)}']"
+  end
+
+  test "show displays N/A when no contact is associated" do
+    sign_in
+
+    get admin_log_url(logs(:one))
+
+    assert_response :success
+    assert_select "dt", text: "Contact"
+  end
+
   test "should get destroy" do
     sign_in
     delete admin_log_url(logs(:one))

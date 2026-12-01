@@ -220,6 +220,23 @@ class MarketingMailerTest < ActionMailer::TestCase
     assert contact.reload.marketing_1_email_sent_at.present?
   end
 
+  test "records an email log associated with the contact" do
+    Setting.instance.update(is_emailing_enabled: true)
+    contact = contacts(:full)
+
+    assert_difference -> { Log.count }, 1 do
+      assert_emails 1 do
+        MarketingMailer.with(contact_id: contact.id).marketing_email_1.deliver_now
+      end
+    end
+
+    log = Log.order(:created_at).last
+    assert_equal "email", log.log_type
+    assert_equal contact.id, log.contact_id
+    assert_equal contact, log.contact
+    assert_includes log.message, contact.email
+  end
+
   test "does not mark the contact as sent when delivery fails" do
     Setting.instance.update(is_emailing_enabled: true)
     contact = contacts(:full)

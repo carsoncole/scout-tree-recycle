@@ -31,6 +31,8 @@ class Contact < ApplicationRecord
 
   include Mails::Correspondable
 
+  has_many :logs, dependent: :nullify
+
   scope :marketing_subscribed, -> { where(is_unsubscribed_from_marketing: false) }
   scope :marketing_unsubscribed, -> { where(is_unsubscribed_from_marketing: true) }
   scope :with_marketable_email_domain, -> {

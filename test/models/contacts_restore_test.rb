@@ -82,6 +82,30 @@ class ContactsRestoreTest < ActiveSupport::TestCase
     assert Log.where(error_type: "ContactsRestore", severity: "error").exists?
   end
 
+  test "associates restore failure logs with the contact when one exists" do
+    existing = contacts(:full)
+    csv = csv_with_rows("name" => "", "email" => existing.email)
+
+    result = restore(csv)
+
+    assert_equal 1, result.failed
+    log = Log.where(error_type: "ContactsRestore").order(:created_at).last
+    assert_equal existing.id, log.contact_id
+    assert_equal existing, log.contact
+  end
+
+  test "restore failure logs have no contact when no contact is persisted" do
+    csv = csv_with_rows("name" => "", "email" => "new.person@example.com")
+
+    result = restore(csv)
+
+    assert_equal 1, result.failed
+    assert_not Contact.find_by(email: "new.person@example.com")
+    log = Log.where(error_type: "ContactsRestore").order(:created_at).last
+    assert_nil log.contact_id
+    assert_nil log.contact
+  end
+
   test "ignores unknown columns" do
     csv = "id,name,email,unexpected\n999,Ignored Column,ignored.column@example.com,anything\n"
 

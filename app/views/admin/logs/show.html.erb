@@ -44,6 +44,16 @@
           </dd>
         </div>
         <div class="admin-detail border-line dark:border-line-dark">
+          <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Contact</dt>
+          <dd class="admin-detail-value text-ink dark:text-ink-dark">
+            <% if @log.contact.present? %>
+              <%= link_to "#{@log.contact.name} (#{@log.contact.email})", admin_contact_path(@log.contact), class: admin_link_class %>
+            <% else %>
+              N/A
+            <% end %>
+          </dd>
+        </div>
+        <div class="admin-detail border-line dark:border-line-dark">
           <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Handled</dt>
           <dd class="admin-detail-value text-ink dark:text-ink-dark">
             <span class="<%= admin_handled_badge(@log.handled) %>"><%= @log.handled ? "Yes" : "No" %></span>

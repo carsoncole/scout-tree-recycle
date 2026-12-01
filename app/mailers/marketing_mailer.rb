@@ -124,6 +124,7 @@ class MarketingMailer < ApplicationMailer
 
     Log.create(
       log_type: "email",
+      contact_id: @contact.id,
       message: "Marketing email sent to #{@contact.email}: #{message.subject}",
       context: { to: @contact.email, subject: message.subject }
     )

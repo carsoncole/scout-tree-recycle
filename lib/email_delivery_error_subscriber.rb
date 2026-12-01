@@ -63,6 +63,7 @@ class EmailDeliveryErrorSubscriber
       message: message,
       backtrace: Array(connection_error.backtrace).join("\n").truncate(MAX_TEXT_LENGTH).presence,
       reservation: reservation_for(payload),
+      contact: contact_for(payload),
       context: delivery_context(payload)
     )
     error.instance_variable_set(LOGGED_FLAG, true) if log.persisted?
@@ -103,6 +104,15 @@ class EmailDeliveryErrorSubscriber
     return if emails.blank?
 
     Reservation.where("LOWER(email) IN (?)", emails).order(created_at: :desc).first
+  rescue StandardError
+    nil
+  end
+
+  def contact_for(payload)
+    emails = Mails::AddressLink.addresses(Array(payload[:to]).join(", "))
+    return if emails.blank?
+
+    Contact.where("LOWER(email) IN (?)", emails).first
   rescue StandardError
     nil
   end

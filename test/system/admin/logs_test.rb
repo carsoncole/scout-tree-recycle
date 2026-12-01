@@ -34,6 +34,14 @@ class Admin::LogsTest < ApplicationSystemTestCase
     assert_selector "tbody a", count: Log.count
   end
 
+  test "log show page links to the associated contact" do
+    contact = contacts(:full)
+    log = Log.create!(message: "Marketing email sent", log_type: "email", contact: contact)
+    visit admin_log_url(log)
+
+    assert_selector "a[href='#{admin_contact_path(contact)}']", text: contact.name
+  end
+
   test "log show page links to the associated reservation" do
     log = logs(:reservation_status_change)
     visit admin_log_url(log)

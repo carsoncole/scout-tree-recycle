@@ -2,6 +2,7 @@ class Log < ApplicationRecord
   TYPES = %w[error sms email configuration system reservation donation job].freeze
 
   belongs_to :reservation, optional: true
+  belongs_to :contact, optional: true
 
   attribute :environment, :string, default: Rails.env
   attribute :severity, :string, default: "info"

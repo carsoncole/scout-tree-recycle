@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -236,6 +236,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000000) do
     t.string "published_image"
     t.string "published_image_alt"
     t.index ["name"], name: "index_marketing_email_templates_on_name", unique: true
+  end
+
+  create_table "notes", force: :cascade do |t|
+    t.bigint "user_id"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["updated_at"], name: "index_notes_on_updated_at"
+    t.index ["user_id"], name: "index_notes_on_user_id"
   end
 
   create_table "points", force: :cascade do |t|
@@ -475,6 +484,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000000) do
   add_foreign_key "mails_received_emails", "action_mailbox_inbound_emails", column: "inbound_email_id"
   add_foreign_key "mails_received_emails", "contacts", on_delete: :nullify
   add_foreign_key "mails_received_emails", "reservations", on_delete: :nullify
+  add_foreign_key "notes", "users", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "sms", "users"
 end

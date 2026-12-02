@@ -95,6 +95,7 @@ Rails.application.routes.draw do
         post :send_marketing_email_2
       end
     end
+    resources :notes
     resources :donations, only: [ :index, :show, :destroy ]
     resource :analytics, only: [ :show ], controller: "analytics"
 

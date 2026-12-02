@@ -1,0 +1,14 @@
+<%= content_for :title, "Edit Note" %>
+<%= render "admin/shared/page_header",
+           title: "Edit Note",
+           description: "Update this shared note." %>
+
+<div class="admin-settings-layout">
+  <%= render "admin/settings/sidebar" %>
+
+  <div class="flex flex-col gap-6">
+    <div class="admin-container--narrow admin-container--flush">
+      <%= render "form", note: @note %>
+    </div>
+  </div>
+</div>

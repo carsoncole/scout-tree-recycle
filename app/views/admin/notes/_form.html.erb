@@ -1,0 +1,27 @@
+<%= form_with(model: [:admin, note], class: "flex flex-col gap-6") do |form| %>
+  <%= render "shared/form_errors", object: note %>
+
+  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+    <div class="admin-panel-header border-line dark:border-line-dark">
+      <div>
+        <h2 class="admin-panel-title text-ink dark:text-ink-dark">Note</h2>
+        <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Share information with the admin team. Markdown is supported.</p>
+      </div>
+    </div>
+
+    <div class="admin-panel-body">
+      <div class="admin-form">
+        <div class="admin-field">
+          <%= form.label :body, "Note", class: "admin-label text-ink dark:text-ink-dark" %>
+          <%= form.text_area :body, rows: 10, class: admin_textarea_class(error: note.errors[:body].any?), required: true %>
+          <%= render "admin/settings/markdown_help" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-panel-footer border-line dark:border-line-dark">
+      <%= link_to "Cancel", admin_notes_path, class: admin_button_class(variant: :secondary) %>
+      <%= form.submit class: admin_button_class %>
+    </div>
+  </section>
+<% end %>

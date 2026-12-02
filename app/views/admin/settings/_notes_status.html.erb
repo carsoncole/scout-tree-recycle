@@ -1,0 +1,20 @@
+<section class="<%= admin_status_panel_class %>">
+  <div class="<%= admin_status_panel_header_class %>">
+    <div>
+      <h2 class="admin-panel-title text-ink dark:text-ink-dark">Notes</h2>
+      <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Shared notes visible to all admin users.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="<%= admin_badge_class("neutral") %>"><%= pluralize(Note.count, "note") %></span>
+    </div>
+  </div>
+
+  <div class="admin-panel-body">
+    <p class="text-sm text-ink-soft dark:text-ink-soft-dark">
+      Leave setup details, operational reminders, and other information for the team.
+    </p>
+    <div class="mt-4">
+      <%= link_to "View notes", admin_notes_path, class: admin_button_class(variant: :secondary) %>
+    </div>
+  </div>
+</section>

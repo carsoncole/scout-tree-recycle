@@ -1,0 +1,56 @@
+<%= content_for :title, "Notes" %>
+<%= render "admin/shared/page_header",
+           title: "Notes",
+           description: "Shared notes for the admin team. Everyone can read all notes; you can edit or delete your own notes." do %>
+  <%= link_to "New Note", new_admin_note_path, class: admin_button_class %>
+<% end %>
+
+<div class="admin-settings-layout">
+  <%= render "admin/settings/sidebar" %>
+
+  <div class="flex flex-col gap-6">
+    <% if @notes.any? %>
+      <div class="flex flex-col gap-4">
+        <% @notes.each do |note| %>
+          <% can_manage = Current.user.admin? || note.user == Current.user %>
+          <article id="<%= dom_id(note) %>" class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+            <div class="admin-panel-header border-line dark:border-line-dark">
+              <div class="flex flex-col gap-1">
+                <p class="text-sm font-medium text-ink dark:text-ink-dark">
+                  <%= note.user&.email.presence || "Deleted user" %>
+                </p>
+                <p class="text-xs text-muted dark:text-muted-dark">
+                  Last updated <%= time_ago_in_words(note.updated_at) %> ago
+                  <span class="text-line-strong dark:text-line-strong-dark" aria-hidden="true">·</span>
+                  <%= l(note.updated_at, format: :long) %>
+                </p>
+              </div>
+
+              <% if can_manage %>
+                <div class="admin-table-actions">
+                  <%= link_to "Edit", edit_admin_note_path(note), class: admin_link_class %>
+                  <%= button_to "Delete", admin_note_path(note),
+                      method: :delete,
+                      class: admin_link_class(variant: :danger),
+                      form: { data: { turbo_confirm: "Are you sure you want to delete this note?" } } %>
+                </div>
+              <% end %>
+            </div>
+
+            <div class="admin-panel-body">
+              <div class="text-sm leading-6 text-ink dark:text-ink-dark [&_p+p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li+li]:mt-1 [&_a]:text-sage-deep [&_a:hover]:text-ink dark:[&_a]:text-sage-deep-dark dark:[&_a:hover]:text-ink-dark">
+                <%= basic_markdown(note.body) %>
+              </div>
+            </div>
+          </article>
+        <% end %>
+      </div>
+
+      <%= render "admin/shared/pagination", pagy: @pagy %>
+    <% else %>
+      <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+        <%= render "admin/shared/empty_state", message: "No notes yet. Create one to share information with the team." %>
+      </section>
+    <% end %>
+  </div>
+</div>

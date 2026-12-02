@@ -908,6 +908,12 @@
 
 .site-choice .site-button {
   margin-top: auto;
+  white-space: normal;
+}
+
+/* Keep long action labels inside the card instead of forcing the form wider. */
+.site-choice .site-form {
+  min-width: 0;
 }
 
 .site-choice--quiet:hover {
@@ -936,6 +942,17 @@
 .site-choice--card {
   padding: 1.5rem;
   border-bottom: 0;
+}
+
+.site-choice--card h2,
+.site-choice--card h3 {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 639px) {
+  .site-choice--card {
+    padding: 1.15rem;
+  }
 }
 
 .site-confirmation-mark {
@@ -1074,6 +1091,47 @@
   .site-choice-grid--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 3rem;
+  }
+}
+
+@media (min-width: 860px) {
+  .site-choice-grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
+/*
+ * Donation step: tighten the page chrome on phones so all three choices sit
+ * above the fold. The lede is redundant with the choices themselves.
+ */
+@media (max-width: 639px) {
+  .donation-page .site-back-link {
+    margin-bottom: 1.25rem;
+  }
+
+  .donation-page .site-flow {
+    margin-bottom: 1.25rem;
+  }
+
+  .donation-page .site-page-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .donation-page .site-title {
+    font-size: 2rem;
+  }
+
+  .donation-page .site-lede {
+    display: none;
+  }
+
+  .donation-page .site-choice {
+    gap: 0.7rem;
+  }
+
+  .donation-page .site-choice-grid--cards {
+    row-gap: 0.75rem;
   }
 }
 

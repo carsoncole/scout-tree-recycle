@@ -2,7 +2,7 @@
 <% content_for :title, "Support #{setting.organization_name} | #{default_page_name}" %>
 <% content_for :description, "Choose how you would like to support the tree pickup fundraiser." %>
 
-<section class="site-page">
+<section class="site-page donation-page pt-6 sm:pt-14">
   <div class="site-container site-container--medium">
     <%= link_to edit_reservation_path(@reservation.public_token), class: "site-back-link text-ink-soft hover:text-ink dark:text-ink-soft-dark dark:hover:text-ink-dark" do %>
       <span aria-hidden="true">←</span> Review or change your details
@@ -15,51 +15,49 @@
                title: "Support #{setting.organization_name}",
                description: "Complete your reservation by choosing a donation option." %>
 
-    <div class="site-prose text-ink-soft dark:text-ink-soft-dark">
+    <div class="site-choice-grid site-choice-grid--three site-choice-grid--cards mt-0">
+      <section class="site-choice site-choice--card rounded-2xl border border-sage bg-sage-soft/40 dark:border-sage-dark dark:bg-sage-soft-dark/40" aria-labelledby="donate-online">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="donate-online" class="text-ink dark:text-ink-dark">Donate Online</h2>
+          <span class="inline-flex items-center rounded-full bg-sage px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-surface dark:bg-sage-dark dark:text-page-dark">Suggested <%= suggested_donation %></span>
+        </div>
+        <p class="text-ink-soft dark:text-ink-soft-dark">Quick, secure, and convenient.</p>
+        <%= form_with url: reservation_donations_path(@reservation.public_token),
+                      method: :post,
+                      data: { turbo: false },
+                      class: "site-form" do |form| %>
+          <%= form.button "Donate Online", type: :submit, class: "site-button site-button--full bg-sage text-surface hover:bg-sage-deep dark:bg-sage-dark dark:text-page-dark dark:hover:bg-sage-deep-dark" %>
+        <% end %>
+      </section>
+
+      <section class="site-choice site-choice--card rounded-2xl border border-line bg-surface dark:border-line-dark dark:bg-surface-dark" aria-labelledby="donate-pickup">
+        <h2 id="donate-pickup" class="text-ink dark:text-ink-dark">Donate at Pickup</h2>
+        <p class="text-ink-soft dark:text-ink-soft-dark">Leave cash or a check with your tree.</p>
+        <%= form_with url: reservation_cash_or_check_path(reservation_id: @reservation.public_token),
+                      method: :post,
+                      class: "site-form" do |form| %>
+          <%= form.button "Donate at Pickup", type: :submit, class: "site-button site-button--secondary site-button--full border border-line-strong bg-surface text-ink hover:bg-stone dark:border-line-strong-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-stone-dark" %>
+        <% end %>
+      </section>
+
+      <section class="site-choice site-choice--card rounded-2xl border border-line bg-stone dark:border-line-dark dark:bg-stone-dark" aria-labelledby="no-donation">
+        <h2 id="no-donation" class="text-ink dark:text-ink-dark">Continue without a donation</h2>
+        <p class="text-ink-soft dark:text-ink-soft-dark">Donations are optional. Your tree pickup is still reserved.</p>
+        <%= form_with url: reservation_no_donation_path(reservation_id: @reservation.public_token),
+                      method: :post,
+                      class: "site-form" do |form| %>
+          <%= form.button "Continue without donation", type: :submit, class: "site-button site-button--secondary site-button--full border border-line-strong bg-surface text-ink hover:bg-stone dark:border-line-strong-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-stone-dark" %>
+        <% end %>
+      </section>
+    </div>
+
+    <div class="site-prose mt-10 text-ink-soft dark:text-ink-soft-dark">
       <%= basic_markdown setting.donations_new_page_content_text %>
 
       <p class="mb-0">
         A donation of <strong class="font-semibold text-ink dark:text-ink-dark"><%= suggested_donation %></strong>
         or whatever you can give makes a real difference.
       </p>
-    </div>
-
-    <div class="donation-options">
-      <div class="site-choice-grid site-choice-grid--two site-choice-grid--cards">
-        <section class="site-choice site-choice--card rounded-2xl border border-sage bg-sage-soft/40 dark:border-sage-dark dark:bg-sage-soft-dark/40" aria-labelledby="donate-online">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="donate-online" class="text-ink dark:text-ink-dark">Donate Online</h2>
-            <span class="inline-flex items-center rounded-full bg-sage px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-surface dark:bg-sage-dark dark:text-page-dark">Suggested <%= suggested_donation %></span>
-          </div>
-          <p class="text-ink-soft dark:text-ink-soft-dark">Quick, secure, and convenient.</p>
-          <%= form_with url: reservation_donations_path(@reservation.public_token),
-                        method: :post,
-                        data: { turbo: false },
-                        class: "site-form" do |form| %>
-            <%= form.submit "Donate Online", class: "site-button site-button--full bg-sage text-surface hover:bg-sage-deep dark:bg-sage-dark dark:text-page-dark dark:hover:bg-sage-deep-dark" %>
-          <% end %>
-        </section>
-
-        <section class="site-choice site-choice--card rounded-2xl border border-line bg-surface dark:border-line-dark dark:bg-surface-dark" aria-labelledby="donate-pickup">
-          <h2 id="donate-pickup" class="text-ink dark:text-ink-dark">Donate at Pickup</h2>
-          <p class="text-ink-soft dark:text-ink-soft-dark">Leave cash or a check with your tree.</p>
-          <%= form_with url: reservation_cash_or_check_path(reservation_id: @reservation.public_token),
-                        method: :post,
-                        class: "site-form" do |form| %>
-            <%= form.submit "Donate at Pickup", class: "site-button site-button--secondary site-button--full border border-line-strong bg-surface text-ink hover:bg-stone dark:border-line-strong-dark dark:bg-surface-dark dark:text-ink-dark dark:hover:bg-stone-dark" %>
-          <% end %>
-        </section>
-      </div>
-
-      <section class="site-choice site-choice--quiet border-t border-line text-center dark:border-line-dark" aria-labelledby="no-donation">
-        <h2 id="no-donation" class="text-ink dark:text-ink-dark">Continue without a donation</h2>
-        <p class="text-ink-soft dark:text-ink-soft-dark">You can still reserve a tree pickup. Donations are always optional.</p>
-        <%= form_with url: reservation_no_donation_path(reservation_id: @reservation.public_token),
-                      method: :post,
-                      class: "site-form" do |form| %>
-          <%= form.submit "Continue without donation", class: "site-button site-button--quiet text-ink-soft hover:text-ink dark:text-ink-soft-dark dark:hover:text-ink-dark" %>
-        <% end %>
-      </section>
     </div>
   </div>
 </section>

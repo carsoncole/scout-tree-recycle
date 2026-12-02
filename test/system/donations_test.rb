@@ -15,6 +15,8 @@ class DonationsTest < ApplicationSystemTestCase
     assert_button "Donate at Pickup"
 
     assert_button "Continue without donation"
+    assert_selector ".site-choice-grid .site-choice", count: 3
+    assert_selector ".site-choice-grid + .site-prose"
 
     assert_link "Review or change your details"
 

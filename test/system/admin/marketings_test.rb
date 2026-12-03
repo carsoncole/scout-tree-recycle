@@ -125,6 +125,26 @@ class Admin::MarketingsTest < ApplicationSystemTestCase
     assert_text "Susan B. Banks"
   end
 
+  test "clearing marketing email sent dates from the contact edit form" do
+    contact = contacts(:full)
+    contact.update!(marketing_1_email_sent_at: 1.day.ago, marketing_2_email_sent_at: 2.days.ago)
+
+    visit edit_admin_contact_path(contact)
+
+    assert_field "Marketing email 1 sent at"
+    assert_field "Marketing email 2 sent at"
+
+    fill_in "Marketing email 1 sent at", with: ""
+    fill_in "Marketing email 2 sent at", with: ""
+    click_on "Update Contact"
+
+    assert_text "Contact was successfully updated."
+
+    contact.reload
+    assert_nil contact.marketing_1_email_sent_at
+    assert_nil contact.marketing_2_email_sent_at
+  end
+
   test "shows the local date and time each marketing email was sent" do
     this_year = Time.zone.parse("#{Time.current.year}-01-15 09:30")
     last_year = Time.zone.parse("#{Time.current.year - 1}-03-02 14:05")

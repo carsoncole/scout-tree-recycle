@@ -48,4 +48,33 @@
       <%= f.submit(contact.persisted? ? "Update Contact" : "Create Contact", class: admin_button_class) %>
     </div>
   </section>
+
+  <% if contact.persisted? %>
+    <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
+      <div class="admin-panel-header border-line dark:border-line-dark">
+        <div>
+          <h2 class="admin-panel-title text-ink dark:text-ink-dark">Marketing emails</h2>
+          <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Update when each marketing email was sent. Leave a field blank to clear the sent date so the contact becomes eligible again.</p>
+        </div>
+      </div>
+
+      <div class="admin-panel-body">
+        <div class="admin-form">
+          <div class="admin-field-grid admin-field-grid--two">
+            <div class="admin-field">
+              <%= f.label :marketing_1_email_sent_at, "Marketing email 1 sent at", class: "admin-label text-ink dark:text-ink-dark" %>
+              <%= f.datetime_field :marketing_1_email_sent_at, class: admin_input_class %>
+              <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Leave blank to clear the sent date.</p>
+            </div>
+
+            <div class="admin-field">
+              <%= f.label :marketing_2_email_sent_at, "Marketing email 2 sent at", class: "admin-label text-ink dark:text-ink-dark" %>
+              <%= f.datetime_field :marketing_2_email_sent_at, class: admin_input_class %>
+              <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Leave blank to clear the sent date.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  <% end %>
 <% end %>

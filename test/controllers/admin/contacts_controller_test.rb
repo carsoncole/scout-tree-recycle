@@ -50,7 +50,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
     assert contact, "expected email to be normalized to lowercase"
     assert_equal "New Contact", contact.name
     assert_not contact.is_unsubscribed_from_marketing?
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Contact was successfully created.", flash[:notice]
   end
 
@@ -106,7 +106,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
       contact: { name: "Updated Name", street: "99 Oak Ave", is_unsubscribed_from_marketing: "1" }
     }
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Contact was successfully updated.", flash[:notice]
 
     contact.reload
@@ -114,6 +114,44 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "99 Oak Ave", contact.street
     assert_equal "trip.wilson@example.com", contact.email
     assert contact.is_unsubscribed_from_marketing?
+  end
+
+  test "should update marketing email sent dates" do
+    sign_in
+    contact = contacts(:full)
+    zone = ActiveSupport::TimeZone[Setting.instance.time_zone]
+
+    patch admin_contact_url(contact), params: {
+      contact: {
+        marketing_1_email_sent_at: "2026-03-04T10:30",
+        marketing_2_email_sent_at: "2026-04-05T14:45"
+      }
+    }
+
+    assert_redirected_to admin_contact_path(contact)
+
+    contact.reload
+    assert_equal zone.local(2026, 3, 4, 10, 30), contact.marketing_1_email_sent_at
+    assert_equal zone.local(2026, 4, 5, 14, 45), contact.marketing_2_email_sent_at
+  end
+
+  test "should clear marketing email sent dates from the edit form" do
+    sign_in
+    contact = contacts(:full)
+    contact.update!(marketing_1_email_sent_at: 1.day.ago, marketing_2_email_sent_at: 2.days.ago)
+
+    patch admin_contact_url(contact), params: {
+      contact: {
+        marketing_1_email_sent_at: "",
+        marketing_2_email_sent_at: ""
+      }
+    }
+
+    assert_redirected_to admin_contact_path(contact)
+
+    contact.reload
+    assert_nil contact.marketing_1_email_sent_at
+    assert_nil contact.marketing_2_email_sent_at
   end
 
   test "should not update contact with an invalid email" do
@@ -135,7 +173,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
 
     delete clear_marketing_email_1_admin_contact_url(contact)
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Marketing email 1 sent date was cleared.", flash[:notice]
 
     contact.reload
@@ -150,7 +188,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
 
     delete clear_marketing_email_2_admin_contact_url(contact)
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Marketing email 2 sent date was cleared.", flash[:notice]
 
     contact.reload
@@ -168,7 +206,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
       post send_marketing_email_1_admin_contact_url(contact)
     end
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Marketing email 1 queued for #{contact.email}.", flash[:notice]
   end
 
@@ -185,7 +223,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
       post send_marketing_email_2_admin_contact_url(contact)
     end
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Marketing email 2 queued for #{contact.email}.", flash[:notice]
   end
 
@@ -199,7 +237,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
       post send_marketing_email_1_admin_contact_url(contact)
     end
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Contact is not eligible for Marketing email 1.", flash[:alert]
   end
 
@@ -213,7 +251,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
       post send_marketing_email_2_admin_contact_url(contact)
     end
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Marketing email 2 queued for #{contact.email}.", flash[:notice]
   end
 
@@ -227,7 +265,7 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
       post send_marketing_email_1_admin_contact_url(contact)
     end
 
-    assert_redirected_to admin_marketing_index_path
+    assert_redirected_to admin_contact_path(contact)
     assert_equal "Contact is not eligible for Marketing email 1.", flash[:alert]
   end
 

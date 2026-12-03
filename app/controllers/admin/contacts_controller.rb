@@ -70,7 +70,15 @@ class Admin::ContactsController < Admin::BaseController
   end
 
   def contact_params
-    params.require(:contact).permit(:name, :email, :mobile, :street, :is_unsubscribed_from_marketing)
+    params.require(:contact).permit(
+      :name,
+      :email,
+      :mobile,
+      :street,
+      :is_unsubscribed_from_marketing,
+      :marketing_1_email_sent_at,
+      :marketing_2_email_sent_at
+    )
   end
 
   def clear_marketing_email!(marketing_email)

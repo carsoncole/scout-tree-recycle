@@ -155,6 +155,7 @@ class Setting < ApplicationRecord
   validate :backup_datasets_are_present
   validate :home_page_image_is_available
   validate :mailer_logo_is_available
+  validate :nav_unread_email_addresses_are_valid
 
   before_validation :apply_defaults
   after_update_commit :log_configuration_changes
@@ -311,6 +312,12 @@ class Setting < ApplicationRecord
 
   def sms_quick_response_list
     sms_quick_responses.to_s.split("\n").map(&:strip).reject(&:blank?)
+  end
+
+  # One or more recipient addresses whose unread mail is counted in the main
+  # navigation. Accepts newline-, comma-, or semicolon-separated values.
+  def nav_unread_email_address_list
+    nav_unread_email_addresses.to_s.split(/[\s,;]+/).map(&:strip).reject(&:blank?).uniq
   end
 
   def apply_phone_default_country!
@@ -553,5 +560,12 @@ class Setting < ApplicationRecord
     return if MarketingEmailTemplate.available_images.include?(mailer_logo)
 
     errors.add(:mailer_logo, "is not an available image")
+  end
+
+  def nav_unread_email_addresses_are_valid
+    invalid = nav_unread_email_address_list.reject { |address| address.match?(URI::MailTo::EMAIL_REGEXP) }
+    return if invalid.empty?
+
+    errors.add(:nav_unread_email_addresses, "must contain only valid email addresses")
   end
 end

@@ -37,7 +37,7 @@ module Admin
               turbo_stream.replace(
                 "mail_unread_count",
                 partial: "admin/mails/unread_count",
-                locals: { count: ::Mails::ReceivedEmail.unread.count }
+                locals: { count: ::Mails::ReceivedEmail.unread_count_for_nav }
               )
             ]
           end

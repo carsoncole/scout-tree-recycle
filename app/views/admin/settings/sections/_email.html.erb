@@ -47,6 +47,19 @@
       </div>
 
       <div class="admin-form-section border-line dark:border-line-dark">
+        <div class="admin-toolbar">
+          <div>
+            <%= label_tag "setting[nav_unread_email_addresses]", "Main Nav Unread Count", class: "admin-section-title text-ink dark:text-ink-dark" %>
+            <p class="admin-section-description text-ink-soft dark:text-ink-soft-dark">Only count unread mail sent to these addresses in the Mail badge. Enter one address per line, or separate them with commas. Leave blank to count all unread mail.</p>
+          </div>
+
+          <div class="admin-field admin-field--medium admin-toolbar-field">
+            <%= text_area_tag "setting[nav_unread_email_addresses]", setting.nav_unread_email_addresses, rows: 3, class: admin_textarea_class, placeholder: "orders@example.com\nsupport@example.com" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-form-section border-line dark:border-line-dark">
         <h3 class="admin-section-title text-ink dark:text-ink-dark">SMTP server</h3>
         <p class="admin-section-description text-ink-soft dark:text-ink-soft-dark">Outgoing mail server details, stored in the application database.</p>
 

@@ -120,6 +120,32 @@ class Admin::MailsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Marked as read.", flash[:notice]
   end
 
+  test "the nav unread count only includes configured recipient addresses" do
+    sign_in
+    Setting.instance.update!(nav_unread_email_addresses: "orders@example.com")
+
+    receive_from("one@example.com", to: "support@example.com")
+    receive_from("two@example.com", to: "orders@example.com")
+
+    get admin_mail_received_emails_url
+
+    assert_response :success
+    assert_select "#mail_unread_count .admin-nav-badge", text: "1"
+  end
+
+  test "the nav unread count includes every address when none are configured" do
+    sign_in
+    Setting.instance.update!(nav_unread_email_addresses: "")
+
+    receive_from("one@example.com", to: "support@example.com")
+    receive_from("two@example.com", to: "orders@example.com")
+
+    get admin_mail_received_emails_url
+
+    assert_response :success
+    assert_select "#mail_unread_count .admin-nav-badge", text: "2"
+  end
+
   test "compose stores a full outbox row linked to the reservation" do
     sign_in
     reservation = reservations(:reservation_form_minimum)
@@ -261,10 +287,10 @@ class Admin::MailsControllerTest < ActionDispatch::IntegrationTest
     "##{ActionView::RecordIdentifier.dom_id(email)}"
   end
 
-  def receive_from(from)
+  def receive_from(from, to: "support@example.com")
     mail = Mail.new do
       from from
-      to "support@example.com"
+      to to
       subject "Question"
       body "Hello there"
     end

@@ -223,6 +223,7 @@ class Admin::SettingsController < Admin::BaseController
       :missing_tree_sms_message,
       :missing_tree_sms_follow_up_message,
       :email_from_address,
+      :nav_unread_email_addresses,
       :marketing_email_cooldown_days,
       :contact_retention_months,
       :smtp_address,

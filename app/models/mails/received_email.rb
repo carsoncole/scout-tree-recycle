@@ -12,11 +12,36 @@ module Mails
 
     scope :recent_first, -> { order(received_at: :desc, id: :desc) }
     scope :unread, -> { where(is_read: false) }
-  scope :for_to_address, ->(address) { address.present? ? where(to_addresses: address) : all }
+    scope :for_to_address, ->(address) { address.present? ? where(to_addresses: address) : all }
 
-  def self.to_addresses_present
-    pluck(:to_addresses).flat_map { |value| value.to_s.split(",").map(&:strip) }.reject(&:blank?).uniq.sort
-  end
+    # Matches messages whose To header contains any of the given addresses.
+    # A message can be addressed to more than one recipient, so the stored
+    # comma-separated value is split and compared address by address.
+    scope :to_any_address, ->(addresses) {
+      normalized = Array(addresses).map { |address| address.to_s.strip.downcase }.reject(&:blank?).uniq
+
+      if normalized.empty?
+        all
+      else
+        placeholders = Array.new(normalized.size, "?").join(", ")
+        where(
+          "EXISTS (SELECT 1 FROM unnest(string_to_array(lower(#{quoted_table_name}.to_addresses), ',')) AS to_address " \
+          "WHERE btrim(to_address) IN (#{placeholders}))",
+          *normalized
+        )
+      end
+    }
+
+    def self.to_addresses_present
+      pluck(:to_addresses).flat_map { |value| value.to_s.split(",").map(&:strip) }.reject(&:blank?).uniq.sort
+    end
+
+    # Count shown in the main navigation. When settings name one or more
+    # addresses, only unread mail sent to those addresses is counted.
+    def self.unread_count_for_nav
+      addresses = Array(Setting.instance&.nav_unread_email_address_list)
+      addresses.any? ? unread.to_any_address(addresses).count : unread.count
+    end
 
     after_commit :broadcast_new_received_email, on: :create
     after_commit :broadcast_read_state, on: :update
@@ -139,7 +164,7 @@ module Mails
       broadcast_replace_to STREAM,
         target: "mail_unread_count",
         partial: "admin/mails/unread_count",
-        locals: { count: self.class.unread.count }
+        locals: { count: self.class.unread_count_for_nav }
     end
 
     def strip_html(html)

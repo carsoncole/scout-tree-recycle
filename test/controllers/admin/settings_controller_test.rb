@@ -177,6 +177,18 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "New Town", Setting.first.reload.default_city
   end
 
+  test "saves the main nav unread email addresses" do
+    sign_in
+
+    patch admin_setting_path(Setting.first), params: {
+      setting: { nav_unread_email_addresses: "orders@example.com\nsupport@example.com" },
+      section: "email"
+    }
+
+    assert_redirected_to admin_settings_section_path("email")
+    assert_equal [ "orders@example.com", "support@example.com" ], Setting.first.reload.nav_unread_email_address_list
+  end
+
   test "creates a configuration log when settings are updated" do
     sign_in users(:admin)
     setting = Setting.first

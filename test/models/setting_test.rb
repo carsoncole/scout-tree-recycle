@@ -62,6 +62,20 @@ class SettingTest < ActiveSupport::TestCase
     assert_equal [ "One", "Two", "Three" ], setting.sms_quick_response_list
   end
 
+  test "nav_unread_email_address_list splits on lines, commas, and semicolons" do
+    setting = Setting.instance
+    setting.update!(nav_unread_email_addresses: "orders@example.com\n\n support@example.com, third@example.com; orders@example.com")
+
+    assert_equal [ "orders@example.com", "support@example.com", "third@example.com" ], setting.nav_unread_email_address_list
+  end
+
+  test "nav_unread_email_addresses rejects invalid addresses" do
+    setting = Setting.instance
+
+    assert_not setting.update(nav_unread_email_addresses: "orders@example.com\nnot-an-address")
+    assert_includes setting.errors[:nav_unread_email_addresses], "must contain only valid email addresses"
+  end
+
   test "phone_default_country is normalized to an uppercase ISO code" do
     setting = Setting.instance
     setting.update(phone_default_country: " ca ")

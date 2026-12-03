@@ -128,12 +128,42 @@ class Mails::ReceivedEmailTest < ActiveSupport::TestCase
     assert_includes actions, [ "remove", "received_emails_empty" ]
   end
 
+  test "the nav unread count only includes mail sent to the configured addresses" do
+    Setting.instance.update!(nav_unread_email_addresses: "orders@example.com\nSUPPORT@example.com")
+
+    receive_from("one@example.com", message_id: "nav-other@example.com", to: "newsletter@example.com")
+    matching = receive_from("two@example.com", message_id: "nav-match@example.com", to: "Orders@Example.com")
+    receive_from("three@example.com", message_id: "nav-second-match@example.com", to: "support@example.com")
+
+    assert_equal 2, Mails::ReceivedEmail.unread_count_for_nav
+
+    matching.mark_read!
+
+    assert_equal 1, Mails::ReceivedEmail.unread_count_for_nav
+  end
+
+  test "the nav unread count matches one address inside a multi-recipient To header" do
+    Setting.instance.update!(nav_unread_email_addresses: "orders@example.com")
+    receive_from("one@example.com", message_id: "nav-multi@example.com", to: "support@example.com, orders@example.com")
+
+    assert_equal 1, Mails::ReceivedEmail.unread_count_for_nav
+  end
+
+  test "the nav unread count includes every address when none are configured" do
+    Setting.instance.update!(nav_unread_email_addresses: "")
+
+    receive_from("one@example.com", message_id: "nav-all-1@example.com", to: "support@example.com")
+    receive_from("two@example.com", message_id: "nav-all-2@example.com", to: "orders@example.com")
+
+    assert_equal 2, Mails::ReceivedEmail.unread_count_for_nav
+  end
+
   private
 
-  def receive_from(from, message_id:, in_reply_to: nil)
+  def receive_from(from, message_id:, in_reply_to: nil, to: "support@example.com")
     mail = Mail.new do
       from from
-      to "support@example.com"
+      to to
       subject "Question"
       body "Hello there"
       message_id "<#{message_id}>"

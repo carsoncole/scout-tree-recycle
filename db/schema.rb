@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -424,6 +424,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.string "resend_api_key"
     t.string "resend_signing_secret"
     t.decimal "email_send_interval", precision: 6, scale: 2, default: "0.5"
+    t.text "nav_unread_email_addresses"
   end
 
   create_table "sms", force: :cascade do |t|

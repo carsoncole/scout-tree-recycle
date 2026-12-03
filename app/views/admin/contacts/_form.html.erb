@@ -61,16 +61,34 @@
       <div class="admin-panel-body">
         <div class="admin-form">
           <div class="admin-field-grid admin-field-grid--two">
-            <div class="admin-field">
+            <div class="admin-field" data-controller="clear-field">
               <%= f.label :marketing_1_email_sent_at, "Marketing email 1 sent at", class: "admin-label text-ink dark:text-ink-dark" %>
-              <%= f.datetime_field :marketing_1_email_sent_at, class: admin_input_class %>
-              <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Leave blank to clear the sent date.</p>
+              <div class="flex items-center gap-2">
+                <%= f.datetime_field :marketing_1_email_sent_at,
+                    class: admin_input_class,
+                    data: { clear_field_target: "input" } %>
+                <%= button_tag "Clear",
+                    type: "button",
+                    class: "#{admin_button_class(variant: :secondary, size: "small")} shrink-0",
+                    data: { action: "clear-field#clear" },
+                    aria: { label: "Clear marketing email 1 sent at" } %>
+              </div>
+              <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Use Clear or leave the field blank, then save to remove the sent date.</p>
             </div>
 
-            <div class="admin-field">
+            <div class="admin-field" data-controller="clear-field">
               <%= f.label :marketing_2_email_sent_at, "Marketing email 2 sent at", class: "admin-label text-ink dark:text-ink-dark" %>
-              <%= f.datetime_field :marketing_2_email_sent_at, class: admin_input_class %>
-              <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Leave blank to clear the sent date.</p>
+              <div class="flex items-center gap-2">
+                <%= f.datetime_field :marketing_2_email_sent_at,
+                    class: admin_input_class,
+                    data: { clear_field_target: "input" } %>
+                <%= button_tag "Clear",
+                    type: "button",
+                    class: "#{admin_button_class(variant: :secondary, size: "small")} shrink-0",
+                    data: { action: "clear-field#clear" },
+                    aria: { label: "Clear marketing email 2 sent at" } %>
+              </div>
+              <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Use Clear or leave the field blank, then save to remove the sent date.</p>
             </div>
           </div>
         </div>

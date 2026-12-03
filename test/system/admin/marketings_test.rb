@@ -134,8 +134,12 @@ class Admin::MarketingsTest < ApplicationSystemTestCase
     assert_field "Marketing email 1 sent at"
     assert_field "Marketing email 2 sent at"
 
-    fill_in "Marketing email 1 sent at", with: ""
-    fill_in "Marketing email 2 sent at", with: ""
+    find("button[aria-label='Clear marketing email 1 sent at']").click
+    find("button[aria-label='Clear marketing email 2 sent at']").click
+
+    assert_field "Marketing email 1 sent at", with: ""
+    assert_field "Marketing email 2 sent at", with: ""
+
     click_on "Update Contact"
 
     assert_text "Contact was successfully updated."

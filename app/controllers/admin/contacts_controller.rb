@@ -78,7 +78,12 @@ class Admin::ContactsController < Admin::BaseController
       :is_unsubscribed_from_marketing,
       :marketing_1_email_sent_at,
       :marketing_2_email_sent_at
-    )
+    ).tap do |contact_params|
+      # A blank or omitted datetime field means the sent date should be cleared.
+      Contact::MARKETING_EMAIL_COLUMNS.each_value do |column|
+        contact_params[column] = nil if contact_params[column].blank?
+      end
+    end
   end
 
   def clear_marketing_email!(marketing_email)

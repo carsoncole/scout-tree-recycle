@@ -154,6 +154,22 @@ class Admin::ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_nil contact.marketing_2_email_sent_at
   end
 
+  test "should clear marketing email sent dates when the fields are omitted" do
+    sign_in
+    contact = contacts(:full)
+    contact.update!(marketing_1_email_sent_at: 1.day.ago, marketing_2_email_sent_at: 2.days.ago)
+
+    patch admin_contact_url(contact), params: {
+      contact: { name: contact.name }
+    }
+
+    assert_redirected_to admin_contact_path(contact)
+
+    contact.reload
+    assert_nil contact.marketing_1_email_sent_at
+    assert_nil contact.marketing_2_email_sent_at
+  end
+
   test "should not update contact with an invalid email" do
     sign_in
     contact = contacts(:full)

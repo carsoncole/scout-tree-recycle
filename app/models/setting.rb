@@ -462,7 +462,11 @@ class Setting < ApplicationRecord
       port: smtp_port,
       user_name: smtp_user_name.presence,
       password: smtp_password.presence,
-      authentication: smtp_authentication.presence&.to_sym
+      authentication: smtp_authentication.presence&.to_sym,
+      # Mail's defaults are 5 seconds. A busy worker missed the connect window,
+      # and a marketing image can take longer than that to upload.
+      open_timeout: 30,
+      read_timeout: 90
     }.compact
 
     case smtp_encryption

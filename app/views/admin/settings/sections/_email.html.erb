@@ -130,7 +130,7 @@
         <div class="admin-toolbar admin-field--spaced">
           <div>
             <%= label_tag "setting[email_send_interval]", "Pause Between Marketing Emails", class: "admin-label text-ink dark:text-ink-dark" %>
-            <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Seconds to wait between each email in a batch, so the mail server is not overwhelmed. Set to 0 to send without pausing.</p>
+            <p class="admin-hint text-ink-soft dark:text-ink-soft-dark">Seconds to wait after each marketing email before the next email is sent. Only one email is sent at a time. Set to 0 to send the next email without waiting.</p>
           </div>
 
           <div class="admin-field admin-field--short admin-toolbar-field">

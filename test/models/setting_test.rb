@@ -243,6 +243,8 @@ class SettingTest < ActiveSupport::TestCase
     assert_equal "smtp.example.com", settings[:address]
     assert_equal 587, settings[:port]
     assert_equal true, settings[:enable_starttls_auto]
+    assert_equal 30, settings[:open_timeout]
+    assert_equal 90, settings[:read_timeout]
   end
 
   test "home page image falls back to the default for a new setting" do

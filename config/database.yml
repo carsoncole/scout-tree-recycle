@@ -31,7 +31,10 @@ production:
   queue: &sqlite
     adapter: sqlite3
     pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-    timeout: 5000
+    # Milliseconds a writer waits for SQLite's single write lock. The queue
+    # and cable files are shared by Puma and Solid Queue. A checkpoint can
+    # hold that lock well past the old five second limit; wait it out.
+    timeout: 60000
     database: storage/production_queue.sqlite3
     migrations_paths: db/queue_migrate
     pragmas:

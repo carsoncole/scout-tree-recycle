@@ -180,12 +180,12 @@ class Sms < ApplicationRecord
       # Broadcast to the specific thread if it exists. The thread partial is only
       # rendered on the conversation page, where it should stay expanded so the
       # newest message remains visible after the update.
-      broadcast_replace_to thread_stream_name(phone),
-        target: thread_dom_id(phone),
+      broadcast_replace_to self.class.thread_stream_name(phone),
+        target: self.class.thread_dom_id(phone),
         partial: "admin/sms/thread",
         locals: {
           phone: phone,
-          smses: thread_for(phone),
+          smses: self.class.thread_for(phone),
           expanded: true,
           show_page: true
         }

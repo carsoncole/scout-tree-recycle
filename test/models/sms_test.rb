@@ -69,6 +69,19 @@ class SmsTest < ActiveSupport::TestCase
     assert_includes log.message, "Please leave the tree at the curb"
   end
 
+  test "broadcasting an sms update uses the conversation stream and thread target" do
+    sms = Sms.create!(phone: "+12065550199", body: "Hello", direction: :incoming)
+    broadcasts = []
+    sms.define_singleton_method(:broadcast_replace_to) { |stream, **options| broadcasts << [ stream, options ] }
+
+    sms.send(:broadcast_sms_update!)
+
+    assert_equal "smses", broadcasts.first.first
+    thread_broadcast = broadcasts.find { |stream, _| stream == Sms.thread_stream_name(sms.phone) }
+    assert_equal Sms.thread_dom_id(sms.phone), thread_broadcast.last[:target]
+    assert_equal sms.phone, thread_broadcast.last[:locals][:phone]
+  end
+
   test "records an error log when Twilio rejects the send" do
     configure_twilio!
     reservation = reservations(:pending_pickup_1)

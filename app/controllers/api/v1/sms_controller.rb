@@ -2,6 +2,8 @@ module Api
   module V1
     class SmsController < ActionController::API
       def reply
+        return head :ok if params[:From].blank?
+
         Sms.create!(
           phone: params[:From],
           body: params[:Body],

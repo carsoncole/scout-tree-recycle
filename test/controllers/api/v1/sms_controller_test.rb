@@ -8,4 +8,12 @@ class Api::V1::SmsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
   end
+
+  test "ignores a webhook request without a From number" do
+    assert_no_difference [ "Sms.count", "Log.count" ] do
+      post api_v1_sms_reply_url, params: {}
+    end
+
+    assert_response :ok
+  end
 end

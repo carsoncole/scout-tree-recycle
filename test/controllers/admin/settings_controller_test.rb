@@ -46,6 +46,18 @@ class Admin::SettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "should show active and inactive site status indicators in admin header" do
+    sign_in
+    Setting.instance.update!(is_reservations_open: true, is_pickups_site_enabled: false)
+    get admin_settings_path
+    assert_response :success
+
+    assert_select ".admin-site-status-link--active .admin-site-status-dot.admin-site-status-dot--active", count: 1
+    assert_select ".admin-site-status-link--inactive .admin-site-status-dot.admin-site-status-dot--inactive", count: 1
+    assert_select ".admin-site-status-label", text: "Reservations"
+    assert_select ".admin-site-status-label", text: "Pickups"
+  end
+
   test "should show driver, zone, and route counts in the pickups portal section" do
     sign_in
     get admin_settings_section_path("pickups")

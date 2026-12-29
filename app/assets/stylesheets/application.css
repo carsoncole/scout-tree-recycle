@@ -1214,6 +1214,24 @@
   text-transform: uppercase;
 }
 
+.admin-site-status-link {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-site-status-dot,
+.site-status-dot {
+  box-sizing: border-box;
+  width: 0.7rem;
+  height: 0.7rem;
+  flex: none;
+  border-radius: var(--site-radius-pill);
+  transition:
+    background-color var(--site-transition),
+    border-color var(--site-transition),
+    box-shadow var(--site-transition);
+}
+
 .admin-nav {
   order: 3;
   display: flex;

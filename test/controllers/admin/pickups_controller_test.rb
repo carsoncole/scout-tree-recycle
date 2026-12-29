@@ -141,6 +141,26 @@ class Admin::PickupsControllerTest < ActionDispatch::IntegrationTest
     assert_match "h-[840px]", @response.body # large map for more detail
   end
 
+  test "report map labels every pickup with its street address" do
+    sign_in
+    get admin_pickups_report_url
+
+    markers = css_select("[data-map-markers-value]").flat_map do |element|
+      JSON.parse(element["data-map-markers-value"])
+    end
+
+    pending_pickup_1 = markers.find { |marker| marker["id"] == reservations(:pending_pickup_1).id }
+    pending_pickup_no_mobile = markers.find { |marker| marker["id"] == reservations(:pending_pickup_no_mobile).id }
+    pending_pickup_not_routed = markers.find { |marker| marker["id"] == reservations(:pending_pickup_not_routed).id }
+
+    assert_equal "770 Broadway", pending_pickup_1["label"]
+    assert_equal true, pending_pickup_1["permanentLabel"]
+    assert_equal "770 Broadway", pending_pickup_no_mobile["label"]
+    assert_equal true, pending_pickup_no_mobile["permanentLabel"]
+    assert_equal "1 World Trade Center", pending_pickup_not_routed["label"]
+    assert_equal true, pending_pickup_not_routed["permanentLabel"]
+  end
+
   test "report shows picked, missing, and online-update checkboxes for each pending pickup" do
     sign_in
     get admin_pickups_report_url

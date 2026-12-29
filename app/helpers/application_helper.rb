@@ -161,6 +161,12 @@ module ApplicationHelper
     } ]
   end
 
+  # Lighter boundary fill on the printed report so the street names and pickup
+  # address labels on the basemap stay easy to read.
+  def report_route_boundary_polygon(route)
+    route_boundary_polygon(route).map { |polygon| polygon.merge(fillOpacity: 0.08) }
+  end
+
   # Circle markers for a route's polygon corners. They use the same marker as
   # nearby route vertices and open a popup with the coordinates.
   def route_point_markers(route)
@@ -420,6 +426,19 @@ module ApplicationHelper
   def admin_pickups_map_markers(reservations)
     Array(reservations).filter_map do |reservation|
       pickup_detail_marker(reservation, detail_url: admin_pickup_reservation_path(reservation))
+    end
+  end
+
+  # Reservations on the printed route report are labeled with their street
+  # address so the printed map can be read without a popup.
+  def admin_pickups_report_map_markers(reservations)
+    Array(reservations).filter_map do |reservation|
+      marker = pickup_detail_marker(reservation, detail_url: admin_pickup_reservation_path(reservation))
+      next unless marker
+
+      marker[:label] = reservation.street.presence || reservation.name
+      marker[:permanentLabel] = true
+      marker
     end
   end
 

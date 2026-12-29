@@ -31,9 +31,49 @@ class Admin::PickupsController < Admin::BaseController
     respond_to do |format|
       format.html
       format.pdf do
-        render ferrum_pdf: {}, disposition: :inline,
-               filename: "pending_pickups_report_#{Date.current.strftime("%Y-%m-%d")}.pdf"
+        pdf = FerrumPdf.render_pdf(
+          html: render_to_string(formats: [ :html ]),
+          display_url: request.original_url
+        ) do |_browser, page|
+          wait_for_report_maps(page)
+        end
+
+        send_data pdf, type: :pdf, disposition: :inline,
+                  filename: "pending_pickups_report_#{Date.current.strftime("%Y-%m-%d")}.pdf"
       end
     end
+  end
+
+  private
+
+  # Headless Chrome can print before Leaflet has requested and painted the
+  # basemap tiles, leaving blank squares where street names should be. Wait for
+  # every report map to finish loading its tiles (and for the controller's
+  # delayed resize callbacks) before Chrome prints the PDF.
+  def wait_for_report_maps(page)
+    page.evaluate(<<~JS, timeout: 20)
+      await (async () => {
+        const maps = Array.from(document.querySelectorAll("[data-controller='map']"))
+        if (maps.length === 0) return
+
+        const tilesReady = () => maps.every((map) => {
+          if (map.dataset.mapReady !== "true") return false
+          const tiles = Array.from(map.querySelectorAll("img.leaflet-tile"))
+          return tiles.length > 0 && tiles.every((tile) => tile.complete)
+        })
+
+        const waitUntil = async (condition, timeout) => {
+          const deadline = Date.now() + timeout
+          while (!condition() && Date.now() < deadline) {
+            await new Promise((resolve) => setTimeout(resolve, 100))
+          }
+          return condition()
+        }
+
+        await waitUntil(tilesReady, 10000)
+        await new Promise((resolve) => setTimeout(resolve, 800))
+        await waitUntil(tilesReady, 5000)
+      })()
+    JS
   end
 end

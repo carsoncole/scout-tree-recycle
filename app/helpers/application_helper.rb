@@ -429,15 +429,14 @@ module ApplicationHelper
     end
   end
 
-  # Reservations on the printed route report are labeled with their street
-  # address so the printed map can be read without a popup.
+  # Reservation markers for the printed route report. Each marker carries the
+  # same route-local pickup number shown in the report table.
   def admin_pickups_report_map_markers(reservations)
-    Array(reservations).filter_map do |reservation|
+    Array(reservations).each_with_index.filter_map do |reservation, index|
       marker = pickup_detail_marker(reservation, detail_url: admin_pickup_reservation_path(reservation))
       next unless marker
 
-      marker[:label] = reservation.street.presence || reservation.name
-      marker[:permanentLabel] = true
+      marker[:number] = index + 1
       marker
     end
   end

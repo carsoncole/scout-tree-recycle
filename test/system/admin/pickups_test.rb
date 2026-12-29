@@ -16,13 +16,14 @@ class Admin::PickupsTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Pickups Map"
   end
 
-  test "pending route report labels pickup markers with street addresses" do
+  test "pending route report numbers pickup markers" do
     sign_in_as(users(:admin), true)
     visit admin_pickups_report_path
 
     assert_selector "h1", text: "Lower Manhattan"
-    assert_selector ".pickup-marker-label[data-marker-id='#{reservations(:pending_pickup_1).id}']", text: "770 Broadway"
-    assert_selector ".pickup-marker-label[data-marker-id='#{reservations(:pending_pickup_not_routed).id}']", text: "1 World Trade Center"
+    assert_selector ".pickup-number-marker[data-marker-id='#{reservations(:pending_pickup_1).id}']", text: "1"
+    assert_selector ".pickup-number-marker[data-marker-id='#{reservations(:pending_pickup_not_routed).id}']", text: "1"
+    assert_no_selector ".pickup-marker-label"
   end
 
   test "zones overview lists routes, drivers, and the zone leader" do

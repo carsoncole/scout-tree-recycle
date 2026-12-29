@@ -141,24 +141,22 @@ class Admin::PickupsControllerTest < ActionDispatch::IntegrationTest
     assert_match "h-[840px]", @response.body # large map for more detail
   end
 
-  test "report map labels every pickup with its street address" do
+  test "report numbers pickups in the table and on the map without address labels" do
     sign_in
     get admin_pickups_report_url
 
-    markers = css_select("[data-map-markers-value]").flat_map do |element|
-      JSON.parse(element["data-map-markers-value"])
+    sheets = css_select(".admin-pickup-sheet")
+    assert_equal 2, sheets.size
+
+    sheets.each do |sheet|
+      table_numbers = sheet.css("tbody tr").map { |row| row.css("td").first.text.strip.to_i }
+      markers = JSON.parse(sheet.at_css("[data-map-markers-value]")["data-map-markers-value"])
+      marker_numbers = markers.filter_map { |marker| marker["number"] }
+
+      assert_equal (1..table_numbers.size).to_a, table_numbers
+      assert_equal table_numbers, marker_numbers
+      assert markers.none? { |marker| marker["label"] || marker["permanentLabel"] }
     end
-
-    pending_pickup_1 = markers.find { |marker| marker["id"] == reservations(:pending_pickup_1).id }
-    pending_pickup_no_mobile = markers.find { |marker| marker["id"] == reservations(:pending_pickup_no_mobile).id }
-    pending_pickup_not_routed = markers.find { |marker| marker["id"] == reservations(:pending_pickup_not_routed).id }
-
-    assert_equal "770 Broadway", pending_pickup_1["label"]
-    assert_equal true, pending_pickup_1["permanentLabel"]
-    assert_equal "770 Broadway", pending_pickup_no_mobile["label"]
-    assert_equal true, pending_pickup_no_mobile["permanentLabel"]
-    assert_equal "1 World Trade Center", pending_pickup_not_routed["label"]
-    assert_equal true, pending_pickup_not_routed["permanentLabel"]
   end
 
   test "report shows picked, missing, and online-update checkboxes for each pending pickup" do

@@ -39,6 +39,7 @@
         <table class="admin-table text-ink dark:text-ink-dark">
           <thead>
             <tr class="hover:bg-table-hover dark:hover:bg-table-hover-dark">
+              <th scope="col" class="<%= admin_th_class %>">ID</th>
               <th scope="col" class="<%= admin_th_class %>">Name</th>
               <th scope="col" class="<%= admin_th_class %>">Street Address</th>
               <th scope="col" class="<%= admin_th_class %>">Picked</th>
@@ -47,8 +48,9 @@
             </tr>
           </thead>
           <tbody>
-            <% reservations.each do |reservation| %>
+            <% reservations.each_with_index do |reservation, index| %>
               <tr>
+                <td class="<%= admin_td_class %>"><%= index + 1 %></td>
                 <td class="<%= admin_td_class %>"><%= reservation.name %></td>
                 <td class="<%= admin_td_class %>">
                   <%= reservation.street %>

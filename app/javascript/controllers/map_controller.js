@@ -22,7 +22,7 @@ export default class extends Controller {
     this.previewMarker = null
     this.miniMap = null
     this.miniMarker = null
-    this.mapLabels = []
+    this.polygonLabels = []
 
     const hasCenter = Array.isArray(this.centerValue) && this.centerValue.length === 2 && this.validCoord(this.centerValue[0], this.centerValue[1])
     const initialCenter = hasCenter ? [Number(this.centerValue[0]), Number(this.centerValue[1])] : [47.6062, -122.3321]
@@ -72,7 +72,7 @@ export default class extends Controller {
       this.layerGroup = null
       this.markerLayers = null
       this.statusEntries = null
-      this.mapLabels = null
+      this.polygonLabels = null
       this.tileLayer = null
     }
     if (this.element) this.element.__mapController = null
@@ -118,7 +118,7 @@ export default class extends Controller {
     const zoom = Math.min(17, Math.floor(exactZoom * 10) / 10)
 
     this.map.setView(bounds.getCenter(), zoom, { animate: false })
-    this.separateLabels()
+    this.separatePolygonLabels()
   }
 
   markersValueChanged() {
@@ -167,7 +167,7 @@ export default class extends Controller {
     this.statusEntries = new Map()
 
     let polygonBounds = null
-    this.mapLabels = []
+    this.polygonLabels = []
 
     this.polygonsValue.forEach((polygon) => {
       const points = this.normalizePolygon(polygon)
@@ -210,8 +210,9 @@ export default class extends Controller {
       const stroke = marker.color || "#b91c1c"
       const fill = marker.fillColor || marker.color || "#ef4444"
       const isSquare = marker.shape === "square"
+      const hasNumber = marker.number !== undefined && marker.number !== null && marker.number !== ""
 
-      const layer = isSquare ? this.squareLayer(lat, lng, stroke, fill) : L.circleMarker([lat, lng], {
+      const layer = isSquare ? this.squareLayer(lat, lng, stroke, fill) : hasNumber ? this.numberedMarker(marker, lat, lng, stroke, fill) : L.circleMarker([lat, lng], {
         radius: this.interactiveValue ? 12 : 7,
         color: stroke,
         weight: 2,
@@ -236,10 +237,6 @@ export default class extends Controller {
 
       layer.addTo(this.layerGroup)
       statusLayers.push(layer)
-      if (marker.permanentLabel) {
-        const labelLayer = this.addMarkerLabel(marker, lat, lng)
-        if (labelLayer) statusLayers.push(labelLayer)
-      }
       if (!isSquare && marker.id !== undefined && marker.id !== null) {
         this.markerLayers.set(String(marker.id), layer)
       }
@@ -603,50 +600,11 @@ export default class extends Controller {
       })
     }).addTo(this.layerGroup)
 
-    this.mapLabels.push({
+    this.polygonLabels.push({
       marker,
-      badge,
       text,
-      anchor: L.latLng(lat, lng),
-      placement: "center"
+      anchor: L.latLng(lat, lng)
     })
-  }
-
-  // Permanent text next to a marker, such as a pickup street address on the
-  // printed route report. It stays out of the pointer flow and is positioned
-  // to the right of the marker until separateLabels() moves overlapping
-  // labels apart.
-  addMarkerLabel(data, lat, lng) {
-    const text = data.label ?? data.name
-    if (text === undefined || text === null || String(text).trim() === "") return null
-
-    const badge = document.createElement("span")
-    badge.className = "pickup-marker-label pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded-full border border-line bg-surface px-2 py-0.5 text-[0.75rem] font-semibold leading-none text-ink shadow-xs dark:border-line-dark dark:bg-surface-dark dark:text-ink-dark"
-    badge.style.transform = "translate(12px, -50%)"
-    badge.textContent = String(text)
-    if (data.id !== undefined && data.id !== null) badge.dataset.markerId = String(data.id)
-
-    const marker = L.marker([ lat, lng ], {
-      interactive: false,
-      keyboard: false,
-      zIndexOffset: 100,
-      icon: L.divIcon({
-        className: "pickup-marker-label-icon",
-        html: badge,
-        iconSize: [ 0, 0 ],
-        iconAnchor: [ 0, 0 ]
-      })
-    }).addTo(this.layerGroup)
-
-    this.mapLabels.push({
-      marker,
-      badge,
-      text: String(text),
-      anchor: L.latLng(lat, lng),
-      placement: "right"
-    })
-
-    return marker
   }
 
   // Prefer the interior point farthest from the boundary so a concave route
@@ -745,28 +703,24 @@ export default class extends Controller {
   }
 
   // Shift overlapping names apart in screen space, then convert back to
-  // coordinates. Each pass starts from the label's map anchor so a resize
-  // does not keep pushing labels farther away.
-  separateLabels() {
-    if (!this.map || !this.mapLabels || this.mapLabels.length === 0) return
+  // coordinates. Each pass starts from the polygon anchor so a resize does
+  // not keep pushing labels farther away.
+  separatePolygonLabels() {
+    if (!this.map || !this.polygonLabels || this.polygonLabels.length < 2) return
 
     const size = this.map.getSize()
-    const boxes = this.mapLabels.map((entry) => {
+    const boxes = this.polygonLabels.map((entry) => {
       entry.marker.setLatLng(entry.anchor)
-      const badge = entry.badge || entry.marker.getElement()?.querySelector(".route-polygon-label")
+      const badge = entry.marker.getElement()?.querySelector(".route-polygon-label")
       const width = badge?.offsetWidth || Math.ceil(entry.text.length * 7.2) + 16
       const height = badge?.offsetHeight || 18
       const projected = this.map.latLngToContainerPoint(entry.anchor)
-      const offsetX = entry.placement === "right" ? 12 : -(width / 2)
-      const offsetY = -(height / 2)
       return {
         entry,
         width,
         height,
-        offsetX,
-        offsetY,
-        x: projected.x + offsetX,
-        y: projected.y + offsetY
+        x: projected.x - (width / 2),
+        y: projected.y - (height / 2)
       }
     })
 
@@ -800,9 +754,9 @@ export default class extends Controller {
 
     boxes.forEach((box) => {
       const pad = 4
-      box.x = Math.min(Math.max(box.x, pad), Math.max(pad, size.x - box.width - pad))
-      box.y = Math.min(Math.max(box.y, pad), Math.max(pad, size.y - box.height - pad))
-      box.entry.marker.setLatLng(this.map.containerPointToLatLng([ box.x - box.offsetX, box.y - box.offsetY ]))
+      const x = Math.min(Math.max(box.x, pad), Math.max(pad, size.x - box.width - pad))
+      const y = Math.min(Math.max(box.y, pad), Math.max(pad, size.y - box.height - pad))
+      box.entry.marker.setLatLng(this.map.containerPointToLatLng([ x + (box.width / 2), y + (box.height / 2) ]))
     })
   }
 
@@ -834,6 +788,41 @@ export default class extends Controller {
     if (!Number.isFinite(number)) return ""
 
     return number.toFixed(6).replace(/\.?0+$/, "")
+  }
+
+  // Numbered pickup markers for the printed route report. The number sits in
+  // the circular marker itself so dense routes stay readable without permanent
+  // text labels.
+  numberedMarker(data, lat, lng, stroke, fill) {
+    const number = String(data.number)
+    const size = number.length >= 4 ? 38 : number.length === 3 ? 32 : 26
+    const badge = document.createElement("span")
+    badge.className = "pickup-number-marker"
+    badge.style.display = "flex"
+    badge.style.alignItems = "center"
+    badge.style.justifyContent = "center"
+    badge.style.width = `${size}px`
+    badge.style.height = `${size}px`
+    badge.style.border = `2px solid ${stroke}`
+    badge.style.borderRadius = "9999px"
+    badge.style.background = fill
+    badge.style.color = "#fefdfa"
+    badge.style.fontSize = "12px"
+    badge.style.fontWeight = "600"
+    badge.style.lineHeight = "1"
+    badge.style.boxSizing = "border-box"
+    badge.textContent = number
+    if (data.id !== undefined && data.id !== null) badge.dataset.markerId = String(data.id)
+
+    return L.marker([ lat, lng ], {
+      keyboard: false,
+      icon: L.divIcon({
+        className: "pickup-number-marker-icon",
+        html: badge,
+        iconSize: [ size, size ],
+        iconAnchor: [ size / 2, size / 2 ]
+      })
+    })
   }
 
   // Locations render as fixed-size squares so they are visually distinct from

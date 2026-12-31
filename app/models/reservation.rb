@@ -252,6 +252,27 @@ class Reservation < ApplicationRecord
   scope :pickup_reminder_pending, -> { active.where(pickup_reminder_email_sent_at: nil) }
   scope :pickup_reminder_eligible, -> { pickup_reminder_pending }
   scope :pickup_reminder_unsent, -> { pickup_reminder_pending }
+
+  # Counts for the pickup reminder campaign across active reservations
+  # (Routing and Pending Pickup).
+  def self.pickup_reminder_counts
+    total = active.count
+    pending = pickup_reminder_pending.count
+
+    { total: total, sent: total - pending, pending: pending }
+  end
+
+  # :sent when every active reservation has been reminded, :in_progress when
+  # some have been sent, :not_started before any send, and :no_reservations
+  # when there are no active reservations to remind.
+  def self.pickup_reminder_status
+    counts = pickup_reminder_counts
+    return :no_reservations if counts[:total].zero?
+    return :sent if counts[:pending].zero?
+    return :in_progress if counts[:sent].positive?
+
+    :not_started
+  end
   scope :not_active, -> { where.not(status: [ "routing", "pending_pickup" ]) }
   scope :pickup, -> { where(status: [ "pending_pickup", "missing" ]) }
   scope :routing_ready, -> {

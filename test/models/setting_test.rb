@@ -35,6 +35,70 @@ class SettingTest < ActiveSupport::TestCase
     assert_equal "Pacific Time (US & Canada)", setting.time_zone
   end
 
+
+  test "event details status checks the minimum required site and event details" do
+    setting = Setting.instance
+
+    setting.update!(site_url: nil)
+    assert_equal :incomplete, setting.event_details_status
+    assert_includes setting.missing_event_site_details.map { |item| item[:attribute] }, :site_url
+
+    setting.update!(site_url: "https://example.com")
+    assert_equal :complete, setting.event_details_status
+    assert_empty setting.missing_event_site_details
+  end
+
+  test "reservations status reflects the reservations toggle" do
+    setting = Setting.instance
+
+    setting.update!(is_reservations_open: true)
+    assert_equal :enabled, setting.reservations_status
+
+    setting.update!(is_reservations_open: false)
+    assert_equal :disabled, setting.reservations_status
+  end
+
+  test "pickup details status requires the portal password and pickup setup records" do
+    setting = Setting.instance
+
+    setting.update!(driver_secret_key: nil)
+    assert_equal :incomplete, setting.pickup_details_status
+    assert_includes setting.missing_pickup_details.map { |item| item[:key] }, :driver_secret_key
+
+    setting.update!(driver_secret_key: "driver-secret")
+    assert_equal :ready, setting.pickup_details_status
+    assert_empty setting.missing_pickup_details
+
+    Zone.delete_all
+    assert_equal :incomplete, setting.pickup_details_status
+    assert_includes setting.missing_pickup_details.map { |item| item[:key] }, :zones
+  end
+
+  test "pickups status reflects the pickups portal toggle" do
+    setting = Setting.instance
+
+    setting.update!(is_pickups_site_enabled: true)
+    assert_equal :enabled, setting.pickups_status
+
+    setting.update!(is_pickups_site_enabled: false)
+    assert_equal :disabled, setting.pickups_status
+  end
+
+  test "disable reservations status is closed, due once pickups commence, or open" do
+    setting = Setting.instance
+
+    setting.update!(is_reservations_open: false)
+    assert_equal :closed, setting.disable_reservations_status
+
+    setting.update!(is_reservations_open: true, event_pickup_start: 1.hour.ago)
+    assert setting.pickups_commenced?
+    assert_equal :due, setting.disable_reservations_status
+
+    setting.update!(event_pickup_start: 1.hour.from_now)
+    assert_not setting.pickups_commenced?
+    assert_equal :open, setting.disable_reservations_status
+  end
+
   test "sms_configured? requires all twilio credentials" do
     setting = Setting.instance
     setting.update(twilio_account_sid: nil, twilio_auth_token: nil, twilio_from_number: nil)

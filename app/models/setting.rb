@@ -310,6 +310,53 @@ class Setting < ApplicationRecord
     missing_required_settings.empty?
   end
 
+  # Minimum site and event details required before an event can run. Feature
+  # integration settings (email, SMS, donations, routing) are checked separately.
+  def missing_event_site_details
+    REQUIRED_SETTINGS.select { |item| public_send(item[:attribute]).blank? }
+  end
+
+  def event_details_status
+    missing_event_site_details.empty? ? :complete : :incomplete
+  end
+
+  def reservations_status
+    is_reservations_open? ? :enabled : :disabled
+  end
+
+  # Minimum information the Pickups Portal needs before it can be enabled:
+  # the shared driver password plus at least one zone, route, and driver.
+  def missing_pickup_details
+    missing = []
+    missing << { key: :driver_secret_key, label: "Pickups Portal Password" } if driver_secret_key.blank?
+    missing << { key: :zones, label: "Zone" } unless Zone.exists?
+    missing << { key: :routes, label: "Route" } unless Route.exists?
+    missing << { key: :drivers, label: "Driver" } unless Driver.exists?
+    missing
+  end
+
+  def pickup_details_status
+    missing_pickup_details.empty? ? :ready : :incomplete
+  end
+
+  def pickups_status
+    is_pickups_site_enabled? ? :enabled : :disabled
+  end
+
+  # Pickups begin at the configured event pickup start time.
+  def pickups_commenced?(now = Time.current)
+    event_pickup_start.present? && now >= event_pickup_start
+  end
+
+  # :closed when reservations are already off, :due when pickups have started
+  # and the site is still accepting reservations, otherwise :open.
+  def disable_reservations_status(now = Time.current)
+    return :closed unless is_reservations_open?
+    return :due if pickups_commenced?(now)
+
+    :open
+  end
+
   def sms_quick_response_list
     sms_quick_responses.to_s.split("\n").map(&:strip).reject(&:blank?)
   end

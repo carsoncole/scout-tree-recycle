@@ -1,0 +1,121 @@
+<%= content_for :title, "Event Progress" %>
+<%= render "admin/shared/page_header",
+           title: "Event Progress",
+           description: "Follow the steps for running a tree recycling event, from setup through pickup day. Each step shows its current status and links to where to take action." do %>
+  <%= link_to "Settings", admin_settings_path, class: admin_button_class(variant: :secondary) %>
+<% end %>
+
+<div class="flex flex-col gap-6">
+  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark" id="event-progress-summary" aria-labelledby="event-progress-summary-title">
+    <div class="admin-panel-body">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="admin-eyebrow text-sage-deep dark:text-sage-deep-dark">Running the event</p>
+          <h2 id="event-progress-summary-title" class="admin-panel-title text-ink dark:text-ink-dark">
+            <%= pluralize(@progress.completed_count, "step") %> of <%= @progress.total_count %> complete
+          </h2>
+          <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">
+            The next step is highlighted in the diagram below.
+          </p>
+        </div>
+        <span class="<%= admin_badge_class(@progress.next_step ? "info" : "positive") %>">
+          <%= @progress.progress_percent %>% complete
+        </span>
+      </div>
+
+      <div class="mt-4 h-2 w-full overflow-hidden rounded-full bg-stone dark:bg-stone-dark"
+           role="progressbar"
+           aria-label="Event progress"
+           aria-valuemin="0"
+           aria-valuemax="100"
+           aria-valuenow="<%= @progress.progress_percent %>">
+        <div class="h-full rounded-full bg-sage dark:bg-sage-dark" style="width: <%= @progress.progress_percent %>%"></div>
+      </div>
+
+      <% if (next_step = @progress.next_step) %>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-stone px-4 py-3 dark:border-line-dark dark:bg-stone-dark">
+          <p class="text-sm text-ink dark:text-ink-dark">
+            <span class="font-semibold">Next step:</span>
+            <%= next_step.title %> — <%= next_step.summary %>
+          </p>
+          <a href="#step-<%= next_step.key %>" class="<%= admin_link_class %>">Jump to step</a>
+        </div>
+      <% else %>
+        <div class="<%= admin_notice_class(:info) %> mt-4" role="status">
+          <div>
+            <p class="admin-notice-title">All steps complete</p>
+            <p>The event is set up and running. Review the steps below if anything changes.</p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark" id="event-progress-steps" aria-labelledby="event-progress-steps-title">
+    <div class="admin-panel-header border-line dark:border-line-dark">
+      <div>
+        <h2 id="event-progress-steps-title" class="admin-panel-title text-ink dark:text-ink-dark">Event steps</h2>
+        <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Work through the diagram from top to bottom.</p>
+      </div>
+    </div>
+
+    <div class="admin-panel-body">
+      <ol class="flex flex-col" aria-label="Event steps">
+        <% @progress.steps.each_with_index do |step, index| %>
+          <% tone = step.tone %>
+          <% next_step = step == @progress.next_step %>
+          <li class="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 pb-5 last:pb-0 sm:gap-4" id="step-<%= step.key %>" data-step="<%= step.key %>" data-status="<%= step.status %>">
+            <% unless index == @progress.steps.length - 1 %>
+              <span aria-hidden="true" class="absolute bottom-0 left-5 top-10 w-px -translate-x-1/2 <%= admin_event_step_line_class(tone) %>"></span>
+            <% end %>
+
+            <div class="relative z-10 flex justify-center">
+              <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-bold <%= admin_event_step_node_class(tone) %>"
+                    aria-hidden="true">
+                <% if step.complete? %>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="h-5 w-5">
+                    <path d="m5 12.5 4.2 4.2L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                <% else %>
+                  <%= index + 1 %>
+                <% end %>
+              </span>
+            </div>
+
+            <article class="admin-panel border p-4 sm:p-5 <%= admin_event_step_card_class(tone) %> <%= "ring-2 ring-sage/30 dark:ring-sage-dark/30" if next_step %>">
+              <header class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-base font-semibold leading-snug text-ink dark:text-ink-dark">
+                    <span class="sr-only">Step <%= index + 1 %>:</span>
+                    <%= step.title %>
+                  </h3>
+                  <p class="mt-1 text-sm text-ink-soft dark:text-ink-soft-dark"><%= step.description %></p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <% if next_step %>
+                    <span class="<%= admin_badge_class("accent") %>">Next step</span>
+                  <% end %>
+                  <span class="<%= admin_badge_class(admin_event_step_badge_variant(tone)) %>"><%= step.status_label %></span>
+                </div>
+              </header>
+
+              <p class="mt-3 text-sm font-medium text-ink dark:text-ink-dark"><%= step.summary %></p>
+
+              <% if step.actions.any? %>
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                  <% step.actions.each_with_index do |step_action, action_index| %>
+                    <% variant = action_index.zero? && !step.complete? ? "primary" : "secondary" %>
+                    <%= link_to step_action[:label], step_action[:path],
+                        class: admin_button_class(variant: variant, size: "small"),
+                        target: (step_action[:external] ? "_blank" : nil),
+                        rel: (step_action[:external] ? "noopener" : nil) %>
+                  <% end %>
+                </div>
+              <% end %>
+            </article>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </section>
+</div>

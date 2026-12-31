@@ -45,6 +45,7 @@ Rails.application.routes.draw do
     root to: "reservations#index"
     resource :session, only: [ :new, :create, :destroy ]
     resource :profile, only: [ :show, :update ]
+    resource :event_progress, only: [ :show ], controller: "event_progress"
     resources :reservations, except: [ :new, :create ] do
       collection do
         get :pickup_reminder_email

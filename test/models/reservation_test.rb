@@ -55,6 +55,23 @@ class ReservationTest < ActiveSupport::TestCase
     assert_not_includes eligible, reservations(:donation_1)
   end
 
+
+  test "pickup reminder status tracks not started, in progress, sent, and no active reservations" do
+    assert_equal :not_started, Reservation.pickup_reminder_status
+    counts = Reservation.pickup_reminder_counts
+    assert_equal Reservation.active.count, counts[:total]
+    assert_equal counts[:total], counts[:sent] + counts[:pending]
+
+    reservations(:routing_1).update_column(:pickup_reminder_email_sent_at, Time.current)
+    assert_equal :in_progress, Reservation.pickup_reminder_status
+
+    Reservation.active.update_all(pickup_reminder_email_sent_at: Time.current)
+    assert_equal :sent, Reservation.pickup_reminder_status
+
+    Reservation.active.update_all(status: Reservation.statuses[:cancelled])
+    assert_equal :no_reservations, Reservation.pickup_reminder_status
+  end
+
   test "donation received is true only when a paid donation exists" do
     reservation = reservations(:pending_pickup_no_mobile)
     assert_not reservation.donation_received?

@@ -142,6 +142,37 @@ class ContactTest < ActiveSupport::TestCase
     assert_includes Contact.with_marketable_email_domain, allowed
   end
 
+
+  test "marketing email status tracks not started, in progress, sent, and no recipients" do
+    Contact.update_all(marketing_1_email_sent_at: nil, marketing_2_email_sent_at: nil, is_unsubscribed_from_marketing: false)
+
+    assert_equal :not_started, Contact.marketing_email_1_status
+
+    contacts(:full).update!(marketing_1_email_sent_at: Time.current)
+    assert_equal :in_progress, Contact.marketing_email_1_status
+    counts = Contact.marketing_email_counts(1)
+    assert_equal contacts(:full).email, Contact.marketing_subscribed.where.not(marketing_1_email_sent_at: nil).first.email
+    assert_equal counts[:total], counts[:sent] + counts[:pending]
+    assert counts[:sent].positive?
+    assert counts[:pending].positive?
+
+    Contact.marketing_subscribed.with_marketable_email_domain.update_all(marketing_1_email_sent_at: Time.current)
+    assert_equal :sent, Contact.marketing_email_1_status
+
+    Contact.update_all(is_unsubscribed_from_marketing: true)
+    assert_equal :no_recipients, Contact.marketing_email_2_status
+  end
+
+  test "marketing email status only counts subscribed contacts with marketable domains" do
+    Contact.update_all(marketing_1_email_sent_at: Time.current)
+    Contact.create!(name: "Blocked", email: "blocked@orn.example")
+    unsubscribed = contacts(:full)
+    unsubscribed.update!(email: "unsubscribed@valid.org", is_unsubscribed_from_marketing: true, marketing_1_email_sent_at: nil)
+
+    assert_equal :sent, Contact.marketing_email_1_status
+    assert_equal 2, Contact.marketing_email_counts(1)[:total]
+  end
+
   test "is subscribed to marketing by default" do
     contact = Contact.create!(name: "New Contact", email: "new-contact@example.com")
     assert_not contact.is_unsubscribed_from_marketing?

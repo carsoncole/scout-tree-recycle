@@ -1,7 +1,7 @@
 module AdminHelper
   # Top-nav groups. Each entry is [label, [controller names]].
   ADMIN_NAV_GROUPS = {
-    "Operations" => %w[reservations pickups pickup_reservations pickup_locations donations analytics sms received_emails outbound_emails replies marketing marketing_email_templates marketing_images reservation_email_templates contacts],
+    "Operations" => %w[event_progress reservations pickups pickup_reservations pickup_locations donations analytics sms received_emails outbound_emails replies marketing marketing_email_templates marketing_images reservation_email_templates contacts],
     "System" => %w[settings configuration drivers routes zones locations users notes thanks logs data operations]
   }.freeze
 
@@ -341,6 +341,50 @@ module AdminHelper
     }.fetch(status.to_s, "neutral")
 
     admin_badge_class(variant)
+  end
+
+  ADMIN_EVENT_STEP_NODE_CLASSES = {
+    "complete" => "border-sage bg-sage text-surface dark:border-sage-dark dark:bg-sage-dark dark:text-page-dark",
+    "in_progress" => "border-info bg-info-bg text-info dark:border-info-dark dark:bg-info-bg-dark dark:text-info-dark",
+    "attention" => "border-warning bg-warning-badge text-warning-badge-text dark:border-warning-dark dark:bg-warning-badge-dark dark:text-warning-badge-text-dark",
+    "pending" => "border-line-strong bg-stone text-muted dark:border-line-strong-dark dark:bg-stone-dark dark:text-muted-dark"
+  }.freeze
+
+  ADMIN_EVENT_STEP_LINE_CLASSES = {
+    "complete" => "bg-sage dark:bg-sage-dark",
+    "in_progress" => "bg-info dark:bg-info-dark",
+    "attention" => "bg-warning dark:bg-warning-dark",
+    "pending" => "bg-line-strong dark:bg-line-strong-dark"
+  }.freeze
+
+  ADMIN_EVENT_STEP_CARD_CLASSES = {
+    "complete" => "border-line dark:border-line-dark",
+    "in_progress" => "border-info dark:border-info-dark",
+    "attention" => "border-warning dark:border-warning-dark",
+    "pending" => "border-line dark:border-line-dark"
+  }.freeze
+
+  ADMIN_EVENT_STEP_BADGE_VARIANTS = {
+    "complete" => "positive",
+    "in_progress" => "info",
+    "attention" => "warning",
+    "pending" => "neutral"
+  }.freeze
+
+  def admin_event_step_node_class(tone)
+    ADMIN_EVENT_STEP_NODE_CLASSES.fetch(tone.to_s, ADMIN_EVENT_STEP_NODE_CLASSES["pending"])
+  end
+
+  def admin_event_step_line_class(tone)
+    ADMIN_EVENT_STEP_LINE_CLASSES.fetch(tone.to_s, ADMIN_EVENT_STEP_LINE_CLASSES["pending"])
+  end
+
+  def admin_event_step_card_class(tone)
+    ADMIN_EVENT_STEP_CARD_CLASSES.fetch(tone.to_s, ADMIN_EVENT_STEP_CARD_CLASSES["pending"])
+  end
+
+  def admin_event_step_badge_variant(tone)
+    ADMIN_EVENT_STEP_BADGE_VARIANTS.fetch(tone.to_s, "neutral")
   end
 
   # [label, value] pairs for the reservation lifecycle stages shown on the

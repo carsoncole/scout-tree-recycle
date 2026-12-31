@@ -115,6 +115,39 @@ class Contact < ApplicationRecord
     Contact.update_all(marketing_1_email_sent_at: nil, marketing_2_email_sent_at: nil)
   end
 
+  # Counts for one marketing campaign across contacts the send job would email:
+  # subscribed contacts with a marketable (non-test) email domain.
+  def self.marketing_email_counts(marketing_email)
+    column = MARKETING_EMAIL_COLUMNS[marketing_email.to_i]
+    return { total: 0, sent: 0, pending: 0 } unless column
+
+    scope = marketing_subscribed.with_marketable_email_domain
+    total = scope.count
+    sent = scope.where.not(column => nil).count
+
+    { total: total, sent: sent, pending: total - sent }
+  end
+
+  # :sent when every eligible contact has the sent date, :in_progress when
+  # some have been sent and some remain, :not_started before any send, and
+  # :no_recipients when nobody is eligible.
+  def self.marketing_email_status(marketing_email)
+    counts = marketing_email_counts(marketing_email)
+    return :no_recipients if counts[:total].zero?
+    return :sent if counts[:pending].zero?
+    return :in_progress if counts[:sent].positive?
+
+    :not_started
+  end
+
+  def self.marketing_email_1_status
+    marketing_email_status(1)
+  end
+
+  def self.marketing_email_2_status
+    marketing_email_status(2)
+  end
+
   def self.to_csv
     require "csv"
 

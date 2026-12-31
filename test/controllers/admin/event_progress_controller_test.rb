@@ -19,6 +19,7 @@ class Admin::EventProgressControllerTest < ActionDispatch::IntegrationTest
     assert_select "li[data-step='marketing_email_1']", text: /Send marketing email 1/
     assert_select "li[data-step='marketing_email_2']", text: /Send marketing email 2/
     assert_select "li[data-step='pickup_reminder']", text: /Send pickup reminder email/
+    assert_select "li[data-step='pickup_reminder'] .admin-badge", text: /Opens/
     assert_select "li[data-step='pickup_details']", text: /Confirm pickup site details/
     assert_select "li[data-step='pickups']", text: /Enable pickups/
     assert_select "li[data-step='disable_reservations']", text: /Disable reservations/

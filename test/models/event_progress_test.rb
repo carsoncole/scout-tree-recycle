@@ -68,6 +68,40 @@ class EventProgressTest < ActiveSupport::TestCase
     assert_includes step.actions.map { |item| item[:path] }, pickup_reminder_email_admin_reservations_path
   end
 
+  test "pickup reminder step waits until three days before pickups begin" do
+    @setting.update!(event_pickup_start: 10.days.from_now)
+    step = EventProgress.new(@setting).steps.find { |item| item.key == :pickup_reminder }
+
+    assert_equal :scheduled, step.status
+    assert_equal :pending, step.tone
+    assert_not step.actionable?
+    assert_match(/Opens .*3 days before pickups begin/, step.summary)
+    assert_match(/3 days before pickups begin/, step.description)
+    assert_includes step.actions.map { |item| item[:path] }, pickup_reminder_email_admin_reservations_path
+  end
+
+  test "pickup reminder step is active inside the three-day window" do
+    @setting.update!(event_pickup_start: 2.days.from_now)
+    step = EventProgress.new(@setting).steps.find { |item| item.key == :pickup_reminder }
+
+    assert_equal :not_started, step.status
+    assert step.actionable?
+    assert_equal "Not started", step.status_label
+    assert_match(/active reservations waiting/, step.summary)
+    assert_match(/3 days before pickups begin/, step.description)
+  end
+
+  test "scheduled pickup reminder is not the next step" do
+    @setting.update!(site_url: "https://example.com", event_pickup_start: 10.days.from_now)
+    Contact.marketing_subscribed.with_marketable_email_domain.update_all(marketing_1_email_sent_at: Time.current, marketing_2_email_sent_at: Time.current)
+
+    progress = EventProgress.new(@setting)
+    reminder = progress.steps.find { |step| step.key == :pickup_reminder }
+
+    assert_not_equal reminder, progress.next_step
+    assert_equal reminder, progress.waiting_step
+  end
+
   test "pickup details step reports missing portal password and setup items" do
     @setting.update!(driver_secret_key: nil)
     step = EventProgress.new(@setting).steps.find { |item| item.key == :pickup_details }

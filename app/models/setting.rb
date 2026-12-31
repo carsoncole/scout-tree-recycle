@@ -17,6 +17,7 @@ class Setting < ApplicationRecord
   DEFAULT_EMAIL_SEND_INTERVAL = 0.5
   DEFAULT_MARKETING_COOLDOWN_DAYS = 7
   DEFAULT_RETENTION_MONTHS = 24
+  PICKUP_REMINDER_LEAD_DAYS = 3
   DEFAULT_ABOUT_EVENT_DESCRIPTION = "This is a community event where we collect trees and recycle them into mulch. It's an important fundraiser for our organization, and the proceeds go towards supporting us."
   DEFAULT_PICKUP_INSTRUCTIONS = "To prepare your tree for pick-up, remove all decorations and tinsel from your tree. Prior to pickup, place your tree in a visible location at the curb or where you indicated to us in your reservation. Your tree will be collected and recycled into mulch. We cannot take wreaths, flocked trees, or artificial trees. If we can not find your tree, we will try contacting you by SMS or phone call to make arrangements to attempt another pick-up."
   DEFAULT_THANK_YOU_MESSAGE = "We want to say thank you to our community and to the supporters who make this fundraiser possible. Their generosity supports our Scouting program and the environment."
@@ -346,6 +347,19 @@ class Setting < ApplicationRecord
   # Pickups begin at the configured event pickup start time.
   def pickups_commenced?(now = Time.current)
     event_pickup_start.present? && now >= event_pickup_start
+  end
+
+  # Pickup reminders open three days before pickups begin so they are not sent
+  # too early.
+  def pickup_reminder_send_starts_at
+    return unless event_pickup_start
+
+    event_pickup_start - PICKUP_REMINDER_LEAD_DAYS.days
+  end
+
+  def pickup_reminder_active?(now = Time.current)
+    starts_at = pickup_reminder_send_starts_at
+    starts_at.present? && now >= starts_at
   end
 
   # :closed when reservations are already off, :due when pickups have started

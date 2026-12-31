@@ -3,11 +3,15 @@
 # Contact, or Reservation) and adds the links an organizer needs to act.
 class EventProgress
   Step = Struct.new(
-    :key, :title, :description, :status, :tone, :status_label, :summary, :actions,
+    :key, :title, :description, :status, :tone, :status_label, :summary, :actions, :available,
     keyword_init: true
   ) do
     def complete?
       tone == :complete
+    end
+
+    def actionable?
+      !complete? && available != false
     end
   end
 
@@ -42,9 +46,14 @@ class EventProgress
     (completed_count.to_f / total_count * 100).round
   end
 
-  # First step that still needs attention, or nil when every step is complete.
+  # First step that still needs attention and is available to act on.
   def next_step
-    steps.find { |step| !step.complete? }
+    steps.find(&:actionable?)
+  end
+
+  # First incomplete step that is waiting for its scheduled window.
+  def waiting_step
+    steps.find { |step| !step.complete? && !step.actionable? }
   end
 
   private
@@ -129,6 +138,31 @@ class EventProgress
     total = counts[:total]
     sent = counts[:sent]
     pending = counts[:pending]
+    actions = [
+      action("Open pickup reminder emails", pickup_reminder_email_admin_reservations_path),
+      action("View reservations", admin_reservations_path)
+    ]
+
+    if status == :not_started && !@setting.pickup_reminder_active? && !@setting.pickups_commenced?
+      starts_at = @setting.pickup_reminder_send_starts_at
+      scheduled_summary = if starts_at
+        "Opens 3 days before pickups begin on #{starts_at.in_time_zone.strftime('%b %-d, %-l:%M %p')}. #{total} active reservations are waiting."
+      else
+        "Set the event pickup start time to schedule pickup reminders 3 days before pickups begin."
+      end
+
+      return build_step(
+        key: :pickup_reminder,
+        title: "Send pickup reminder email",
+        description: "Remind active reservation holders about pickup details and tree preparation #{Setting::PICKUP_REMINDER_LEAD_DAYS} days before pickups begin.",
+        status: :scheduled,
+        tone: :pending,
+        status_label: starts_at ? "Opens #{starts_at.in_time_zone.strftime('%b %-d')}" : "Not scheduled",
+        summary: scheduled_summary,
+        actions: actions,
+        available: false
+      )
+    end
 
     summary = if total.zero?
       "No active reservations are waiting for a pickup reminder."
@@ -143,15 +177,12 @@ class EventProgress
     build_step(
       key: :pickup_reminder,
       title: "Send pickup reminder email",
-      description: "Remind active reservation holders about pickup details and tree preparation.",
+      description: "Remind active reservation holders about pickup details and tree preparation #{Setting::PICKUP_REMINDER_LEAD_DAYS} days before pickups begin.",
       status: status,
       tone: reminder_status_tone(status),
       status_label: reminder_status_label(status),
       summary: summary,
-      actions: [
-        action("Open pickup reminder emails", pickup_reminder_email_admin_reservations_path),
-        action("View reservations", admin_reservations_path)
-      ]
+      actions: actions
     )
   end
 

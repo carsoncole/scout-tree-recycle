@@ -99,6 +99,17 @@ class SettingTest < ActiveSupport::TestCase
     assert_equal :open, setting.disable_reservations_status
   end
 
+  test "pickup reminders become active three days before pickups begin" do
+    setting = Setting.instance
+    pickup_start = Time.zone.parse("2026-12-20 08:00")
+    setting.update!(event_pickup_start: pickup_start)
+
+    assert_equal Time.zone.parse("2026-12-17 08:00"), setting.pickup_reminder_send_starts_at
+    assert_not setting.pickup_reminder_active?(Time.zone.parse("2026-12-17 07:59"))
+    assert setting.pickup_reminder_active?(Time.zone.parse("2026-12-17 08:00"))
+    assert setting.pickup_reminder_active?(Time.zone.parse("2026-12-19 12:00"))
+  end
+
   test "sms_configured? requires all twilio credentials" do
     setting = Setting.instance
     setting.update(twilio_account_sid: nil, twilio_auth_token: nil, twilio_from_number: nil)

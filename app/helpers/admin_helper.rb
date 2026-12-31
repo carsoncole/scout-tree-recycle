@@ -371,6 +371,13 @@ module AdminHelper
     "pending" => "neutral"
   }.freeze
 
+  ADMIN_EVENT_STEP_SUMMARY_CLASSES = {
+    "complete" => "border-l-positive bg-positive-bg dark:border-l-positive-dark dark:bg-positive-bg-dark",
+    "in_progress" => "border-l-info bg-info-bg dark:border-l-info-dark dark:bg-info-bg-dark",
+    "attention" => "border-l-warning bg-warning-bg dark:border-l-warning-dark dark:bg-warning-bg-dark",
+    "pending" => "border-l-line-strong bg-stone dark:border-l-line-strong-dark dark:bg-stone-dark"
+  }.freeze
+
   def admin_event_step_node_class(tone)
     ADMIN_EVENT_STEP_NODE_CLASSES.fetch(tone.to_s, ADMIN_EVENT_STEP_NODE_CLASSES["pending"])
   end
@@ -385,6 +392,11 @@ module AdminHelper
 
   def admin_event_step_badge_variant(tone)
     ADMIN_EVENT_STEP_BADGE_VARIANTS.fetch(tone.to_s, "neutral")
+  end
+
+  def admin_event_step_summary_class(tone)
+    colors = ADMIN_EVENT_STEP_SUMMARY_CLASSES.fetch(tone.to_s, ADMIN_EVENT_STEP_SUMMARY_CLASSES["pending"])
+    "rounded-r-md border-l-[3px] px-3 py-2 text-base font-semibold leading-snug text-ink dark:text-ink-dark #{colors}"
   end
 
   # [label, value] pairs for the reservation lifecycle stages shown on the

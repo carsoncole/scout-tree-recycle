@@ -5,7 +5,7 @@
   <%= link_to "Edit Contact", edit_admin_contact_path(@contact), class: admin_button_class %>
 <% end %>
 
-<div class="admin-container--narrow admin-container--flush">
+<div class="flex flex-col gap-6">
   <section class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark">
     <div class="admin-panel-header border-line dark:border-line-dark">
       <div>
@@ -69,7 +69,5 @@
     </div>
   </section>
 
-  <div class="mt-6">
-    <%= render "admin/mails/correspondence", record: @contact %>
-  </div>
+  <%= render "admin/mails/correspondence", record: @contact %>
 </div>

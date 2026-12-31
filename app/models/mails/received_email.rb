@@ -1,6 +1,7 @@
 module Mails
   class ReceivedEmail < ApplicationRecord
     include Mails::Linkable
+    include Mails::Threadable
 
     belongs_to :inbound_email, class_name: "ActionMailbox::InboundEmail"
     belongs_to :reservation, optional: true
@@ -60,6 +61,7 @@ module Mails
         to_addresses: Array(mail.to).compact.join(", "),
         subject: mail.subject,
         in_reply_to: Mails::MessageId.normalize(mail.in_reply_to),
+        references_header: Mails::MessageId.bracket_list(mail.references).presence,
         received_at: mail.date || inbound_email.created_at || Time.current,
         **links_for(mail)
       )
@@ -68,7 +70,7 @@ module Mails
     end
 
     def self.links_for(mail)
-      parent = parent_outbound_for(mail)
+      parent = Mails::Threading.find_parent(in_reply_to: mail.in_reply_to, references: mail.references)
       if parent && (parent.reservation_id.present? || parent.contact_id.present?)
         { reservation_id: parent.reservation_id, contact_id: parent.contact_id }
       else
@@ -77,10 +79,8 @@ module Mails
     end
 
     def self.parent_outbound_for(mail)
-      token = Mails::MessageId.normalize(mail.in_reply_to)
-      return if token.blank?
-
-      Mails::OutboundEmail.find_by(message_id: token)
+      parent = Mails::Threading.find_parent(in_reply_to: mail.in_reply_to, references: mail.references)
+      parent if parent.is_a?(Mails::OutboundEmail)
     end
 
     def corresponded_at
@@ -92,7 +92,11 @@ module Mails
     end
 
     def type_label
-      in_reply_to.present? ? "Reply" : "Received"
+      reply? ? "Reply" : "Received"
+    end
+
+    def reply?
+      in_reply_to.present? || references_header.present?
     end
 
     # Opening the message page marks it read. The inbox can set it back.
@@ -105,9 +109,14 @@ module Mails
     end
 
     def parent_outbound
-      return if in_reply_to.blank?
+      parent = parent_email
+      parent if parent.is_a?(Mails::OutboundEmail)
+    end
 
-      Mails::OutboundEmail.find_by(message_id: in_reply_to)
+    def reply_emails
+      sent = outbound_emails.to_a
+      received = Mails::Threading.received_replies_to(message_id).reject { |email| email.id == id }
+      (sent + received).uniq.sort_by { |email| email.corresponded_at || Time.zone.at(0) }
     end
 
     def reply_address

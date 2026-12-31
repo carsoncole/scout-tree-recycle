@@ -65,6 +65,67 @@ class Mails::ReceivedEmailTest < ActiveSupport::TestCase
     assert_equal contacts(:name_and_email).id, received.contact_id
   end
 
+  test "a reply without In-Reply-To finds its parent through References" do
+    parent = Mails::OutboundEmail.create!(
+      message_id: "referenced-parent@example.com",
+      from_address: "example@example.com",
+      to_addresses: "trip.wilson@example.com",
+      subject: "Earlier note",
+      sent_at: Time.current,
+      full_copy: true,
+      reservation: reservations(:picked_up_1)
+    )
+
+    received = receive_from(
+      "trip.wilson@example.com",
+      message_id: "references-reply@example.com",
+      references: "<older-thread@example.com> <referenced-parent@example.com>"
+    )
+
+    assert received.reply?
+    assert_equal "Reply", received.type_label
+    assert_equal "<older-thread@example.com> <referenced-parent@example.com>", received.references_header
+    assert_equal parent, received.parent_email
+    assert_equal parent.reservation_id, received.reservation_id
+  end
+
+  test "a reply to a received email links to that message" do
+    parent = receive_from("trip.wilson@example.com", message_id: "received-parent@example.com")
+    parent.update!(reservation: reservations(:reservation_form_minimum), contact: contacts(:full))
+
+    received = receive_from(
+      "trip.wilson@example.com",
+      message_id: "received-reply@example.com",
+      in_reply_to: "<received-parent@example.com>"
+    )
+
+    assert_equal parent, received.parent_email
+    assert_nil received.parent_outbound
+    assert_equal parent.reservation_id, received.reservation_id
+    assert_equal parent.contact_id, received.contact_id
+    assert_includes parent.reply_emails, received
+  end
+
+  test "message id matching ignores case" do
+    parent = Mails::OutboundEmail.create!(
+      message_id: "Mixed-Case-Parent@Example.com",
+      from_address: "example@example.com",
+      to_addresses: "trip.wilson@example.com",
+      subject: "Earlier note",
+      sent_at: Time.current,
+      full_copy: false
+    )
+
+    received = receive_from(
+      "trip.wilson@example.com",
+      message_id: "case-reply@example.com",
+      in_reply_to: "<mixed-case-parent@example.com>"
+    )
+
+    assert_equal parent, received.parent_email
+    assert_includes parent.reply_emails, received
+  end
+
   test "recording the same inbound email twice keeps one row" do
     received = receive_from("trip.wilson@example.com", message_id: "once@example.com")
 
@@ -160,7 +221,7 @@ class Mails::ReceivedEmailTest < ActiveSupport::TestCase
 
   private
 
-  def receive_from(from, message_id:, in_reply_to: nil, to: "support@example.com")
+  def receive_from(from, message_id:, in_reply_to: nil, references: nil, to: "support@example.com")
     mail = Mail.new do
       from from
       to to
@@ -169,6 +230,7 @@ class Mails::ReceivedEmailTest < ActiveSupport::TestCase
       message_id "<#{message_id}>"
     end
     mail.in_reply_to = in_reply_to if in_reply_to
+    mail.references = references if references
     inbound = ActionMailbox::InboundEmail.create_and_extract_message_id!(mail.to_s, status: :processing)
     Mails::ReceivedEmail.record_inbound!(inbound)
   end

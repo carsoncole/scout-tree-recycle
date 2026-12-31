@@ -3,6 +3,7 @@ module Mails
     class NotSent < StandardError; end
 
     include Mails::Linkable
+    include Mails::Threadable
 
     belongs_to :reservation, optional: true
     belongs_to :contact, optional: true
@@ -70,6 +71,14 @@ module Mails
         title.present? &&
         !title.match?(/[\r\n]/) &&
         body.to_s.strip.present?
+    end
+
+    def parent_email
+      received_email || super
+    end
+
+    def reply_emails
+      Mails::Threading.received_replies_to(message_id)
     end
 
     def corresponded_at

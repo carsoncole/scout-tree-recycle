@@ -76,6 +76,63 @@ class Admin::MailsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a received reply shows the outbound message it replies to" do
+    sign_in
+    parent = Mails::OutboundEmail.create!(
+      message_id: "sent-parent@example.com",
+      from_address: "example@example.com",
+      to_addresses: "sender@example.com",
+      subject: "Earlier note",
+      sent_at: Time.current
+    )
+    received = receive_from("sender@example.com", in_reply_to: "<sent-parent@example.com>")
+
+    get admin_mail_received_email_url(received)
+    assert_response :success
+
+    assert_select ".admin-detail-label", text: "In reply to"
+    assert_select "a[href=?]", admin_mail_outbound_email_path(parent), text: "Earlier note"
+  end
+
+  test "a received reply shows a received message parent and reply chain" do
+    sign_in
+    parent = receive_from("sender@example.com", message_id: "<received-parent@example.com>", subject: "Original question")
+    reply = receive_from(
+      "sender@example.com",
+      in_reply_to: "<received-parent@example.com>",
+      references: "<received-parent@example.com>",
+      subject: "Re: Original question"
+    )
+
+    get admin_mail_received_email_url(reply)
+    assert_response :success
+    assert_select "a[href=?]", admin_mail_received_email_path(parent), text: "Original question"
+
+    get admin_mail_received_email_url(parent)
+    assert_response :success
+    assert_select ".admin-detail-label", text: "Replies"
+    assert_select "a[href=?]", admin_mail_received_email_path(reply), text: "Re: Original question"
+  end
+
+  test "a received reply can find its parent through References" do
+    sign_in
+    parent = Mails::OutboundEmail.create!(
+      message_id: "referenced-parent@example.com",
+      from_address: "example@example.com",
+      to_addresses: "sender@example.com",
+      subject: "Earlier note",
+      sent_at: Time.current
+    )
+    received = receive_from(
+      "sender@example.com",
+      references: "<older-thread@example.com> <referenced-parent@example.com>"
+    )
+
+    get admin_mail_received_email_url(received)
+    assert_response :success
+    assert_select "a[href=?]", admin_mail_outbound_email_path(parent), text: "Earlier note"
+  end
+
   test "opening a message marks it read and the inbox checkbox sets both states" do
     sign_in
     received = receive_from("reader@example.com")
@@ -287,13 +344,16 @@ class Admin::MailsControllerTest < ActionDispatch::IntegrationTest
     "##{ActionView::RecordIdentifier.dom_id(email)}"
   end
 
-  def receive_from(from, to: "support@example.com")
+  def receive_from(from, to: "support@example.com", message_id: nil, in_reply_to: nil, references: nil, subject: "Question")
     mail = Mail.new do
       from from
       to to
-      subject "Question"
+      subject subject
       body "Hello there"
     end
+    mail.message_id = message_id if message_id
+    mail.in_reply_to = in_reply_to if in_reply_to
+    mail.references = references if references
     inbound = ActionMailbox::InboundEmail.create_and_extract_message_id!(mail.to_s, status: :processing)
     ApplicationMailbox.route inbound
     Mails::ReceivedEmail.find_by!(inbound_email: inbound)

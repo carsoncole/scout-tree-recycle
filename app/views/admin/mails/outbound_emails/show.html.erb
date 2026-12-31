@@ -45,17 +45,32 @@
             <% end %>
           </dd>
         </div>
-        <% if @outbound_email.received_email %>
+        <% if (parent = @outbound_email.parent_email) %>
+          <% parent_path = parent.is_a?(Mails::ReceivedEmail) ? admin_mail_received_email_path(parent) : admin_mail_outbound_email_path(parent) %>
+          <% parent_label = parent.subject.presence || (parent.is_a?(Mails::ReceivedEmail) ? "Received email" : parent.message_id) %>
           <div class="admin-detail border-line dark:border-line-dark">
             <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">In reply to</dt>
             <dd class="admin-detail-value text-ink dark:text-ink-dark">
-              <%= link_to @outbound_email.received_email.subject.presence || "Received email", admin_mail_received_email_path(@outbound_email.received_email), class: admin_link_class %>
+              <%= link_to parent_label, parent_path, class: admin_link_class %>
             </dd>
           </div>
         <% elsif @outbound_email.in_reply_to.present? %>
           <div class="admin-detail border-line dark:border-line-dark">
             <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">In reply to</dt>
             <dd class="admin-detail-value text-ink dark:text-ink-dark"><%= @outbound_email.in_reply_to %></dd>
+          </div>
+        <% end %>
+        <% replies = @outbound_email.reply_emails %>
+        <% if replies.any? %>
+          <div class="admin-detail border-line dark:border-line-dark">
+            <dt class="admin-detail-label text-ink-soft dark:text-ink-soft-dark">Replies</dt>
+            <dd class="admin-detail-value text-ink dark:text-ink-dark">
+              <div class="flex flex-col gap-1">
+                <% replies.each do |reply| %>
+                  <%= link_to reply.subject.presence || "(no subject)", admin_mail_received_email_path(reply), class: admin_link_class %>
+                <% end %>
+              </div>
+            </dd>
           </div>
         <% end %>
       </dl>

@@ -134,15 +134,42 @@ class Admin::MailsTest < ApplicationSystemTestCase
     end
   end
 
+  test "an incoming reply links to the message it answers" do
+    parent = Mails::OutboundEmail.create!(
+      message_id: "system-parent@example.com",
+      from_address: "example@example.com",
+      to_addresses: "form.minimum@example.com",
+      subject: "Earlier note",
+      sent_at: Time.current
+    )
+    sign_in_as(users(:admin), true)
+    received = receive_from("form.minimum@example.com", in_reply_to: "<system-parent@example.com>")
+
+    visit admin_mail_received_email_path(received)
+    within ".admin-detail-list" do
+      assert_text(/In reply to/i)
+      click_link "Earlier note"
+    end
+    assert_current_path admin_mail_outbound_email_path(parent)
+
+    visit admin_mail_outbound_email_path(parent)
+    within ".admin-detail-list" do
+      assert_text(/Replies/i)
+      click_link "Where should I leave the tree?"
+    end
+    assert_current_path admin_mail_received_email_path(received)
+  end
+
   private
 
-  def receive_from(from)
+  def receive_from(from, in_reply_to: nil)
     mail = Mail.new do
       from from
       to "support@example.com"
       subject "Where should I leave the tree?"
       body "Where should I leave the tree?"
     end
+    mail.in_reply_to = in_reply_to if in_reply_to
     inbound = ActionMailbox::InboundEmail.create_and_extract_message_id!(mail.to_s, status: :processing)
     ApplicationMailbox.route inbound
     Mails::ReceivedEmail.find_by!(inbound_email: inbound)

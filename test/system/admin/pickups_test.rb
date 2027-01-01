@@ -67,11 +67,20 @@ class Admin::PickupsTest < ApplicationSystemTestCase
 
     within "#pending-overview" do
       assert_text "Pending by route"
+      assert_text "Still pending"
       assert_text "Zone 1"
       assert_text "Lower Manhattan"
       assert_no_text "Unrouted"
+      assert_no_text "Pickup just now"
       assert_selector "[data-route-id='#{routes(:one).id}'][role='progressbar'][aria-valuenow='2']"
       assert_selector "[data-route-id='#{routes(:two).id}'][role='progressbar'][aria-valuenow='1']"
+    end
+
+    within "#pending-route-#{routes(:one).id}" do
+      assert_text "2"
+      assert_text "PENDING"
+      assert_text "1 picked up"
+      assert_text "1 missing"
     end
   end
 

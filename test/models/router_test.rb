@@ -57,9 +57,10 @@ class RouterTest < ActiveSupport::TestCase
       reservation.route!
     end
 
-    assert_equal 1, streams.size
+    assert_equal 2, streams.size
     assert_equal "replace", streams.first["action"]
     assert_equal "pending-overview", streams.first["target"]
+    assert_equal "admin-pending-pickups-count", streams.last["target"]
     assert_includes streams.first.at("template").inner_html, "data-pending-overview-updated=\"true\""
   end
 

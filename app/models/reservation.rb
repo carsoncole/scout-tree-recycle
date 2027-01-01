@@ -357,13 +357,15 @@ class Reservation < ApplicationRecord
 
   after_commit :route_reservation!, if: ->(obj) { obj.routing? && obj.routing_status == "Pending" && Setting.instance&.is_routing_enabled? && !obj.importing }
 
+  # Keep the admin pickups overview live when a stop moves on or off a route.
+  # This runs before the missing-tree callbacks, which save the reservation
+  # again and would clear the status change. Router writes with update_columns,
+  # so it broadcasts separately.
+  after_commit :broadcast_pending_pickup_overview, on: [ :create, :update, :destroy ]
+
   # missing tree reminder
   after_commit :send_missing_sms!, if: ->(obj) { obj.missing? && obj.is_missing_tree_notifications_enabled? && obj.mobile.present? && obj.saved_change_to_status? && obj.persisted? && !obj.importing }
   after_commit :send_missing_email!, if: ->(obj) { obj.missing? && obj.is_missing_tree_notifications_enabled? && !obj.mobile.present? && obj.saved_change_to_status? && obj.persisted? && !obj.importing }
-
-  # Keep the admin pickups overview live when a stop moves on or off a route.
-  # Router writes with update_columns, so it broadcasts separately.
-  after_commit :broadcast_pending_pickup_overview, on: [ :create, :update, :destroy ]
 
   # Send one delayed notification so automatic routing has time to assign a
   # route before open admin pages are notified.
@@ -779,17 +781,51 @@ class Reservation < ApplicationRecord
     AdminReservationNotificationJob.set(wait: 10.seconds).perform_later(id)
   end
 
-  # Broadcasts the route(s) this reservation just left or joined so the
-  # pickups overview can refresh and briefly highlight them.
+  # Broadcasts pending-count changes so the pickups board can animate the
+  # routes that gained or lost a stop. A transition to picked up is marked
+  # so that route shows the pickup itself. A transition to missing is marked
+  # so that route shows the missing stop and its new missing total.
   def broadcast_pending_pickup_overview
-    previous_status, current_status = saved_change_to_status || [ nil, status ]
-    return unless [ previous_status, current_status ].include?("pending_pickup")
+    if destroyed?
+      deltas = pending_pickup? ? { route_id => -1 } : {}
+      missing_deltas = missing? ? { route_id => -1 } : {}
+      if deltas.any? || missing_deltas.any?
+        PendingPickupOverview.broadcast_update(deltas: deltas, missing_deltas: missing_deltas)
+      end
+      return
+    end
 
-    previous_route_id, current_route_id = saved_change_to_route_id || [ route_id, route_id ]
-    route_ids = []
-    route_ids << previous_route_id if previous_status == "pending_pickup"
-    route_ids << current_route_id if current_status == "pending_pickup"
+    status_change = saved_change_to_status
+    route_change = saved_change_to_route_id
+    previous_status = status_change ? status_change.first : status
+    current_status = status_change ? status_change.last : status
+    tracked = %w[pending_pickup missing]
+    return unless tracked.include?(previous_status) || tracked.include?(current_status)
+    return if !status_change && !route_change
 
-    PendingPickupOverview.broadcast_update(route_ids: route_ids.uniq)
+    previous_route_id = route_change ? route_change.first : route_id
+    current_route_id = route_id
+    deltas = {}
+    deltas[previous_route_id] = deltas.fetch(previous_route_id, 0) - 1 if previous_status == "pending_pickup"
+    deltas[current_route_id] = deltas.fetch(current_route_id, 0) + 1 if current_status == "pending_pickup"
+    deltas.delete_if { |_route_id, delta| delta.zero? }
+
+    missing_deltas = {}
+    missing_deltas[previous_route_id] = missing_deltas.fetch(previous_route_id, 0) - 1 if previous_status == "missing"
+    missing_deltas[current_route_id] = missing_deltas.fetch(current_route_id, 0) + 1 if current_status == "missing"
+    missing_deltas.delete_if { |_route_id, delta| delta.zero? }
+
+    pickup_route_ids = []
+    pickup_route_ids << previous_route_id if previous_status == "pending_pickup" && current_status == "picked_up"
+
+    missing_route_ids = []
+    missing_route_ids << current_route_id if previous_status != "missing" && current_status == "missing"
+
+    PendingPickupOverview.broadcast_update(
+      deltas: deltas,
+      pickup_route_ids: pickup_route_ids,
+      missing_route_ids: missing_route_ids,
+      missing_deltas: missing_deltas
+    )
   end
 end

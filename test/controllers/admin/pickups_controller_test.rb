@@ -33,6 +33,12 @@ class Admin::PickupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#pending-overview [data-route-id='#{routes(:two).id}'][role='progressbar'][aria-valuenow='1']"
     assert_select "#pending-overview [data-route-id='#{routes(:three).id}'][role='progressbar'][aria-valuenow='0']"
     assert_select "#pending-overview [role='progressbar'][aria-label='Lower Manhattan pending pickups']"
+    assert_select "#pending-route-#{routes(:one).id} [data-pending-overview-count]", text: "2"
+    assert_select "#pending-route-#{routes(:one).id}", text: /1 picked up/
+    assert_select "#pending-route-#{routes(:one).id}", text: /1 missing/
+    assert_select "#pending-route-#{routes(:one).id}.pickup-missing", count: 0
+    assert_select "#pending-overview-announcer[aria-live=assertive]"
+    assert_select "#admin-pending-pickups-count .admin-nav-badge", text: "3"
     assert_select "#pending-overview h3", text: "Zone 1"
     assert_select "#pending-overview h3", text: "Zone 2"
     assert_select "#pending-overview", text: /3/

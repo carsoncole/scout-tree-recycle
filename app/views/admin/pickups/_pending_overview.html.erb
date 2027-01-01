@@ -1,69 +1,167 @@
-<% updated_route_ids = local_assigns.fetch(:updated_route_ids, []) %>
-<section id="pending-overview" class="admin-panel border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
+<section id="pending-overview" class="admin-panel admin-panel--compact border border-line bg-surface dark:border-line-dark dark:bg-surface-dark"
          aria-labelledby="pending-overview-title"
          data-controller="pending-overview">
   <div class="admin-panel-header border-line dark:border-line-dark">
-    <div>
+    <div class="min-w-0">
       <h2 id="pending-overview-title" class="admin-panel-title text-ink dark:text-ink-dark">Pending by route</h2>
-      <p class="admin-panel-description text-ink-soft dark:text-ink-soft-dark">Remaining pickups across every route, grouped by zone. Bar lengths are comparable across zones.</p>
+      <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-soft dark:text-ink-soft-dark">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-5 rounded-full bg-sage dark:bg-sage-dark" aria-hidden="true"></span>
+          Still pending
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-5 rounded-full bg-stone ring-1 ring-line dark:bg-stone-dark dark:ring-line-dark" aria-hidden="true"></span>
+          Picked up
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-5 rounded-full bg-danger dark:bg-danger-dark" aria-hidden="true"></span>
+          Missing
+        </span>
+      </div>
     </div>
     <div class="text-right">
-      <p class="mb-1 text-[0.72rem] font-medium uppercase tracking-[0.14em] text-muted dark:text-muted-dark">Remaining pending</p>
-      <p class="font-display text-3xl leading-none tracking-tight text-ink dark:text-ink-dark"><%= pending_overview.total %></p>
+      <p class="mb-1 text-[0.72rem] font-medium uppercase tracking-[0.14em] text-muted dark:text-muted-dark">Pending overall</p>
+      <p class="font-display text-4xl leading-none tracking-tight tabular-nums text-ink dark:text-ink-dark"
+         data-pending-overview-total
+         data-previous-count="<%= pending_overview.previous_total %>"
+         data-pending-count="<%= pending_overview.total %>"><%= pending_overview.total %></p>
     </div>
   </div>
 
   <div class="admin-panel-body">
     <% if pending_overview.total.zero? %>
-      <p class="m-0 text-ink-soft dark:text-ink-soft-dark">No pending pickups remain. Every route is complete.</p>
-    <% else %>
-      <div class="grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
-        <% pending_overview.groups.each do |group| %>
-          <% bar_tone = group.unrouted ? "bg-warning dark:bg-warning-dark" : "bg-sage dark:bg-sage-dark" %>
-          <section aria-label="<%= group.label %> pending pickups">
-            <div class="mb-3 flex items-center justify-between gap-2">
-              <h3 class="text-sm font-semibold text-ink dark:text-ink-dark">
-                <% if group.zone %>
-                  <%= link_to group.label, admin_zone_path(group.zone), class: "hover:text-sage-deep dark:hover:text-sage-deep-dark" %>
-                <% else %>
-                  <%= group.label %>
-                <% end %>
-              </h3>
-              <span class="<%= admin_badge_class(group.pending_count.zero? ? "positive" : (group.unrouted ? "danger" : "warning")) %>">
-                <%= group.pending_count.zero? ? "Complete" : "#{group.pending_count} pending" %>
-              </span>
-            </div>
-
-            <div class="flex flex-col gap-2.5">
-              <% group.rows.each do |row| %>
-                <% updated = updated_route_ids.include?(row.route&.id) %>
-                <div data-pending-overview-updated="<%= updated %>">
-                  <div class="mb-1 flex items-baseline justify-between gap-3">
-                    <span class="truncate text-xs font-medium text-ink-soft dark:text-ink-soft-dark">
-                      <% if row.route %>
-                        <%= link_to row.label, admin_route_path(row.route), class: "hover:text-ink dark:hover:text-ink-dark" %>
-                      <% else %>
-                        <%= row.label %>
-                      <% end %>
-                    </span>
-                    <span class="text-xs font-semibold tabular-nums <%= row.pending_count.zero? ? "text-muted dark:text-muted-dark" : "text-ink dark:text-ink-dark" %>"><%= row.pending_count %></span>
-                  </div>
-                  <div data-pending-overview-track
-                       class="h-1.5 overflow-hidden rounded-full bg-stone transition-shadow duration-500 dark:bg-stone-dark"
-                       role="progressbar"
-                       aria-label="<%= row.label %> pending pickups"
-                       aria-valuemin="0"
-                       aria-valuemax="<%= pending_overview.max_count %>"
-                       aria-valuenow="<%= row.pending_count %>"
-                       <% if row.route %>data-route-id="<%= row.route.id %>"<% end %>>
-                    <div class="h-full rounded-full <%= row.pending_count.positive? ? bar_tone : "" %>" style="width: <%= pending_overview.bar_percent(row.pending_count) %>%"></div>
-                  </div>
-                </div>
-              <% end %>
-            </div>
-          </section>
-        <% end %>
-      </div>
+      <p class="mb-3 text-sm text-ink-soft dark:text-ink-soft-dark">Every route is complete.</p>
     <% end %>
+
+    <div class="grid grid-cols-1 items-start gap-x-4 gap-y-4 md:grid-cols-2">
+      <% pending_overview.groups.each do |group| %>
+        <% fill_class = group.unrouted ? "bg-warning dark:bg-warning-dark" : "bg-sage dark:bg-sage-dark" %>
+        <div class="min-w-0">
+          <div class="mb-1.5 flex items-center gap-2">
+            <h3 class="truncate text-xs font-semibold uppercase tracking-[0.08em] text-ink dark:text-ink-dark">
+              <% if group.zone %>
+                <%= link_to group.label, admin_zone_path(group.zone), class: admin_link_class %>
+              <% else %>
+                <%= group.label %>
+              <% end %>
+            </h3>
+            <span class="<%= admin_badge_class(group.pending_count.zero? ? "positive" : (group.unrouted ? "danger" : "warning")) %>">
+              <%= group.pending_count.zero? ? "Complete" : "#{group.pending_count} pending" %>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-1.5">
+            <% group.rows.each do |row| %>
+              <% drop_width = row.previous_percent - row.remaining_percent %>
+              <% tile_state = if row.missing_just_now
+                   "pickup-missing border-danger-border bg-danger-bg ring-2 ring-danger dark:border-danger-border-dark dark:bg-danger-bg-dark dark:ring-danger-dark"
+                 elsif row.pickup_just_now
+                   "border-sage bg-sage-soft ring-2 ring-sage dark:border-sage-dark dark:bg-sage-soft-dark dark:ring-sage-dark"
+                 elsif row.missing_count.positive?
+                   "border-line border-l-[3px] border-l-danger-border dark:border-line-dark dark:border-l-danger-border-dark"
+                 else
+                   "border-line dark:border-line-dark"
+                 end %>
+              <div id="<%= row.route ? "pending-route-#{row.route.id}" : "pending-route-unrouted" %>"
+                   class="flex h-full flex-col rounded-md border px-2.5 py-1 <%= tile_state %>"
+                   data-pending-overview-row>
+                <div class="flex items-center justify-between gap-2">
+                  <% if row.missing_just_now %>
+                    <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-danger text-surface dark:bg-danger-dark dark:text-page-dark" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" class="h-2.5 w-2.5">
+                        <path d="M7 7l10 10M17 7 7 17" stroke-linecap="round" />
+                      </svg>
+                    </span>
+                  <% end %>
+                  <p class="min-w-0 flex-1 truncate text-sm font-semibold leading-tight">
+                    <% if row.route %>
+                      <%= link_to row.label, admin_route_path(row.route), class: admin_link_class %>
+                    <% else %>
+                      <span class="text-ink dark:text-ink-dark"><%= row.label %></span>
+                    <% end %>
+                  </p>
+                  <p class="relative shrink-0 text-right leading-none">
+                    <% if row.missing_just_now && row.previous_pending_count > row.pending_count %>
+                      <span class="pickup-count-delta pointer-events-none absolute -top-3 right-0 text-xs font-bold text-danger dark:text-danger-dark" aria-hidden="true">−<%= row.previous_pending_count - row.pending_count %></span>
+                    <% elsif row.pickup_just_now && row.previous_pending_count > row.pending_count %>
+                      <span class="pickup-count-delta pointer-events-none absolute -top-3 right-0 text-xs font-bold text-sage-deep dark:text-sage-deep-dark" aria-hidden="true">−<%= row.previous_pending_count - row.pending_count %></span>
+                    <% end %>
+                    <span class="font-display text-lg leading-none tabular-nums <%= row.pending_count.zero? ? "text-muted dark:text-muted-dark" : "text-ink dark:text-ink-dark" %>"
+                          data-pending-overview-count
+                          data-previous-count="<%= row.previous_pending_count %>"
+                          data-pending-count="<%= row.pending_count %>"><%= row.pending_count %></span>
+                  </p>
+                </div>
+
+                <p class="mt-0.5 flex min-h-3.5 items-baseline justify-between gap-2 text-[0.65rem] leading-none">
+                  <span class="flex min-w-0 items-baseline gap-x-1.5 truncate">
+                    <% if row.missing_just_now %>
+                      <span class="shrink-0 font-bold uppercase tracking-[0.06em] text-danger dark:text-danger-dark">Missing</span>
+                      <span class="shrink-0 font-bold tabular-nums text-danger dark:text-danger-dark"
+                            data-pending-overview-missing-count
+                            data-previous-count="<%= row.previous_missing_count %>"
+                            data-pending-count="<%= row.missing_count %>"><%= row.missing_count %></span>
+                    <% elsif row.missing_count.positive? %>
+                      <span class="shrink-0 font-semibold text-danger dark:text-danger-dark">
+                        <span data-pending-overview-missing-count
+                              data-previous-count="<%= row.previous_missing_count %>"
+                              data-pending-count="<%= row.missing_count %>"><%= row.missing_count %></span>
+                        missing
+                      </span>
+                    <% end %>
+                    <% if row.pickup_just_now %>
+                      <span class="truncate font-bold uppercase tracking-[0.06em] text-sage-deep dark:text-sage-deep-dark">Pickup just now</span>
+                    <% elsif row.picked_count.positive? && !row.missing_just_now %>
+                      <span class="truncate text-muted dark:text-muted-dark"><%= row.picked_count %> picked up</span>
+                    <% elsif row.pending_count.zero? && row.missing_count.zero? %>
+                      <span class="truncate text-muted dark:text-muted-dark">No pickups</span>
+                    <% end %>
+                  </span>
+                  <span class="shrink-0 font-medium uppercase tracking-[0.12em] text-muted dark:text-muted-dark">pending</span>
+                </p>
+
+                <div data-pending-overview-track
+                     class="relative mt-1 h-1.5 rounded-full bg-stone dark:bg-stone-dark"
+                     role="progressbar"
+                     aria-label="<%= row.label %> pending pickups"
+                     aria-valuemin="0"
+                     aria-valuemax="<%= row.pending_count + row.picked_count %>"
+                     aria-valuenow="<%= row.pending_count %>"
+                     <% if row.route %>data-route-id="<%= row.route.id %>"<% end %>
+                     data-route-label="<%= row.label %>"
+                     data-pending-overview-updated="<%= row.highlighted %>"
+                     data-pickup-just-now="<%= row.pickup_just_now %>"
+                     data-missing-just-now="<%= row.missing_just_now %>"
+                     data-missing-count="<%= row.missing_count %>"
+                     data-previous-count="<%= row.previous_pending_count %>"
+                     data-pending-count="<%= row.pending_count %>"
+                     data-previous-percent="<%= row.previous_percent %>"
+                     data-pending-percent="<%= row.remaining_percent %>">
+                  <% if row.pickup_just_now && drop_width.positive? %>
+                    <span data-pending-overview-drop
+                          class="pickup-drop pointer-events-none absolute inset-y-0 rounded-r-full bg-sage-deep dark:bg-sage-deep-dark"
+                          style="left: <%= row.remaining_percent %>%; width: <%= drop_width %>%"
+                          aria-hidden="true"></span>
+                  <% end %>
+                  <div data-pending-overview-fill
+                       class="absolute inset-y-0 left-0 rounded-full <%= row.remaining_percent.positive? || row.previous_percent.positive? ? fill_class : "" %> transition-[width] duration-700 ease-out motion-reduce:transition-none"
+                       style="width: <%= row.remaining_percent %>%"></div>
+                  <% if row.pickup_just_now %>
+                    <span data-pending-overview-notch
+                          class="pickup-notch pointer-events-none absolute top-1/2 z-10 flex h-4 w-4 items-center justify-center rounded-full border-2 border-sage bg-surface text-sage-deep shadow-sm transition-[left] duration-700 ease-out motion-reduce:transition-none dark:border-sage-dark dark:bg-surface-dark dark:text-sage-deep-dark"
+                          style="left: <%= row.remaining_percent %>%"
+                          aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" class="h-2.5 w-2.5">
+                        <path d="m5 12.5 4.2 4.2L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
   </div>
 </section>

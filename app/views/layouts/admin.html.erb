@@ -94,10 +94,7 @@
               <% end %>
               <%= link_to admin_pickups_path, class: admin_nav_class(%w[pickups pickup_reservations pickup_locations].include?(controller_name)) do %>
                 Pickups
-                <% pending_pickups_count = Reservation.pending_pickup.count %>
-                <% if pending_pickups_count.positive? %>
-                  <span class="admin-nav-badge bg-ink text-surface dark:bg-ink-dark dark:text-page-dark"><%= pending_pickups_count %></span>
-                <% end %>
+                <%= render "admin/pickups/nav_count", count: Reservation.pending_pickup.count %>
               <% end %>
               <%= link_to "Donations", admin_donations_path,
                           class: admin_nav_class(controller_name == "donations") %>

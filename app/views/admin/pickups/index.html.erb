@@ -3,8 +3,9 @@
 
 <%= render "admin/shared/page_header",
            title: "Pickups",
-           description: "Live pending pickup totals by route and zone. Counts update automatically as pickups are recorded." %>
+           description: "Each route shows how many pickups are still out. When a pickup is recorded, that route's bar shortens and its count drops." %>
 
 <%= render "admin/pickups/nav", active: :overview %>
 
-<%= render "admin/pickups/pending_overview", pending_overview: @pending_overview, updated_route_ids: [] %>
+<div id="pending-overview-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+<%= render "admin/pickups/pending_overview", pending_overview: @pending_overview %>

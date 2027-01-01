@@ -1637,6 +1637,58 @@
   padding: 0.5rem;
 }
 
+@keyframes pickup-count-delta {
+  0% { opacity: 0; transform: translateY(8px); }
+  18% { opacity: 1; transform: translateY(0); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+.pickup-count-delta {
+  animation: pickup-count-delta 2.2s ease-out both;
+}
+
+@keyframes pickup-count-pop {
+  0% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.pickup-count-pop {
+  animation: pickup-count-pop 0.45s ease-out;
+}
+
+@keyframes pickup-notch {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.pickup-notch {
+  transform: translate(-50%, -50%);
+  animation: pickup-notch 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pickup-drop {
+  0%, 45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.pickup-drop {
+  animation: pickup-drop 1.6s ease-out 0.15s both;
+}
+
+@keyframes pickup-missing {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-3px); }
+  36% { transform: translateX(3px); }
+  54% { transform: translateX(-2px); }
+  72% { transform: translateX(2px); }
+}
+
+.pickup-missing {
+  animation: pickup-missing 0.55s ease-in-out;
+}
+
 @media (min-width: 900px) {
   .admin-panel-body--tight {
     padding: 1.5rem;

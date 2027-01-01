@@ -32,7 +32,10 @@ class Router
         Route.increment_counter(:reservations_count, route_id)
       end
 
-      PendingPickupOverview.broadcast_update(route_ids: [ previous_route_id, route_id ])
+      # The reservation was not pending before this assignment, so only the
+      # destination route gains a stop. update_columns skips the reservation
+      # callback that would otherwise broadcast the same change.
+      PendingPickupOverview.broadcast_update(deltas: { route_id => 1 })
     end
     private :assign_route!
 end
